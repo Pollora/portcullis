@@ -26,7 +26,7 @@ final class SuperglobalRequestContext implements RequestContextPort
      *
      * @var list<string>
      */
-    private const PUBLIC_ADMIN_SCRIPTS = [
+    private const array PUBLIC_ADMIN_SCRIPTS = [
         'admin-ajax.php',
         'admin-post.php',
     ];
@@ -144,6 +144,6 @@ final class SuperglobalRequestContext implements RequestContextPort
             $this->hooks->applyFilters('hidden_login/public_admin_scripts', self::PUBLIC_ADMIN_SCRIPTS),
         );
 
-        return is_array($scripts) ? array_values(array_filter($scripts, 'is_string')) : self::PUBLIC_ADMIN_SCRIPTS;
+        return is_array($scripts) ? array_values(array_filter($scripts, is_string(...))) : self::PUBLIC_ADMIN_SCRIPTS;
     }
 }

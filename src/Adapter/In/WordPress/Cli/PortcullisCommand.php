@@ -14,6 +14,7 @@ use Pollora\Portcullis\Domain\Exception\InvalidLoginSlugException;
 use Pollora\Portcullis\Domain\Model\AuthorArchivePolicy;
 use Pollora\Portcullis\Domain\Model\ClientIp;
 use Pollora\Portcullis\Domain\Model\LoginSlug;
+use Pollora\Portcullis\Domain\Model\ScopePolicy;
 use Pollora\Portcullis\Domain\Model\Subject;
 use Pollora\Portcullis\Domain\Model\SubjectScope;
 use Pollora\Portcullis\Domain\Model\ThrottleSettings;
@@ -87,13 +88,13 @@ final class PortcullisCommand
     {
         try {
             $slug = $this->slug();
-        } catch (InvalidLoginSlugException $exception) {
-            WP_CLI::error($exception->getMessage());
+        } catch (InvalidLoginSlugException $invalidLoginSlugException) {
+            WP_CLI::error($invalidLoginSlugException->getMessage());
 
             return;
         }
 
-        if ($slug === null) {
+        if (! $slug instanceof LoginSlug) {
             WP_CLI::error('No login slug is configured: WordPress serves wp-login.php as usual.');
 
             return;
@@ -210,7 +211,7 @@ final class PortcullisCommand
 
         $ip = ClientIp::tryFromString($value);
 
-        if ($ip !== null) {
+        if ($ip instanceof ClientIp) {
             $targets = [$subjects->forIp($ip)];
             $label = 'address '.$ip->bucket();
         } elseif (preg_match('/^[0-9a-f]{64}$/Di', $value) === 1) {
@@ -246,7 +247,7 @@ final class PortcullisCommand
     {
         $schema = $this->schema;
 
-        if ($schema === null) {
+        if (! $schema instanceof WpdbSchema) {
             WP_CLI::error('Nothing to install: the attempts are not stored in the WordPress database.');
 
             return;
@@ -268,7 +269,7 @@ final class PortcullisCommand
      */
     public function purge(): void
     {
-        if ($this->purge === null) {
+        if (! $this->purge instanceof AttemptPurgeScheduler) {
             WP_CLI::error('Brute-force protection is disabled.');
 
             return;
@@ -284,14 +285,14 @@ final class PortcullisCommand
     {
         try {
             $slug = $this->slug();
-        } catch (InvalidLoginSlugException $exception) {
+        } catch (InvalidLoginSlugException $invalidLoginSlugException) {
             WP_CLI::line('Hidden login: inactive (the configured slug was rejected).');
-            WP_CLI::warning($exception->getMessage());
+            WP_CLI::warning($invalidLoginSlugException->getMessage());
 
             return;
         }
 
-        if ($slug === null) {
+        if (! $slug instanceof LoginSlug) {
             WP_CLI::line('Hidden login: inactive (no slug configured).');
             WP_CLI::line('wp-login.php and wp-admin/ behave as WordPress intends.');
 
@@ -337,7 +338,7 @@ final class PortcullisCommand
      */
     private function throttleStatus(): void
     {
-        if ($this->settings === null) {
+        if (! $this->settings instanceof ThrottleSettings) {
             WP_CLI::line('Brute-force protection: inactive.');
 
             return;
@@ -349,7 +350,7 @@ final class PortcullisCommand
 
         WP_CLI::line('Brute-force protection: active.');
 
-        if ($ip !== null) {
+        if ($ip instanceof ScopePolicy) {
             WP_CLI::line(sprintf(
                 'Per address:  %d failures lock out for %s; lockout #%d lasts %s.',
                 $ip->maxRetries(),
@@ -359,16 +360,16 @@ final class PortcullisCommand
             ));
         }
 
-        WP_CLI::line($account === null
-            ? 'Per account:  not counted.'
-            : sprintf('Per account:  %d failures, all addresses combined, lock out for %s.', $account->maxRetries(), human_time_diff(0, $account->lockoutDuration())));
+        WP_CLI::line($account instanceof ScopePolicy
+            ? sprintf('Per account:  %d failures, all addresses combined, lock out for %s.', $account->maxRetries(), human_time_diff(0, $account->lockoutDuration()))
+            : 'Per account:  not counted.');
 
         WP_CLI::line('Counters kept: '.human_time_diff(0, $policy->retriesValidity()).' after the last failure.');
-        WP_CLI::line('Trusted proxies: '.($this->settings->trustedProxies() === [] ? 'none (REMOTE_ADDR is used)' : implode(', ', array_map('strval', $this->settings->trustedProxies()))));
-        WP_CLI::line('Allowlist:    '.($this->settings->allowlist() === [] ? 'none' : implode(', ', array_map('strval', $this->settings->allowlist()))));
+        WP_CLI::line('Trusted proxies: '.($this->settings->trustedProxies() === [] ? 'none (REMOTE_ADDR is used)' : implode(', ', array_map(strval(...), $this->settings->trustedProxies()))));
+        WP_CLI::line('Allowlist:    '.($this->settings->allowlist() === [] ? 'none' : implode(', ', array_map(strval(...), $this->settings->allowlist()))));
         WP_CLI::line('Login errors: '.($this->settings->genericErrors() ? 'generic' : 'WordPress defaults'));
 
-        if ($this->schema !== null) {
+        if ($this->schema instanceof WpdbSchema) {
             WP_CLI::line('Storage:      table '.$this->schema->table().($this->schema->isUpToDate() ? '' : ' (not installed yet)'));
 
             $error = $this->schema->lastInstallError();
@@ -386,7 +387,7 @@ final class PortcullisCommand
      */
     private function throttle(): array
     {
-        if ($this->store === null || $this->subjects === null || $this->clock === null) {
+        if (! $this->store instanceof AttemptStorePort || ! $this->subjects instanceof DeriveSubjects || ! $this->clock instanceof ClockPort) {
             WP_CLI::error('Brute-force protection is disabled.');
 
             exit(1);
@@ -407,8 +408,8 @@ final class PortcullisCommand
     {
         try {
             return $operation();
-        } catch (RuntimeException $exception) {
-            WP_CLI::error($exception->getMessage());
+        } catch (RuntimeException $runtimeException) {
+            WP_CLI::error($runtimeException->getMessage());
 
             exit(1);
         }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Application\Service;
 
 use Pollora\Portcullis\Domain\Model\Lockout;
+use Pollora\Portcullis\Domain\Model\ScopePolicy;
 use Pollora\Portcullis\Domain\Model\Subject;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
@@ -46,7 +47,7 @@ final class RecordFailedAttempt
         foreach ($subjects as $subject) {
             $scope = $this->policy->forScope($subject->scope());
 
-            if ($scope === null) {
+            if (! $scope instanceof ScopePolicy) {
                 continue;
             }
 

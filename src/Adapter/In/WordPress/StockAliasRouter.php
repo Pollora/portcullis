@@ -49,23 +49,16 @@ final class StockAliasRouter
 {
     /**
      * The core callback being replaced.
-     *
-     * @var string
      */
-    private const CORE_CALLBACK = 'wp_redirect_admin_locations';
+    private const string CORE_CALLBACK = 'wp_redirect_admin_locations';
 
     /**
      * Hook and priority core registers it on, which the stand-in reuses so the
      * ordering relative to other `template_redirect` consumers is unchanged.
-     *
-     * @var string
      */
-    private const HOOK = 'template_redirect';
+    private const string HOOK = 'template_redirect';
 
-    /**
-     * @var int
-     */
-    private const PRIORITY = 1000;
+    private const int PRIORITY = 1000;
 
     /**
      * @param  ClassifyStockAlias  $classifier  Decides which entry point a path aliases.

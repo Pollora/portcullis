@@ -23,7 +23,7 @@ final class Subject
     /**
      * Length, in bytes, of a key: the raw output of HMAC-SHA256.
      */
-    public const KEY_LENGTH = 32;
+    public const int KEY_LENGTH = 32;
 
     /**
      * @param  SubjectScope  $scope  What the counter is attached to.

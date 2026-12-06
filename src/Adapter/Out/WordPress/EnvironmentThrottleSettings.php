@@ -19,32 +19,32 @@ use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
  */
 final class EnvironmentThrottleSettings implements ThrottleSettingsPort
 {
-    public const ENABLED = 'PORTCULLIS_THROTTLE_ENABLED';
+    public const string ENABLED = 'PORTCULLIS_THROTTLE_ENABLED';
 
-    public const MAX_RETRIES = 'PORTCULLIS_MAX_RETRIES';
+    public const string MAX_RETRIES = 'PORTCULLIS_MAX_RETRIES';
 
-    public const LOCKOUT_DURATION = 'PORTCULLIS_LOCKOUT_DURATION';
+    public const string LOCKOUT_DURATION = 'PORTCULLIS_LOCKOUT_DURATION';
 
-    public const MAX_LOCKOUTS = 'PORTCULLIS_MAX_LOCKOUTS';
+    public const string MAX_LOCKOUTS = 'PORTCULLIS_MAX_LOCKOUTS';
 
-    public const LONG_LOCKOUT_DURATION = 'PORTCULLIS_LONG_LOCKOUT_DURATION';
+    public const string LONG_LOCKOUT_DURATION = 'PORTCULLIS_LONG_LOCKOUT_DURATION';
 
-    public const RETRIES_VALIDITY = 'PORTCULLIS_RETRIES_VALIDITY';
+    public const string RETRIES_VALIDITY = 'PORTCULLIS_RETRIES_VALIDITY';
 
     /**
      * `0` counts per address only.
      */
-    public const ACCOUNT_MAX_RETRIES = 'PORTCULLIS_ACCOUNT_MAX_RETRIES';
+    public const string ACCOUNT_MAX_RETRIES = 'PORTCULLIS_ACCOUNT_MAX_RETRIES';
 
-    public const ACCOUNT_LOCKOUT_DURATION = 'PORTCULLIS_ACCOUNT_LOCKOUT_DURATION';
+    public const string ACCOUNT_LOCKOUT_DURATION = 'PORTCULLIS_ACCOUNT_LOCKOUT_DURATION';
 
-    public const TRUSTED_PROXIES = 'PORTCULLIS_TRUSTED_PROXIES';
+    public const string TRUSTED_PROXIES = 'PORTCULLIS_TRUSTED_PROXIES';
 
-    public const ALLOWLIST = 'PORTCULLIS_ALLOWLIST';
+    public const string ALLOWLIST = 'PORTCULLIS_ALLOWLIST';
 
-    public const SECRET = 'PORTCULLIS_SECRET';
+    public const string SECRET = 'PORTCULLIS_SECRET';
 
-    public const GENERIC_LOGIN_ERRORS = 'PORTCULLIS_GENERIC_LOGIN_ERRORS';
+    public const string GENERIC_LOGIN_ERRORS = 'PORTCULLIS_GENERIC_LOGIN_ERRORS';
 
     /**
      * WordPress keys the secret is derived from when none is configured.
@@ -56,7 +56,7 @@ final class EnvironmentThrottleSettings implements ThrottleSettingsPort
      *
      * @var list<string>
      */
-    private const FALLBACK_SECRET_CONSTANTS = ['AUTH_KEY', 'AUTH_SALT', 'SECURE_AUTH_KEY', 'SECURE_AUTH_SALT'];
+    private const array FALLBACK_SECRET_CONSTANTS = ['AUTH_KEY', 'AUTH_SALT', 'SECURE_AUTH_KEY', 'SECURE_AUTH_SALT'];
 
     /**
      * @param  EnvironmentReader  $reader  Constant and environment lookup.

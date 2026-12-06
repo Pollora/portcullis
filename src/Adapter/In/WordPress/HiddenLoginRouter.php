@@ -6,6 +6,7 @@ namespace Pollora\Portcullis\Adapter\In\WordPress;
 
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
 use Pollora\Portcullis\Application\Service\MatchHiddenLoginRequest;
+use Pollora\Portcullis\Domain\Model\DefaultEndpoint;
 use Pollora\Portcullis\Domain\Model\LoginSlug;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\LoginScreenRendererPort;
@@ -86,7 +87,7 @@ final class HiddenLoginRouter
 
         $endpoint = $this->context->defaultEndpoint();
 
-        if ($endpoint === null) {
+        if (! $endpoint instanceof DefaultEndpoint) {
             return;
         }
 
@@ -152,6 +153,6 @@ final class HiddenLoginRouter
             $this->hooks->applyFilters('hidden_login/allowed_default_actions', []),
         );
 
-        return is_array($actions) ? array_values(array_filter($actions, 'is_string')) : [];
+        return is_array($actions) ? array_values(array_filter($actions, is_string(...))) : [];
     }
 }

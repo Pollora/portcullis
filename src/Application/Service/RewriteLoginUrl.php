@@ -32,7 +32,7 @@ final class RewriteLoginUrl
     /**
      * The stock login script, as it appears in every URL WordPress builds.
      */
-    private const LOGIN_SCRIPT = 'wp-login.php';
+    private const string LOGIN_SCRIPT = 'wp-login.php';
 
     /**
      * Whether the given URL would be affected by {@see self::rewrite()}.

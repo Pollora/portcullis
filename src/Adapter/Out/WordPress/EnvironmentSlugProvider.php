@@ -23,7 +23,7 @@ final class EnvironmentSlugProvider implements SlugProviderPort
     /**
      * Name of the constant and of the environment variable holding the slug.
      */
-    public const KEY = 'PORTCULLIS_LOGIN_SLUG';
+    public const string KEY = 'PORTCULLIS_LOGIN_SLUG';
 
     /**
      * Name the slug was read from in `pollora/hidden-login` 1.x.
@@ -32,7 +32,7 @@ final class EnvironmentSlugProvider implements SlugProviderPort
      * not silently switch the protection off on installations whose `.env` was
      * written for 1.x.
      */
-    public const LEGACY_KEY = 'HIDDEN_LOGIN_SLUG';
+    public const string LEGACY_KEY = 'HIDDEN_LOGIN_SLUG';
 
     /**
      * @var list<string>

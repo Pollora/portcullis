@@ -28,7 +28,7 @@ final class LoginSlug implements Stringable
      * Short slugs are trivially enumerable and would give a false sense of
      * security, so they are rejected outright rather than merely discouraged.
      */
-    public const MINIMUM_LENGTH = 5;
+    public const int MINIMUM_LENGTH = 5;
 
     /**
      * Path segments WordPress or Bedrock already own at the site root.
@@ -38,7 +38,7 @@ final class LoginSlug implements Stringable
      *
      * @var list<string>
      */
-    private const RESERVED = [
+    private const array RESERVED = [
         'app',
         'index.php',
         'wp',

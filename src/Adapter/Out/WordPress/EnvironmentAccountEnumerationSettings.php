@@ -20,12 +20,12 @@ final class EnvironmentAccountEnumerationSettings implements AccountEnumerationS
     /**
      * `false` switches the account enumeration protection off.
      */
-    public const HIDE_ACCOUNTS = 'PORTCULLIS_HIDE_ACCOUNTS';
+    public const string HIDE_ACCOUNTS = 'PORTCULLIS_HIDE_ACCOUNTS';
 
     /**
      * `false` closes the author archives.
      */
-    public const AUTHOR_ARCHIVES = 'PORTCULLIS_AUTHOR_ARCHIVES';
+    public const string AUTHOR_ARCHIVES = 'PORTCULLIS_AUTHOR_ARCHIVES';
 
     /**
      * @param  EnvironmentReader  $reader  Looks the variables up.

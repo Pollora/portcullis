@@ -25,6 +25,6 @@ final class MatchHiddenLoginRequest
     {
         $path = RequestPath::fromRequestUri($requestUri)->relativeTo($homePath);
 
-        return $path !== null && $path->matches($slug);
+        return $path instanceof RequestPath && $path->matches($slug);
     }
 }
