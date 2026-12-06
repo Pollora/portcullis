@@ -48,6 +48,7 @@ use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
 use Pollora\Portcullis\Application\Service\RewriteLoginUrl;
 use Pollora\Portcullis\Domain\Exception\InvalidLoginSlugException;
 use Pollora\Portcullis\Domain\Model\AuthorArchivePolicy;
+use Pollora\Portcullis\Domain\Model\LoginSlug;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Domain\Model\ThrottleSettings;
 use Pollora\Portcullis\Port\Out\AccountEnumerationSettingsPort;
@@ -95,7 +96,7 @@ final class Portcullis
     /**
      * Package version, exposed for host applications that report their stack.
      */
-    public const VERSION = '2.0.1';
+    public const string VERSION = '2.0.1';
 
     /**
      * Guards against registering the hooks twice.
@@ -170,13 +171,13 @@ final class Portcullis
     {
         try {
             $slug = (new ResolveLoginSlug($provider))->resolve();
-        } catch (InvalidLoginSlugException $exception) {
-            self::reportMisconfiguration($exception, $registrar);
+        } catch (InvalidLoginSlugException $invalidLoginSlugException) {
+            self::reportMisconfiguration($invalidLoginSlugException, $registrar);
 
             return;
         }
 
-        if ($slug === null) {
+        if (! $slug instanceof LoginSlug) {
             return;
         }
 
@@ -270,8 +271,8 @@ final class Portcullis
         try {
             $settings = $settingsPort->settings();
             $subjects = new DeriveSubjects($settings->secret());
-        } catch (InvalidArgumentException $exception) {
-            self::reportMisconfiguration($exception, $registrar);
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::reportMisconfiguration($invalidArgumentException, $registrar);
 
             $settings = new ThrottleSettings(ThrottlePolicy::defaults(), [], [], EnvironmentThrottleSettings::derivedSecret(), true);
             $subjects = new DeriveSubjects($settings->secret());
@@ -279,7 +280,7 @@ final class Portcullis
 
         $schema = null;
 
-        if ($store === null) {
+        if (! $store instanceof AttemptStorePort) {
             $wpdb = $GLOBALS['wpdb'] ?? null;
 
             if (! $wpdb instanceof \wpdb) {
@@ -310,7 +311,7 @@ final class Portcullis
 
         $purge->register();
 
-        if ($schema !== null) {
+        if ($schema instanceof WpdbSchema) {
             (new StorageHealthNotice($schema, $registrar))->register();
         }
 

@@ -14,7 +14,7 @@ final class RemoveOembedAuthor
     /**
      * @var list<string>
      */
-    private const AUTHOR_FIELDS = ['author_name', 'author_url'];
+    private const array AUTHOR_FIELDS = ['author_name', 'author_url'];
 
     /**
      * Drops `author_name` and `author_url` from the response data.

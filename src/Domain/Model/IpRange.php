@@ -40,7 +40,7 @@ final class IpRange implements Stringable
 
         $ip = ClientIp::tryFromString((string) $address);
 
-        if ($ip === null) {
+        if (! $ip instanceof ClientIp) {
             throw InvalidIpRangeException::malformed($value);
         }
 

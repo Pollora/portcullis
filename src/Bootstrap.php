@@ -28,7 +28,7 @@ final class Bootstrap
      * their say on the package's own filters, yet early enough that nothing has
      * produced a login URL.
      */
-    private const BOOT_HOOK = 'muplugins_loaded';
+    private const string BOOT_HOOK = 'muplugins_loaded';
 
     /**
      * Schedules the boot, whatever state the host is in.
@@ -75,8 +75,10 @@ final class Bootstrap
         // Rebuilt level by level: each one is kept when it is an array, started otherwise.
         $filters = $GLOBALS['wp_filter'] ?? null;
         $filters = is_array($filters) ? $filters : [];
+
         $priorities = $filters[self::BOOT_HOOK] ?? null;
         $priorities = is_array($priorities) ? $priorities : [];
+
         $callbacks = $priorities[0] ?? null;
         $callbacks = is_array($callbacks) ? $callbacks : [];
 

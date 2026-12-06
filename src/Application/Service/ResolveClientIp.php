@@ -38,7 +38,7 @@ final class ResolveClientIp
     {
         $client = ClientIp::tryFromString($remoteAddress);
 
-        if ($client === null || $forwardedFor === null || ! $this->isTrusted($client, $trustedProxies)) {
+        if (! $client instanceof ClientIp || $forwardedFor === null || ! $this->isTrusted($client, $trustedProxies)) {
             return $client;
         }
 
@@ -47,7 +47,7 @@ final class ResolveClientIp
         foreach ($hops as $hop) {
             $address = ClientIp::tryFromString($this->withoutPort($hop));
 
-            if ($address === null) {
+            if (! $address instanceof ClientIp) {
                 // A hop a trusted proxy would never have written: the header was
                 // tampered with before that proxy. The last address known to be
                 // genuine is the best answer left.

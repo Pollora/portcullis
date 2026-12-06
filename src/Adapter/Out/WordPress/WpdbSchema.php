@@ -21,7 +21,7 @@ final class WpdbSchema
     /**
      * Current schema version. Bump it whenever {@see self::createTableStatement()} changes.
      */
-    public const VERSION = 1;
+    public const int VERSION = 1;
 
     /**
      * Option the installed schema version is recorded in.
@@ -31,12 +31,12 @@ final class WpdbSchema
      * be used for both: on a single site it stores the value with autoloading
      * turned off, which would cost a query on every request that checks it.
      */
-    public const VERSION_OPTION = 'portcullis_schema_version';
+    public const string VERSION_OPTION = 'portcullis_schema_version';
 
     /**
      * Table name, without the database prefix.
      */
-    public const TABLE = 'portcullis_attempts';
+    public const string TABLE = 'portcullis_attempts';
 
     /**
      * Seconds a failed installation is remembered before it is attempted again.
@@ -46,7 +46,7 @@ final class WpdbSchema
      * enough to spare the database, short enough that fixing the permission
      * does not mean waiting; `wp portcullis install` never waits.
      */
-    public const RETRY_DELAY = 900;
+    public const int RETRY_DELAY = 900;
 
     /**
      * @param  wpdb  $wpdb  Database connection.

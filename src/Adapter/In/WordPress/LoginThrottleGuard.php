@@ -51,7 +51,7 @@ final class LoginThrottleGuard
     /**
      * Error code of a refused attempt.
      */
-    public const ERROR_CODE = 'portcullis_locked_out';
+    public const string ERROR_CODE = 'portcullis_locked_out';
 
     /**
      * Error codes that denote a wrong credential, as opposed to an empty form or
@@ -59,7 +59,7 @@ final class LoginThrottleGuard
      *
      * @var list<string>
      */
-    private const FAILURE_CODES = [
+    private const array FAILURE_CODES = [
         'authentication_failed',
         'incorrect_password',
         'invalid_email',
@@ -71,7 +71,7 @@ final class LoginThrottleGuard
      *
      * @var array<string, int>
      */
-    private const PASSWORD_CHECKS = [
+    private const array PASSWORD_CHECKS = [
         'wp_authenticate_username_password' => 20,
         'wp_authenticate_email_password' => 20,
         'wp_authenticate_application_password' => 20,
@@ -249,8 +249,8 @@ final class LoginThrottleGuard
 
         try {
             $this->clear->clear([$this->subjects->forAccount($this->accounts->forUser($user))]);
-        } catch (RuntimeException $exception) {
-            $this->reportStorageError($exception);
+        } catch (RuntimeException $runtimeException) {
+            $this->reportStorageError($runtimeException);
         }
     }
 
@@ -324,14 +324,14 @@ final class LoginThrottleGuard
     {
         $ip = $this->clientIp();
 
-        if ($ip === null || $this->settings->isAllowlisted($ip)) {
+        if (! $ip instanceof ClientIp || $this->settings->isAllowlisted($ip)) {
             return null;
         }
 
         try {
             return $this->check->lockedUntil($this->subjects->forAttempt($ip, $this->accounts->forLogin($login)));
-        } catch (RuntimeException $exception) {
-            $this->reportStorageError($exception);
+        } catch (RuntimeException $runtimeException) {
+            $this->reportStorageError($runtimeException);
 
             return null;
         }
@@ -349,14 +349,14 @@ final class LoginThrottleGuard
 
         $ip = $this->clientIp();
 
-        if ($ip === null || $this->settings->isAllowlisted($ip)) {
+        if (! $ip instanceof ClientIp || $this->settings->isAllowlisted($ip)) {
             return null;
         }
 
         try {
             $lockouts = $this->record->record($this->subjects->forAttempt($ip, $this->accounts->forLogin($login)));
-        } catch (RuntimeException $exception) {
-            $this->reportStorageError($exception);
+        } catch (RuntimeException $runtimeException) {
+            $this->reportStorageError($runtimeException);
 
             return null;
         }
