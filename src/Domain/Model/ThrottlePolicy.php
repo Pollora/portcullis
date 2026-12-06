@@ -14,27 +14,27 @@ final class ThrottlePolicy
     /**
      * Failures before a lockout, per address. Limit Login Attempts Reloaded's default.
      */
-    public const DEFAULT_MAX_RETRIES = 4;
+    public const int DEFAULT_MAX_RETRIES = 4;
 
     /**
      * Seconds of a regular lockout: 20 minutes.
      */
-    public const DEFAULT_LOCKOUT_DURATION = 1200;
+    public const int DEFAULT_LOCKOUT_DURATION = 1200;
 
     /**
      * Regular lockouts after which the long one applies.
      */
-    public const DEFAULT_MAX_LOCKOUTS = 4;
+    public const int DEFAULT_MAX_LOCKOUTS = 4;
 
     /**
      * Seconds of a long lockout: 24 hours.
      */
-    public const DEFAULT_LONG_LOCKOUT_DURATION = 86400;
+    public const int DEFAULT_LONG_LOCKOUT_DURATION = 86400;
 
     /**
      * Seconds a counter survives without a new failure: 24 hours.
      */
-    public const DEFAULT_RETRIES_VALIDITY = 86400;
+    public const int DEFAULT_RETRIES_VALIDITY = 86400;
 
     /**
      * Failures before a lockout, per account, all addresses combined.
@@ -43,7 +43,7 @@ final class ThrottlePolicy
      * catch distributed attacks, and a lower value would let anyone lock a
      * colleague out by mistyping their login a few times.
      */
-    public const DEFAULT_ACCOUNT_MAX_RETRIES = 20;
+    public const int DEFAULT_ACCOUNT_MAX_RETRIES = 20;
 
     /**
      * @param  int  $retriesValidity  Seconds a counter survives without a new failure.
@@ -58,7 +58,7 @@ final class ThrottlePolicy
         private readonly ?ScopePolicy $account,
     ) {
         foreach ([$ip, $account] as $scope) {
-            if ($scope !== null && $retriesValidity < $scope->lockoutDuration()) {
+            if ($scope instanceof ScopePolicy && $retriesValidity < $scope->lockoutDuration()) {
                 // A counter expiring while its subject is still locked out would
                 // hand the attacker a fresh set of retries on release.
                 throw InvalidThrottlePolicyException::validityShorterThanLockout($retriesValidity, $scope->lockoutDuration());

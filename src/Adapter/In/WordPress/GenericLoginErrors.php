@@ -27,7 +27,7 @@ final class GenericLoginErrors
      *
      * @var list<string>
      */
-    private const DISCLOSING_CODES = ['incorrect_password', 'invalid_email', 'invalid_username'];
+    private const array DISCLOSING_CODES = ['incorrect_password', 'invalid_email', 'invalid_username'];
 
     /**
      * @param  HookRegistrarPort  $hooks  Hook system of the host.

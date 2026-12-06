@@ -22,17 +22,17 @@ final class AttemptPurgeScheduler
     /**
      * WP-Cron event name.
      */
-    public const EVENT = 'portcullis_purge_attempts';
+    public const string EVENT = 'portcullis_purge_attempts';
 
     /**
      * Counters deleted per batch.
      */
-    public const BATCH_SIZE = 1000;
+    public const int BATCH_SIZE = 1000;
 
     /**
      * Batches per run, after which the rest waits for the next day.
      */
-    public const MAX_BATCHES = 50;
+    public const int MAX_BATCHES = 50;
 
     /**
      * @param  AttemptStorePort  $store  Where counters are kept.
@@ -86,8 +86,8 @@ final class AttemptPurgeScheduler
                     break;
                 }
             }
-        } catch (RuntimeException $exception) {
-            error_log('[portcullis] purge failed: '.$exception->getMessage());
+        } catch (RuntimeException $runtimeException) {
+            error_log('[portcullis] purge failed: '.$runtimeException->getMessage());
         }
 
         return $deleted;

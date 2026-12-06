@@ -15,7 +15,7 @@ final class RemoveAccountRoutes
      *
      * @var list<string>
      */
-    private const ACCOUNT_ROUTES = [
+    private const array ACCOUNT_ROUTES = [
         '/wp/v2/users',
         '/wp/v2/users/(?P<id>[\d]+)',
     ];

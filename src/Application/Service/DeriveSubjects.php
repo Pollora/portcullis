@@ -22,7 +22,7 @@ final class DeriveSubjects
     /**
      * Shortest secret accepted, in bytes.
      */
-    public const MINIMUM_SECRET_LENGTH = 32;
+    public const int MINIMUM_SECRET_LENGTH = 32;
 
     /**
      * @param  string  $secret  Per-installation key.

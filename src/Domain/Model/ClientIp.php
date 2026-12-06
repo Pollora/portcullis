@@ -22,7 +22,7 @@ final class ClientIp implements Stringable
      * it costs nothing. Counting failures per address would let an attacker
      * start from zero with every request; counting them per /64 does not.
      */
-    public const IPV6_PREFIX_LENGTH = 64;
+    public const int IPV6_PREFIX_LENGTH = 64;
 
     /**
      * @param  string  $value  The address, in the canonical form `inet_ntop()` produces.

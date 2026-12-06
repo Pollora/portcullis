@@ -24,18 +24,18 @@ final class AccountEnumerationGuard
     /**
      * Needed by the block editor's author selector.
      */
-    private const LISTING_CAPABILITY = 'edit_posts';
+    private const string LISTING_CAPABILITY = 'edit_posts';
 
     /**
      * Name of core's users sitemap provider.
      */
-    private const USERS_SITEMAP_PROVIDER = 'users';
+    private const string USERS_SITEMAP_PROVIDER = 'users';
 
     /**
      * Prefix of the class `get_comment_class()` adds for a registered user: what
      * follows it is the author's slug.
      */
-    private const COMMENT_AUTHOR_CLASS_PREFIX = 'comment-author-';
+    private const string COMMENT_AUTHOR_CLASS_PREFIX = 'comment-author-';
 
     /**
      * @param  RemoveAccountRoutes  $accountRoutes  Drops the REST users routes.

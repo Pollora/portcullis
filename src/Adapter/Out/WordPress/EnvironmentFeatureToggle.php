@@ -20,14 +20,14 @@ final class EnvironmentFeatureToggle implements FeatureTogglePort
     /**
      * Name of the constant and of the environment variable holding the switch.
      */
-    public const KEY = 'PORTCULLIS_ENABLED';
+    public const string KEY = 'PORTCULLIS_ENABLED';
 
     /**
      * Name the switch was read from in `pollora/hidden-login` 1.x, still honoured
      * after {@see self::KEY}: an installation that switched 1.x off must not see
      * it come back on through a rename.
      */
-    public const LEGACY_KEY = 'HIDDEN_LOGIN_ENABLED';
+    public const string LEGACY_KEY = 'HIDDEN_LOGIN_ENABLED';
 
     /**
      * @var list<string>
