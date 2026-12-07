@@ -232,7 +232,8 @@ it('goes back to the page of a front-end form', function (string|false $referer,
 
 it('survives a password hash that WordPress rewrote during the sign-on', function (): void {
     // wp_authenticate_username_password() rehashes, and keeps the old hash on the object.
-    $signedOn = clone $this->user;
+    $signedOn = new WP_User(7, 'ada');
+    $signedOn->user_pass = 'hash-of-the-password';
     $this->user->user_pass = 'new-hash-of-the-same-password';
 
     signOn($signedOn);
