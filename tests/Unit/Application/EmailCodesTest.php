@@ -91,3 +91,19 @@ it('keeps nothing of a code that did not leave', function (): void {
         ->and($this->factors->emailCodeHash(7))->toBeNull()
         ->and($this->factors->emailCodeSends(7))->toBe([]);
 });
+
+it('always sends six digits, zeros in front included', function (): void {
+    for ($sent = 0; $sent < 60; $sent++) {
+        $this->codes->send($sent + 1);
+
+        expect($this->mailbox->lastCode())->toMatch('/^\d{6}$/D');
+    }
+});
+
+it('keeps the sends of the last hour only', function (): void {
+    $this->factors->saveEmailCode(7, 'hash', [1_000_000 - 3600, 1_000_000 - 3599]);
+
+    $this->codes->send(7, true);
+
+    expect($this->factors->emailCodeSends(7))->toBe([1_000_000 - 3599, 1_000_000]);
+});

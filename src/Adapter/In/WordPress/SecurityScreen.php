@@ -265,15 +265,18 @@ final class SecurityScreen
                 ? __('To change something, type a code received by email or a recovery code.', 'portcullis')
                 : __('To change something, type a code from your app or a recovery code.', 'portcullis')).'</label>'
             .'<input type="text" name="portcullis_code" id="portcullis_code" class="input" required autocomplete="one-time-code"></p>'
+            // Enter submits the first button of a form: not the one asking for a code.
+            .($byEmail
+                ? '<button type="submit" name="portcullis_do" value="codes" hidden></button>'
+                    .'<p style="margin:-8px 0 16px"><button type="submit" name="portcullis_do" value="send" class="button-link" formnovalidate>'.esc_html__('Email me a code', 'portcullis').'</button></p>'
+                : '')
             .$this->button('codes', __('New recovery codes', 'portcullis'), true)
             .($byEmail
                 ? $this->button('app', __('Use an authenticator app instead', 'portcullis'), false)
                 : '')
             .($required
                 ? '<p style="margin-top:12px">'.esc_html__('Your role requires two-factor authentication: it cannot be turned off.', 'portcullis').'</p>'
-                : $this->button('disable', __('Turn off', 'portcullis'), false))
-            // Last: Enter in the field submits the first button, not this one.
-            .($byEmail ? '<button type="submit" name="portcullis_do" value="send" class="button-link" style="margin-top:12px" formnovalidate>'.esc_html__('Email me a code', 'portcullis').'</button>' : ''),
+                : $this->button('disable', __('Turn off', 'portcullis'), false)),
         ).$this->backLink($user), $errors);
     }
 

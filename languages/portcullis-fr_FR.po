@@ -413,6 +413,9 @@ msgstr "Pour modifier quelque chose, saisissez un code reçu par e-mail ou un co
 msgid "To change something, type a code from your app or a recovery code."
 msgstr "Pour modifier quelque chose, saisissez un code de votre application ou un code de secours."
 
+msgid "Email me a code"
+msgstr "M’envoyer un code par e-mail"
+
 msgid "New recovery codes"
 msgstr "Nouveaux codes de secours"
 
@@ -424,9 +427,6 @@ msgstr "Votre rôle impose la double authentification : elle ne peut pas être d
 
 msgid "Turn off"
 msgstr "Désactiver"
-
-msgid "Email me a code"
-msgstr "M’envoyer un code par e-mail"
 
 msgid "Account security"
 msgstr "Sécurité du compte"

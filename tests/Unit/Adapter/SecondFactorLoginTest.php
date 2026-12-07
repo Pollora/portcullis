@@ -1032,3 +1032,60 @@ it('turns codes by email off after a code', function (): void {
 
     expect($this->factors->hasSecondFactor(7))->toBeFalse();
 });
+
+it('draws the screens that set codes by email up at sign-in', function (): void {
+    mayChooseEmail($this->user, $this->factors);
+    $_ENV['PORTCULLIS_2FA_GRACE_DAYS'] = '0';
+    signOn($this->user);
+
+    expect(pinned(codeScreen()))->toMatchSnapshot()
+        ->and(pinned(wizard($this->step, 'email')))->toMatchSnapshot()
+        ->and(pinned(wizard($this->step, 'email_confirm', '1')))->toMatchSnapshot()
+        ->and(pinned(wizard($this->step, 'email_resend')))->toMatchSnapshot()
+        ->and(pinned(wizard($this->step, 'email_confirm', ' '.$this->mailbox->lastCode().' ')))->toMatchSnapshot();
+});
+
+it('draws the screens that ask for an emailed code', function (): void {
+    usesEmail($this->user, $this->factors);
+    signOn($this->user);
+
+    expect(pinned(codeScreen()))->toMatchSnapshot()
+        ->and(pinned(codeScreen('1', $this->step->cookie)))->toMatchSnapshot();
+
+    $_GET = ['mode' => 'recovery'];
+
+    expect(pinned(codeScreen()))->toMatchSnapshot();
+});
+
+it('draws the account security screens of codes by email', function (): void {
+    signedIn($this->user);
+    mayChooseEmail($this->user, $this->factors);
+    $this->user->user_pass = wp_hash_password('s3cret');
+    $this->user->roles = [];
+
+    expect(pinned(security()))->toMatchSnapshot();
+
+    $page = security(['portcullis_do' => 'start_email', 'portcullis_password' => 's3cret']);
+    $mark = markOf($page);
+
+    expect(pinned($page))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'email_confirm', 'portcullis_mark' => $mark, 'portcullis_code' => '1'])))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'email_confirm', 'portcullis_mark' => $mark, 'portcullis_code' => ' '.$this->mailbox->lastCode().' '])))->toMatchSnapshot()
+        ->and(pinned(security()))->toMatchSnapshot();
+
+    $this->factors->replaceRecoveryCodes(7, ['a', 'b', 'c']);
+
+    expect(pinned(security()))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'send'])))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'codes', 'portcullis_code' => ' '.$this->mailbox->lastCode().' '])))->toMatchSnapshot();
+});
+
+it('does not show an app account the actions of email', function (): void {
+    signedIn($this->user);
+    $this->factors->replaceRecoveryCodes(7, ['a']);
+
+    $html = security(['portcullis_do' => 'send']);
+
+    expect(str_contains($html, 'value="send"') || str_contains($html, 'value="app"'))->toBeFalse()
+        ->and($this->mailbox->received)->toBe([]);
+});

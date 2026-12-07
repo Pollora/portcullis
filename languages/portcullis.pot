@@ -411,6 +411,9 @@ msgstr ""
 msgid "To change something, type a code from your app or a recovery code."
 msgstr ""
 
+msgid "Email me a code"
+msgstr ""
+
 msgid "New recovery codes"
 msgstr ""
 
@@ -421,9 +424,6 @@ msgid "Your role requires two-factor authentication: it cannot be turned off."
 msgstr ""
 
 msgid "Turn off"
-msgstr ""
-
-msgid "Email me a code"
 msgstr ""
 
 msgid "Account security"
