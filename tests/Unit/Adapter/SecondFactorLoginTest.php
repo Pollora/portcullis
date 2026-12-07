@@ -230,6 +230,16 @@ it('goes back to the page of a front-end form', function (string|false $referer,
     [false, ''],
 ]);
 
+it('survives a password hash that WordPress rewrote during the sign-on', function (): void {
+    // wp_authenticate_username_password() rehashes, and keeps the old hash on the object.
+    $signedOn = clone $this->user;
+    $this->user->user_pass = 'new-hash-of-the-same-password';
+
+    signOn($signedOn);
+
+    expect(codeScreen())->toContain('portcullis_code');
+});
+
 it('shows one field and a way to use a recovery code', function (): void {
     signOn($this->user);
 

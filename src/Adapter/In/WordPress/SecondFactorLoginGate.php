@@ -146,12 +146,16 @@ final class SecondFactorLoginGate
             return;
         }
 
+        // Read again: WordPress may have rehashed the password during this very
+        // sign-on, and the object it hands over still carries the old hash.
+        $stored = get_userdata($user->ID);
+
         $token = $this->pending->open(
             $user->ID,
             $this->remember,
             $this->requestedRedirect(),
             isset($_REQUEST['interim-login']),
-            Account::fingerprint($user),
+            Account::fingerprint($stored instanceof WP_User ? $stored : $user),
         );
 
         $this->step->giveToken($token, $this->clock->now() + PendingLogins::LIFETIME);
