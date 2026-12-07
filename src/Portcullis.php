@@ -34,9 +34,11 @@ use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentFeatureToggle;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentReader;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentSlugProvider;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentThrottleSettings;
-use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorPolicy;
+use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\ErrorLogLockoutNotifier;
+use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
+use Pollora\Portcullis\Adapter\Out\WordPress\StoredTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalClientAddress;
 use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalRequestContext;
 use Pollora\Portcullis\Adapter\Out\WordPress\SystemClock;
@@ -68,6 +70,7 @@ use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\ResolveClientIp;
 use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
+use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\RewriteLoginUrl;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
@@ -187,8 +190,24 @@ final class Portcullis
             ?? new PortcullisCommand($provider, enumerationSettings: $enumerationSettings);
 
         PortcullisCommand::register($command);
-        self::bootTwoFactorLogin(new EnvironmentTwoFactorPolicy, $store, $registrar);
+        self::bootTwoFactorLogin(self::twoFactorPolicy($registrar), $store, $registrar);
         self::bootTwoFactorCommand($store, $registrar);
+    }
+
+    /**
+     * The second factor policy: constants and environment first, then the
+     * configuration file, then what was saved in the database. Settings that
+     * cannot be used are reported.
+     */
+    private static function twoFactorPolicy(HookRegistrarPort $registrar): ResolveTwoFactorPolicy
+    {
+        $policy = new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings, new FileTwoFactorSettings, new StoredTwoFactorSettings]);
+
+        foreach ($policy->resolve()->problems as $problem) {
+            self::reportMisconfiguration(new InvalidArgumentException($problem), $registrar);
+        }
+
+        return $policy;
     }
 
     /**

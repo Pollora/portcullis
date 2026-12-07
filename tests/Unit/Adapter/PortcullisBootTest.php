@@ -333,3 +333,28 @@ it('counts the second factor attempts in its own table by default', function (?o
     'with a database' => [new wpdb, true],
     'without one' => [null, false],
 ]);
+
+it('turns the second step on from the database alone, and off again from the environment', function (?string $switch, bool $expected): void {
+    update_option('portcullis_two_factor', ['enabled' => true]);
+
+    if ($switch !== null) {
+        $_ENV['PORTCULLIS_2FA'] = $switch;
+    }
+
+    bootWith();
+    unset($_ENV['PORTCULLIS_2FA']);
+
+    expect(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBe($expected);
+})->with([
+    [null, true],
+    ['false', false],
+]);
+
+it('reports a two-factor setting it cannot use', function (): void {
+    update_option('portcullis_two_factor', ['enabled' => 'maybe']);
+
+    bootWith();
+
+    expect((string) file_get_contents($this->log))->toContain('"enabled" from the database is ignored')
+        ->and(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBeFalse();
+});

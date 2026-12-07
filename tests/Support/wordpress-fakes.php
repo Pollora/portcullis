@@ -642,3 +642,10 @@ if (! function_exists('esc_html__')) {
         return esc_html($text);
     }
 }
+
+if (! function_exists('get_site_option')) {
+    function get_site_option(string $option, mixed $default_value = false): mixed
+    {
+        return get_option($option, $default_value);
+    }
+}

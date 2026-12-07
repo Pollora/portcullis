@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Domain\Model\SettingSource;
+use Pollora\Portcullis\Port\Out\TwoFactorSettingsLayerPort;
+
+function layer(SettingSource $source, mixed $section): TwoFactorSettingsLayerPort
+{
+    return new class($source, $section) implements TwoFactorSettingsLayerPort
+    {
+        public function __construct(private readonly SettingSource $source, private readonly mixed $section) {}
+
+        public function source(): SettingSource
+        {
+            return $this->source;
+        }
+
+        public function section(): mixed
+        {
+            return $this->section;
+        }
+    };
+}
+
+it('is off, requires nothing and says everything is the default', function (): void {
+    $resolved = (new ResolveTwoFactorPolicy([layer(SettingSource::File, null)]))->resolve();
+
+    expect($resolved->policy->enabled)->toBeFalse()
+        ->and($resolved->policy->requiredRoles)->toBe([])
+        ->and($resolved->policy->graceDays)->toBe(14)
+        ->and([$resolved->enabled, $resolved->requiredRoles, $resolved->graceDays])->toBe(array_fill(0, 3, SettingSource::Default))
+        ->and($resolved->problems)->toBe([]);
+});
+
+it('resolves each setting on its own, the first layer holding it winning', function (): void {
+    $resolved = (new ResolveTwoFactorPolicy([
+        layer(SettingSource::Environment, ['enabled' => null, 'require_roles' => null, 'grace_days' => '3']),
+        layer(SettingSource::File, ['require_roles' => ['editor'], 'grace_days' => 5]),
+        layer(SettingSource::Database, ['enabled' => true, 'require_roles' => ['author'], 'grace_days' => 7]),
+    ]))->resolve();
+
+    expect($resolved->policy->enabled)->toBeTrue()
+        ->and($resolved->policy->requiredRoles)->toBe(['editor'])
+        ->and($resolved->policy->graceDays)->toBe(3)
+        ->and($resolved->enabled)->toBe(SettingSource::Database)
+        ->and($resolved->requiredRoles)->toBe(SettingSource::File)
+        ->and($resolved->graceDays)->toBe(SettingSource::Environment)
+        ->and($resolved->problems)->toBe([]);
+});
+
+it('lets the environment turn it off against the file and the database', function (mixed $off): void {
+    $policy = new ResolveTwoFactorPolicy([
+        layer(SettingSource::Environment, ['enabled' => $off]),
+        layer(SettingSource::File, ['enabled' => true]),
+        layer(SettingSource::Database, ['enabled' => true]),
+    ]);
+
+    expect($policy->policy()->enabled)->toBeFalse()->and($policy->resolve()->enabled)->toBe(SettingSource::Environment);
+})->with([[false], ['false'], ['0'], [0], [' OFF '], ['no'], ['disabled']]);
+
+it('reads the ways of saying yes', function (mixed $on): void {
+    expect((new ResolveTwoFactorPolicy([layer(SettingSource::File, ['enabled' => $on])]))->policy()->enabled)->toBeTrue();
+})->with([[true], ['TRUE'], ['1'], [1], ['on'], [' yes '], ['enabled']]);
+
+it('reads roles written with commas, and a negative grace as none', function (): void {
+    $policy = (new ResolveTwoFactorPolicy([
+        layer(SettingSource::Environment, ['require_roles' => ' administrator, ,editor,', 'grace_days' => ' -1 ']),
+    ]))->policy();
+
+    expect($policy->requiredRoles)->toBe(['administrator', 'editor'])->and($policy->graceDays)->toBe(0);
+});
+
+it('lets a stronger layer require no role at all', function (): void {
+    $resolved = (new ResolveTwoFactorPolicy([
+        layer(SettingSource::File, ['require_roles' => []]),
+        layer(SettingSource::Database, ['require_roles' => ['administrator']]),
+    ]))->resolve();
+
+    expect($resolved->policy->requiredRoles)->toBe([])->and($resolved->requiredRoles)->toBe(SettingSource::File);
+});
+
+it('reports what it cannot use and falls back to the next layer', function (string $key, mixed $unusable): void {
+    $resolved = (new ResolveTwoFactorPolicy([
+        layer(SettingSource::File, [$key => $unusable]),
+        layer(SettingSource::Database, ['enabled' => true, 'require_roles' => ['administrator'], 'grace_days' => 2]),
+    ]))->resolve();
+
+    expect($resolved->policy->enabled)->toBeTrue()
+        ->and($resolved->policy->requiredRoles)->toBe(['administrator'])
+        ->and($resolved->policy->graceDays)->toBe(2)
+        ->and($resolved->problems)->toBe([sprintf('The two-factor setting "%s" from the file is ignored: unknown name or unusable value.', $key)]);
+})->with([
+    ['enabled', 'maybe'],
+    ['enabled', []],
+    ['require_roles', 12],
+    ['require_roles', ['editor', 12]],
+    ['grace_days', 'soon'],
+    ['grace_days', '2 days'],
+    ['grace_days', 1.5],
+    ['require_role', ['administrator']],
+]);
+
+it('reports a section that is not an array', function (): void {
+    $resolved = (new ResolveTwoFactorPolicy([
+        layer(SettingSource::File, 'yes'),
+        layer(SettingSource::Database, ['enabled' => true]),
+    ]))->resolve();
+
+    expect($resolved->policy->enabled)->toBeTrue()
+        ->and($resolved->problems)->toBe(['The two-factor settings from the file are ignored: an array is expected.']);
+});
+
+it('locks what the deployment decided, and only that', function (): void {
+    expect(array_map(static fn (SettingSource $source): bool => $source->locks(), SettingSource::cases()))
+        ->toBe([true, true, false, false]);
+});

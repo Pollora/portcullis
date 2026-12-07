@@ -61,9 +61,12 @@ fallback. On Bedrock, expose the ones you set as constants in
 Config::define('PORTCULLIS_LOGIN_SLUG', env('PORTCULLIS_LOGIN_SLUG') ?: null);
 ```
 
-**No setting is stored in the database, on purpose.** Options would travel with
-production dumps restored on staging and local machines, where they would either
-leak production secrets or lock developers out.
+**Neither the login slug, nor the throttle settings, nor any secret is stored in
+the database, on purpose.** Options would travel with production dumps restored on
+staging and local machines, where they would either leak production secrets or
+lock developers out. The [two-factor policy](#two-factor-authentication) is the
+exception: it can be saved there, and constants, the environment and the
+configuration file all win over it.
 
 ### Package
 
@@ -152,6 +155,35 @@ with it; without it they are encrypted with a key derived from the WordPress key
 and salts, so **rotating those then breaks every enrolment**. The same happens
 when a database is copied to an installation with other keys. Recovery codes keep
 working in both cases, and `wp portcullis 2fa status <user>` says so.
+
+#### Where the policy is written
+
+The three settings above (not the secret) can also be written in a file. On
+Pollora, `config/pollora/portcullis.php`:
+
+```php
+return [
+    'two_factor' => [
+        'enabled' => true,
+        'require_roles' => ['administrator'],
+        'grace_days' => 14,
+    ],
+];
+```
+
+Elsewhere, define the same array as `PORTCULLIS_CONFIG` before WordPress loads;
+when it is defined, it replaces the application's file.
+
+Each setting is looked up on its own, and the first place that has it wins:
+
+1. the constant or environment variable;
+2. the configuration file;
+3. the `portcullis_two_factor` option in the database, network-wide on a multisite;
+4. the default: off, no required role, 14 days.
+
+`PORTCULLIS_2FA=false` therefore turns the second step off whatever the other
+places say. A name or a value that cannot be understood is ignored, with a log
+line and a notice to administrators.
 
 ## Behavior
 

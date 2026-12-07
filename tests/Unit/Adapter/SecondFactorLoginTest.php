@@ -9,7 +9,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
 use Pollora\Portcullis\Adapter\In\WordPress\SecurityScreen;
 use Pollora\Portcullis\Adapter\In\WordPress\SessionGrant;
-use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorPolicy;
+use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
@@ -20,6 +20,7 @@ use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
+use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
@@ -57,7 +58,7 @@ beforeEach(function (): void {
     $hooks = new WordPressHookRegistrar;
     $this->pending = new PendingLogins($this->logins, $this->clock);
 
-    $requirement = new SecondFactorRequirement(new EnvironmentTwoFactorPolicy, $this->factors, $this->clock);
+    $requirement = new SecondFactorRequirement(new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings]), $this->factors, $this->clock);
     $codes = new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher);
     $enrol = new EnrolAuthenticator($this->factors, $cipher, new ActivateTotp($this->factors, $cipher, $this->clock), $codes, $this->events);
     $this->enrol = $enrol;
@@ -718,7 +719,7 @@ it('draws the first screen of the sign-on setup', function (): void {
 it('counts the days left of the grace period, rounded up', function (int $elapsed, int $left): void {
     $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'] = 'editor';
     $this->factors->forget(7);
-    $requirement = new SecondFactorRequirement(new EnvironmentTwoFactorPolicy, $this->factors, $this->clock);
+    $requirement = new SecondFactorRequirement(new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings]), $this->factors, $this->clock);
 
     expect($requirement->daysLeft(7))->toBe(14);
 
