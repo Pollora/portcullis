@@ -98,3 +98,10 @@
 	background: #f0f0f1;
 	color: #50575e;
 }
+
+/* Same label as the other settings: the component would set this one in capitals. */
+.portcullis-days .components-base-control__label {
+	text-transform: none;
+	font-size: 13px;
+	font-weight: 600;
+}

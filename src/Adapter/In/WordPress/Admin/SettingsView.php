@@ -57,7 +57,7 @@ final class SettingsView
             'roles' => __('Required for', 'portcullis'),
             'rolesHelp' => __('Accounts with one of these roles must set a second factor up.', 'portcullis'),
             'grace' => __('Days before it is compulsory', 'portcullis'),
-            'graceHelp' => __('Counted from the next sign-in of each account.', 'portcullis'),
+            'graceHelp' => __('Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down.', 'portcullis'),
             'save' => __('Save changes', 'portcullis'),
             'saved' => __('Settings saved.', 'portcullis'),
             'failed' => __('The settings could not be reached. Reload the page.', 'portcullis'),

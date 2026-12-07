@@ -32,8 +32,8 @@ msgstr "Les comptes ayant l’un de ces rôles doivent configurer un second fact
 msgid "Days before it is compulsory"
 msgstr "Délai en jours avant l’obligation"
 
-msgid "Counted from the next sign-in of each account."
-msgstr "Compté à partir de la prochaine connexion de chaque compte."
+msgid "Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down."
+msgstr "Compté à partir de la première connexion qui le demande. Un changement vaut aussi pour les comptes dont le décompte a commencé."
 
 msgid "Save changes"
 msgstr "Enregistrer les modifications"

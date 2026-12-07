@@ -30,7 +30,7 @@ msgstr ""
 msgid "Days before it is compulsory"
 msgstr ""
 
-msgid "Counted from the next sign-in of each account."
+msgid "Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down."
 msgstr ""
 
 msgid "Save changes"
