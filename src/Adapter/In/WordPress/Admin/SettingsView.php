@@ -101,9 +101,17 @@ final class SettingsView
         return $this->factors->hasSecondFactor($user->ID) || Account::protectedElsewhere($user);
     }
 
-    public function hasAuthenticator(WP_User $user): bool
+    /**
+     * Whether this account has a second factor of ours, whose code can be asked for.
+     */
+    public function hasOwnFactor(WP_User $user): bool
     {
-        return $this->factors->totpSecret($user->ID) !== null;
+        return $this->factors->hasSecondFactor($user->ID);
+    }
+
+    public function usesEmail(WP_User $user): bool
+    {
+        return $this->factors->usesEmail($user->ID);
     }
 
     /**
@@ -135,9 +143,7 @@ final class SettingsView
                     ? __('You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.', 'portcullis')
                     : null,
                 'url' => SecurityScreen::url(),
-                'proof' => $this->hasAuthenticator($user)
-                    ? ['label' => __('Code of your authenticator app, or a recovery code', 'portcullis'), 'secret' => false]
-                    : ['label' => __('Your password', 'portcullis'), 'secret' => true],
+                'proof' => $this->proof($user),
             ],
             'protections' => [$this->bruteForce(), $this->hiddenLogin()],
         ];
@@ -184,6 +190,25 @@ final class SettingsView
             PolicyRefusal::UnknownRole => sprintf(__('There is no role named %s.', 'portcullis'), $refusal->setting),
             PolicyRefusal::WouldRequireYouFirst => __('Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role.', 'portcullis'),
         };
+    }
+
+    /**
+     * What is asked of this account before the protection is lowered.
+     *
+     * @return array{label: string, secret: bool}
+     */
+    private function proof(WP_User $user): array
+    {
+        if (! $this->hasOwnFactor($user)) {
+            return ['label' => __('Your password', 'portcullis'), 'secret' => true];
+        }
+
+        return [
+            'label' => $this->usesEmail($user)
+                ? __('Code just sent to you by email, or a recovery code', 'portcullis')
+                : __('Code of your authenticator app, or a recovery code', 'portcullis'),
+            'secret' => false,
+        ];
     }
 
     /**

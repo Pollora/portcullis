@@ -63,6 +63,16 @@ final class SecondFactorRequirement
     }
 
     /**
+     * Whether an account may choose to receive its codes by email.
+     */
+    public function offersEmail(): bool
+    {
+        $policy = $this->policy->policy();
+
+        return $policy->enabled && $policy->emailCode;
+    }
+
+    /**
      * Whether the account may not go without a second factor.
      *
      * @param  list<string>  $roles  Roles of the account.

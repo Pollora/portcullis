@@ -125,12 +125,6 @@ msgstr "Un mot de passe suffit pour se connecter. Activez-la, configurez le vôt
 msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
 msgstr "Vous n’avez pas encore de second facteur. Configurez d’abord le vôtre : vous ne pourrez l’imposer à votre propre rôle qu’ensuite."
 
-msgid "Code of your authenticator app, or a recovery code"
-msgstr "Code de votre application d’authentification, ou code de secours"
-
-msgid "Your password"
-msgstr "Votre mot de passe"
-
 msgid "This lowers the protection of the site: confirm it is you."
 msgstr "Ce changement affaiblit la protection du site : confirmez que c’est bien vous."
 
@@ -151,6 +145,15 @@ msgstr "Aucun rôle ne s’appelle %s."
 
 msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
 msgstr "Configurez votre propre second facteur avant de l’imposer à votre rôle. Activez-le sans votre rôle, configurez le vôtre, puis ajoutez le rôle."
+
+msgid "Your password"
+msgstr "Votre mot de passe"
+
+msgid "Code just sent to you by email, or a recovery code"
+msgstr "Code qui vient de vous être envoyé par e-mail, ou code de secours"
+
+msgid "Code of your authenticator app, or a recovery code"
+msgstr "Code de votre application d’authentification, ou code de secours"
 
 msgid "Set by an environment variable or a constant"
 msgstr "Fixé par une variable d’environnement ou une constante"
@@ -214,6 +217,18 @@ msgstr "Se règle avec PORTCULLIS_LOGIN_SLUG."
 msgid "Not set up"
 msgstr "Non configurée"
 
+msgid "The code could not be sent. Use a recovery code, or ask an administrator of the site."
+msgstr "Le code n’a pas pu être envoyé. Utilisez un code de secours, ou adressez-vous à un administrateur du site."
+
+msgid "Several codes were already sent. Use the last one, or wait before asking for another."
+msgstr "Plusieurs codes ont déjà été envoyés. Utilisez le dernier, ou patientez avant d’en demander un autre."
+
+msgid "A new code is on its way."
+msgstr "Un nouveau code est en route."
+
+msgid "A code was sent less than a minute ago: give it time to arrive."
+msgstr "Un code a été envoyé il y a moins d’une minute : laissez-lui le temps d’arriver."
+
 msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
 msgstr "Votre compte demande une seconde vérification à la connexion. Comptez 2 minutes, avec une application d'authentification sur votre téléphone (Google Authenticator, 1Password, Bitwarden…)."
 
@@ -224,6 +239,12 @@ msgstr[1] "Il vous reste %d jours."
 
 msgid "Later"
 msgstr "Plus tard"
+
+msgid "Receive codes by email instead"
+msgstr "Plutôt recevoir les codes par e-mail"
+
+msgid "Weaker protection: whoever can read your mailbox can sign in."
+msgstr "Protection plus faible : qui peut lire votre boîte aux lettres peut se connecter."
 
 msgid "Protect your account"
 msgstr "Protégez votre compte"
@@ -249,6 +270,15 @@ msgstr "2. Recopiez le code à 6 chiffres que l'application affiche."
 msgid "Verify and continue"
 msgstr "Vérifier et continuer"
 
+msgid "Check your mailbox"
+msgstr "Consultez votre boîte aux lettres"
+
+msgid "Type the 6-digit code sent to %s. It works for 10 minutes."
+msgstr "Saisissez le code à 6 chiffres envoyé à %s. Il fonctionne pendant 10 minutes."
+
+msgid "Send a new code"
+msgstr "Envoyer un nouveau code"
+
 msgid "I have saved them somewhere safe"
 msgstr "Je les ai rangés en lieu sûr"
 
@@ -260,6 +290,9 @@ msgstr "Terminé"
 
 msgid "Keep these recovery codes"
 msgstr "Gardez ces codes de secours"
+
+msgid "They sign you in when an email does not arrive. Each one works once. They will not be shown again."
+msgstr "Ils vous permettent d’entrer quand un e-mail n’arrive pas. Chacun ne sert qu’une fois. Ils ne seront plus affichés."
 
 msgid "They sign you in if you lose your phone. Each one works once. They will not be shown again."
 msgstr "Ils vous reconnectent si vous perdez votre téléphone. Chacun sert une fois. Ils ne seront plus affichés."
@@ -303,9 +336,6 @@ msgstr "Ouvrez votre application d'authentification et recopiez le code affiché
 msgid "Enter the code sent by email"
 msgstr "Saisissez le code reçu par e-mail"
 
-msgid "Type the 6-digit code sent to %s. It works for 10 minutes."
-msgstr "Saisissez le code à 6 chiffres envoyé à %s. Il fonctionne pendant 10 minutes."
-
 msgid "Use my authenticator app"
 msgstr "Utiliser mon application d'authentification"
 
@@ -318,9 +348,6 @@ msgstr "Utiliser un code de secours"
 msgid "Verify"
 msgstr "Vérifier"
 
-msgid "Send a new code"
-msgstr "Envoyer un nouveau code"
-
 msgid "Sign in with another account"
 msgstr "Se connecter avec un autre compte"
 
@@ -329,18 +356,6 @@ msgstr "<strong>Erreur :</strong> ce compte est protégé par la double authenti
 
 msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
 msgstr "Les codes de votre application d'authentification ne peuvent pas être vérifiés sur ce site. Utilisez un code de secours, ou demandez à un administrateur de réinitialiser votre second facteur."
-
-msgid "The code could not be sent. Use a recovery code, or ask an administrator of the site."
-msgstr "Le code n’a pas pu être envoyé. Utilisez un code de secours, ou adressez-vous à un administrateur du site."
-
-msgid "Several codes were already sent. Use the last one, or wait before asking for another."
-msgstr "Plusieurs codes ont déjà été envoyés. Utilisez le dernier, ou patientez avant d’en demander un autre."
-
-msgid "A new code is on its way."
-msgstr "Un nouveau code est en route."
-
-msgid "A code was sent less than a minute ago: give it time to arrive."
-msgstr "Un code a été envoyé il y a moins d’une minute : laissez-lui le temps d’arriver."
 
 msgid "The code could not be checked. Please try again."
 msgstr "Le code n'a pas pu être vérifié. Réessayez."
@@ -378,6 +393,9 @@ msgstr "La double authentification est maintenant désactivée pour votre compte
 msgid "That code is not valid."
 msgstr "Ce code n'est pas valide."
 
+msgid "Codes sent by email protect your account."
+msgstr "Des codes envoyés par e-mail protègent votre compte."
+
 msgid "An authenticator app protects your account."
 msgstr "Une application d'authentification protège votre compte."
 
@@ -389,17 +407,26 @@ msgstr[1] "Il reste %d codes de secours."
 msgid "Create new ones before you run out."
 msgstr "Créez-en de nouveaux avant d'en manquer."
 
+msgid "To change something, type a code received by email or a recovery code."
+msgstr "Pour modifier quelque chose, saisissez un code reçu par e-mail ou un code de secours."
+
 msgid "To change something, type a code from your app or a recovery code."
 msgstr "Pour modifier quelque chose, saisissez un code de votre application ou un code de secours."
 
 msgid "New recovery codes"
 msgstr "Nouveaux codes de secours"
 
+msgid "Use an authenticator app instead"
+msgstr "Plutôt utiliser une application d’authentification"
+
 msgid "Your role requires two-factor authentication: it cannot be turned off."
 msgstr "Votre rôle impose la double authentification : elle ne peut pas être désactivée."
 
 msgid "Turn off"
 msgstr "Désactiver"
+
+msgid "Email me a code"
+msgstr "M’envoyer un code par e-mail"
 
 msgid "Account security"
 msgstr "Sécurité du compte"
@@ -432,6 +459,9 @@ msgstr "Si vous n’êtes pas en train de vous connecter, quelqu’un connaît v
 
 msgid "Two-factor authentication is on"
 msgstr "La double authentification est activée"
+
+msgid "Codes sent by email now protect your account."
+msgstr "Des codes envoyés par e-mail protègent désormais votre compte."
 
 msgid "An authenticator app now protects your account."
 msgstr "Une application d'authentification protège désormais votre compte."

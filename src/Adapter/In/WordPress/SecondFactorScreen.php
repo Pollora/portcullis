@@ -6,12 +6,12 @@ namespace Pollora\Portcullis\Adapter\In\WordPress;
 
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
+use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
-use Pollora\Portcullis\Domain\Model\EmailCodeDelivery;
 use Pollora\Portcullis\Domain\Model\LoginStep;
 use Pollora\Portcullis\Domain\Model\OtpauthUri;
 use Pollora\Portcullis\Domain\Model\PendingLogin;
@@ -45,6 +45,7 @@ final class SecondFactorScreen
         private readonly HookRegistrarPort $hooks,
         private readonly SecondFactorStorePort $factors,
         private readonly EmailCodes $emails,
+        private readonly EnrolEmail $enrolEmail,
     ) {}
 
     public function register(): void
@@ -118,7 +119,7 @@ final class SecondFactorScreen
 
         // After the check: a code that just expired is replaced on the same screen.
         if ($byEmail && ! $recovery && ! $this->verify->isLockedOut($user->ID)) {
-            $this->sendCode($user->ID, $asked === 'resend', $errors);
+            EmailCodeSending::report($this->emails->send($user->ID, $asked === 'resend'), $asked === 'resend', $errors);
         }
 
         $url = $this->url();
@@ -130,33 +131,8 @@ final class SecondFactorScreen
             $proof,
             $recovery,
             $this->siteName(),
-            $byEmail ? $this->masked($user->user_email) : null,
+            $byEmail ? EmailCodeSending::masked($user->user_email) : null,
         ), $errors, $login);
-    }
-
-    private function sendCode(int $userId, bool $again, WP_Error $errors): void
-    {
-        $delivery = $this->emails->send($userId, $again);
-
-        if ($delivery === EmailCodeDelivery::Failed) {
-            $errors->add('portcullis_unsent', __('The code could not be sent. Use a recovery code, or ask an administrator of the site.', 'portcullis'));
-        } elseif ($delivery === EmailCodeDelivery::TooMany) {
-            $errors->add('portcullis_too_many_codes', __('Several codes were already sent. Use the last one, or wait before asking for another.', 'portcullis'));
-        } elseif ($again) {
-            $errors->add('portcullis_sent', $delivery === EmailCodeDelivery::Sent
-                ? __('A new code is on its way.', 'portcullis')
-                : __('A code was sent less than a minute ago: give it time to arrive.', 'portcullis'), 'message');
-        }
-    }
-
-    /**
-     * Enough of the address to know which mailbox to open, no more.
-     */
-    private function masked(string $email): string
-    {
-        $at = strrpos($email, '@');
-
-        return $at === false ? '' : mb_substr($email, 0, 1).'•••'.substr($email, $at);
     }
 
     /**
@@ -201,6 +177,10 @@ final class SecondFactorScreen
             $this->session->grant($user, $login, $token);
         }
 
+        if (str_starts_with($asked, 'email') && $this->requirement->offersEmail()) {
+            $this->enrolByEmail($user, $login, $token, $hidden, $asked);
+        }
+
         if ($asked === 'confirm') {
             $code = $_POST['portcullis_code'] ?? null;
             $codes = $this->enrol->confirm($user->ID, is_string($code) ? trim(wp_unslash($code)) : '');
@@ -224,7 +204,43 @@ final class SecondFactorScreen
             }
         }
 
-        $this->draw($this->enrolment->intro($this->url(), $hidden, $postponable ? $this->requirement->daysLeft($user->ID) : null), $errors, $login);
+        $this->draw($this->enrolment->intro($this->url(), $hidden, $postponable ? $this->requirement->daysLeft($user->ID) : null, $this->requirement->offersEmail()), $errors, $login);
+    }
+
+    private function enrolByEmail(WP_User $user, PendingLogin $login, string $token, string $hidden, string $asked): never
+    {
+        $errors = new WP_Error;
+
+        if ($asked === 'email_confirm') {
+            $code = $_POST['portcullis_code'] ?? null;
+            $code = is_string($code) ? trim(wp_unslash($code)) : '';
+            $codes = null;
+            $outcome = $this->verify->counted($user->ID, function () use ($user, $code, &$codes): bool {
+                $codes = $this->enrolEmail->confirm($user->ID, $code);
+
+                return $codes !== null;
+            });
+
+            if ($codes !== null) {
+                // Sessions opened with the password alone end here.
+                WP_Session_Tokens::get_instance($user->ID)->destroy_all();
+                $this->pending->markEnrolled($token, $login);
+                $this->draw($this->enrolment->codes($this->url(), $hidden, $codes, null, true), $errors, $login);
+            }
+
+            if ($outcome === SecondFactorOutcome::LockedOut) {
+                status_header(429);
+                $errors->add('portcullis_locked_out', __('Too many wrong codes. Wait 15 minutes before trying again.', 'portcullis'));
+            } else {
+                $errors->add('portcullis_rejected', __('That code is not valid. Type the one in the latest email.', 'portcullis'));
+            }
+        }
+
+        if (! $this->verify->isLockedOut($user->ID)) {
+            EmailCodeSending::report($this->emails->send($user->ID, $asked === 'email_resend'), $asked === 'email_resend', $errors);
+        }
+
+        $this->draw($this->enrolment->email($this->url(), $hidden, EmailCodeSending::masked($user->user_email)), $errors, $login);
     }
 
     private function draw(string $html, WP_Error $errors, PendingLogin $login): never

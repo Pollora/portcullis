@@ -16,7 +16,10 @@ use Pollora\Portcullis\Domain\Model\EnrolmentStanding;
  */
 interface SecondFactorEventsPort
 {
-    public function enabled(int $userId): void;
+    /**
+     * @param  bool  $byEmail  Codes by email rather than an authenticator app.
+     */
+    public function enabled(int $userId, bool $byEmail = false): void;
 
     /**
      * @param  bool  $byOperator  Removed from the command line rather than by the account itself.

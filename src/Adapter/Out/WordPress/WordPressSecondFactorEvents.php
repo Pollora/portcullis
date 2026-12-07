@@ -49,13 +49,15 @@ final class WordPressSecondFactorEvents implements EmailCodeSenderPort, SecondFa
         }
     }
 
-    public function enabled(int $userId): void
+    public function enabled(int $userId, bool $byEmail = false): void
     {
-        $this->quietly(function () use ($userId): void {
+        $this->quietly(function () use ($userId, $byEmail): void {
             $this->hooks->doAction('pollora/portcullis/second_factor_enabled', $userId);
             $this->mail($userId, 'enabled', static fn (): array => [
                 __('Two-factor authentication is on', 'portcullis'),
-                __('An authenticator app now protects your account.', 'portcullis'),
+                $byEmail
+                    ? __('Codes sent by email now protect your account.', 'portcullis')
+                    : __('An authenticator app now protects your account.', 'portcullis'),
             ]);
         });
     }

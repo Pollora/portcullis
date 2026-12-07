@@ -651,3 +651,28 @@ it('writes the whole reminder', function (): void {
         ."Bee & Co\nhttps://example.test/\n"
     );
 });
+
+it('emails the code that confirms lowering the protection to who receives codes by email', function (): void {
+    update_option('portcullis_two_factor', ['enabled' => true]);
+    $user = account(1);
+    $user->user_email = 'ada@example.test';
+    (new UserMetaSecondFactorStore)->enableEmail(1);
+    Login::$currentUser = 1;
+    $store = new UserMetaSecondFactorStore;
+    $mailbox = new RecordingMailbox;
+    $emails = new EmailCodes($store, new WordPressRecoveryCodeHasher, $mailbox, new FrozenClock(1_000_000));
+    $verify = new VerifySecondFactor($store, new SodiumSecretCipher(CONFIRM_SECRET), new WordPressRecoveryCodeHasher, new InMemoryAttemptStore, new DeriveSubjects(str_repeat('s', 32)), new FrozenClock(1_000_000), new RecordingSecondFactorEvents, $emails);
+    $routes = new SettingsRoutes(settingsView(), new ChangeTwoFactorPolicy(resolver([]), new StoredTwoFactorSettings), new WordPressHookRegistrar, pendingView([]), $verify, $emails);
+
+    $asked = $routes->save(posting(['enabled' => false]));
+
+    expect($asked)->toBeInstanceOf(WP_Error::class)
+        ->and($mailbox->received)->toHaveCount(1)
+        ->and(settingsView()->data($user)['me'])->toMatchArray(['proof' => ['label' => 'Code just sent to you by email, or a recovery code', 'secret' => false]]);
+
+    $saved = $routes->save(posting(['enabled' => false, 'confirmation' => $mailbox->lastCode()]));
+
+    expect($saved)->toBeArray()
+        ->and($mailbox->received)->toHaveCount(1)
+        ->and(get_site_option('portcullis_two_factor'))->toBe(['enabled' => false]);
+});

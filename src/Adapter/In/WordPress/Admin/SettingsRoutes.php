@@ -6,6 +6,7 @@ namespace Pollora\Portcullis\Adapter\In\WordPress\Admin;
 
 use Pollora\Portcullis\Adapter\In\WordPress\Account;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
@@ -32,6 +33,7 @@ final class SettingsRoutes
         private readonly HookRegistrarPort $hooks,
         private readonly PendingView $pending,
         private readonly ?VerifySecondFactor $verify = null,
+        private readonly ?EmailCodes $emails = null,
     ) {}
 
     public function register(): void
@@ -122,12 +124,21 @@ final class SettingsRoutes
     private function confirm(WP_User $user, string $proof): ?PolicyRefusal
     {
         // With nowhere to count the wrong answers, nothing is accepted.
-        if ($proof === '' || ! $this->verify instanceof VerifySecondFactor) {
+        if (! $this->verify instanceof VerifySecondFactor) {
+            return PolicyRefusal::ConfirmationNeeded;
+        }
+
+        // The code to type has to reach them first. A code that still works is not replaced.
+        if ($this->view->usesEmail($user) && ! $this->verify->isLockedOut($user->ID)) {
+            $this->emails?->send($user->ID);
+        }
+
+        if ($proof === '') {
             return PolicyRefusal::ConfirmationNeeded;
         }
 
         try {
-            $outcome = $this->view->hasAuthenticator($user)
+            $outcome = $this->view->hasOwnFactor($user)
                 ? $this->verify->verify($user->ID, $proof)
                 // Slashed, as WordPress compares the passwords posted to the login screen.
                 : $this->verify->counted($user->ID, static fn (): bool => wp_check_password(wp_slash($proof), Account::passwordHash($user), $user->ID));

@@ -17,6 +17,7 @@ use Pollora\Portcullis\Application\Service\ActivateTotp;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
+use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
@@ -72,9 +73,9 @@ beforeEach(function (): void {
     $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks): SecondFactorScreen {
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
         $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails);
-        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events), new EnrolmentForms, $page, $this->step, $hooks))->register();
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events)))->register();
 
-        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails);
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events));
     };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
@@ -88,7 +89,7 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
-    unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'], $_ENV['PORTCULLIS_2FA_GRACE_DAYS']);
+    unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'], $_ENV['PORTCULLIS_2FA_GRACE_DAYS'], $_ENV['PORTCULLIS_2FA_METHODS']);
     $_REQUEST = $_POST = $_GET = [];
 });
 
@@ -863,4 +864,171 @@ it('does not accept an emailed code from an account that uses an app', function 
     codeScreen('123456', $this->step->cookie);
 
     expect(Login::$cookies)->toBe([]);
+});
+
+/**
+ * An account that must set a second factor up, on a site that allows codes by email.
+ */
+function mayChooseEmail(WP_User $user, InMemorySecondFactorStore $factors): void
+{
+    mustEnrol($user, $factors);
+    $user->user_email = 'ada@example.test';
+    $_ENV['PORTCULLIS_2FA_METHODS'] = 'email';
+}
+
+it('offers codes by email only where the site allows them', function (): void {
+    mustEnrol($this->user, $this->factors);
+    $this->user->user_email = 'ada@example.test';
+    signOn($this->user);
+
+    expect(str_contains(codeScreen(), 'value="email"'))->toBeFalse();
+
+    // Asking for it anyway sends nothing.
+    wizard($this->step, 'email');
+    wizard($this->step, 'email_confirm', '000000');
+
+    expect($this->mailbox->received)->toBe([])
+        ->and($this->factors->usesEmail(7))->toBeFalse();
+});
+
+it('turns codes by email on once one arrived, before opening the session', function (): void {
+    mayChooseEmail($this->user, $this->factors);
+    signOn($this->user);
+
+    expect(codeScreen())->toContain('value="email"')->toContain('value="start"')->toContain('Weaker protection')
+        ->and($this->mailbox->received)->toBe([]);
+
+    expect(wizard($this->step, 'email'))->toContain('a•••@example.test')->toContain('value="email_confirm"')
+        ->and($this->mailbox->received)->toHaveCount(1)
+        ->and($this->factors->hasSecondFactor(7))->toBeFalse();
+
+    wizard($this->step, 'email_confirm', $this->mailbox->lastCode() === '000000' ? '111111' : '000000');
+
+    expect(lastErrors())->toBe(['portcullis_rejected'])
+        ->and($this->factors->hasSecondFactor(7))->toBeFalse();
+
+    $codes = wizard($this->step, 'email_confirm', $this->mailbox->lastCode());
+
+    expect($codes)->toContain('portcullis_codes')->toContain('when an email does not arrive')
+        ->and($this->factors->usesEmail(7))->toBeTrue()
+        ->and($this->factors->recoveryCodeHashes(7))->toHaveCount(10)
+        ->and($this->events->heard)->toBe([['enabled by email', 7]])
+        ->and(Login::$cookies)->toBe([]);
+
+    wizard($this->step, 'finish');
+
+    expect(Login::$cookies)->toBe([[7, false]]);
+});
+
+it('limits the guesses at the code that turns email on', function (): void {
+    mayChooseEmail($this->user, $this->factors);
+    signOn($this->user);
+    wizard($this->step, 'email');
+
+    for ($attempt = 0; $attempt < 6; $attempt++) {
+        wizard($this->step, 'email_confirm', 'abc');
+    }
+
+    $this->clock->advance(70);
+    wizard($this->step, 'email_resend');
+    wizard($this->step, 'email_confirm', $this->mailbox->lastCode());
+
+    expect(lastErrors())->toBe(['portcullis_locked_out'])
+        ->and($this->mailbox->received)->toHaveCount(1)
+        ->and($this->factors->usesEmail(7))->toBeFalse();
+});
+
+/**
+ * @return string The mark carried by a page drawn after the password.
+ */
+function markOf(string $html): string
+{
+    preg_match('/name="portcullis_mark" value="([^"]+)"/', $html, $mark);
+
+    return $mark[1] ?? '';
+}
+
+it('asks for the password before sending a first code from account security', function (): void {
+    signedIn($this->user);
+    mayChooseEmail($this->user, $this->factors);
+    $this->user->user_pass = wp_hash_password('s3cret');
+
+    expect(security())->toContain('value="start_email"');
+
+    security(['portcullis_do' => 'start_email', 'portcullis_password' => 'wrong']);
+    security(['portcullis_do' => 'email_resend']);
+
+    expect($this->mailbox->received)->toBe([]);
+
+    $mark = markOf(security(['portcullis_do' => 'start_email', 'portcullis_password' => 's3cret']));
+
+    expect($this->mailbox->received)->toHaveCount(1);
+
+    security(['portcullis_do' => 'email_confirm', 'portcullis_code' => $this->mailbox->lastCode()]);
+
+    expect($this->factors->usesEmail(7))->toBeFalse();
+
+    security(['portcullis_do' => 'email_confirm', 'portcullis_mark' => $mark, 'portcullis_code' => '1']);
+
+    expect(lastErrors())->toBe(['portcullis_rejected']);
+
+    $codes = security(['portcullis_do' => 'email_confirm', 'portcullis_mark' => $mark, 'portcullis_code' => $this->mailbox->lastCode()]);
+
+    expect($codes)->toContain('portcullis_codes')
+        ->and($this->factors->usesEmail(7))->toBeTrue();
+});
+
+it('does not set codes by email up where they are not allowed', function (): void {
+    signedIn($this->user);
+    $this->factors->forget(7);
+
+    expect(str_contains(security(['portcullis_do' => 'start_email', 'portcullis_password' => 's3cret']), 'value="start_email"'))->toBeFalse()
+        ->and($this->mailbox->received)->toBe([]);
+});
+
+it('emails a code on request to change something, then accepts it', function (): void {
+    signedIn($this->user);
+    usesEmail($this->user, $this->factors);
+    $this->factors->replaceRecoveryCodes(7, ['a']);
+
+    expect(security())->toContain('Codes sent by email protect your account.')->toContain('value="send"')->toContain('value="app"')
+        ->and($this->mailbox->received)->toBe([]);
+
+    security(['portcullis_do' => 'send']);
+
+    expect($this->mailbox->received)->toHaveCount(1)->and(lastErrors())->toBe(['portcullis_sent']);
+
+    $codes = security(['portcullis_do' => 'codes', 'portcullis_code' => $this->mailbox->lastCode()]);
+
+    expect($codes)->toContain('portcullis_codes')->toContain('when an email does not arrive')
+        ->and($this->factors->recoveryCodeHashes(7))->toHaveCount(10);
+});
+
+it('moves from email to an authenticator app after a code', function (): void {
+    signedIn($this->user);
+    usesEmail($this->user, $this->factors);
+    security(['portcullis_do' => 'send']);
+
+    expect(str_contains(security(['portcullis_do' => 'app', 'portcullis_code' => 'abc']), 'portcullis_qr'))->toBeFalse();
+
+    $scan = security(['portcullis_do' => 'app', 'portcullis_code' => $this->mailbox->lastCode()]);
+
+    expect($scan)->toContain('portcullis_qr')
+        ->and($this->factors->usesEmail(7))->toBeTrue();
+
+    $code = Totp::codeAt($this->enrol->key(7), intdiv($this->clock->now(), 30));
+    security(['portcullis_do' => 'confirm', 'portcullis_mark' => markOf($scan), 'portcullis_code' => $code]);
+
+    expect($this->factors->totpSecret(7))->not->toBeNull()
+        ->and($this->factors->usesEmail(7))->toBeFalse();
+});
+
+it('turns codes by email off after a code', function (): void {
+    signedIn($this->user);
+    usesEmail($this->user, $this->factors);
+    security(['portcullis_do' => 'send']);
+
+    security(['portcullis_do' => 'disable', 'portcullis_code' => $this->mailbox->lastCode()]);
+
+    expect($this->factors->hasSecondFactor(7))->toBeFalse();
 });

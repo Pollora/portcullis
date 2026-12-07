@@ -65,6 +65,7 @@ use Pollora\Portcullis\Application\Service\ConcealAuthorArchive;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
+use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
@@ -224,12 +225,13 @@ final class Portcullis
         $clock = new SystemClock;
         $events = new WordPressSecondFactorEvents($registrar);
         $hasher = new WordPressRecoveryCodeHasher;
+        $emails = new EmailCodes($factors, $hasher, $events, $clock);
         $verify = $store instanceof AttemptStorePort
-            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, new EmailCodes($factors, $hasher, $events, $clock))
+            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails)
             : null;
         $follow = new FollowUpEnrolments(new WordPressAccountDirectory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
 
-        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar, new PendingView($follow, $clock), $verify))->register();
+        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar, new PendingView($follow, $clock), $verify, $emails))->register();
         (new SettingsPage($registrar, static function (): never {
             exit;
         }))->register();
@@ -288,10 +290,11 @@ final class Portcullis
         $page = new LoginPage($step);
         $forms = new EnrolmentForms;
         $session = new SessionGrant($pending, $step, $page, $registrar);
+        $enrolEmail = new EnrolEmail($factors, $emails, $codes, $events);
 
         (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar))->register();
-        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails))->register();
-        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events), $forms, $page, $step, $registrar))->register();
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events), $forms, $page, $step, $registrar, $emails, $enrolEmail))->register();
     }
 
     /**
