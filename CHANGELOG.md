@@ -18,6 +18,11 @@
 - An account security screen, `wp-login.php?action=portcullis_security`, linked
   from the profile: set a second factor up (password asked), renew the recovery
   codes or turn it off (code asked).
+- Emails to the account owner when the second factor is turned on or off, when a
+  recovery code is used or the codes are renewed, and when too many wrong codes
+  hold the account. Actions `pollora/portcullis/second_factor_*` report the same
+  events, and the `pollora/portcullis/second_factor_email` filter changes or drops
+  the emails.
 - `wp portcullis 2fa status <user>`, `wp portcullis 2fa unlock <user>` and
   `wp portcullis 2fa reset <user>`.
 - `wp portcullis unlock` also lifts a second factor lockout.

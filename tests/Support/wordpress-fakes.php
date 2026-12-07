@@ -79,6 +79,8 @@ if (! class_exists('WP_User')) {
     {
         public string $user_pass = '';
 
+        public string $user_email = '';
+
         /** @var array<int, string> */
         public array $roles = [];
 

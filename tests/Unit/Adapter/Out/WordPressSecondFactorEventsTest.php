@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressSecondFactorEvents;
+use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
+use Pollora\Portcullis\Tests\Support\Login;
+use Pollora\Portcullis\Tests\Support\Wp;
+
+if (is_string(getenv('PORTCULLIS_WP_LOAD')) && getenv('PORTCULLIS_WP_LOAD') !== '') {
+    return;
+}
+
+beforeEach(function (): void {
+    $user = new WP_User(7, 'ada');
+    $user->user_email = 'ada@example.test';
+    Wp::$usersById[7] = $user;
+
+    $this->events = new WordPressSecondFactorEvents(new WordPressHookRegistrar);
+    $this->log = tempnam(sys_get_temp_dir(), 'portcullis-log');
+    $this->previousLog = ini_set('error_log', $this->log);
+});
+
+afterEach(function (): void {
+    ini_set('error_log', (string) $this->previousLog);
+    unlink($this->log);
+});
+
+it('fires an action and writes to the owner', function (Closure $happen, string $hook, array $arguments, string $subject, string $text): void {
+    $heard = [];
+    add_action($hook, function (mixed ...$args) use (&$heard): void {
+        $heard = $args;
+    }, 10, 3);
+
+    $happen($this->events);
+
+    expect($heard)->toBe($arguments)
+        ->and(Login::$mails)->toHaveCount(1)
+        ->and(Login::$mails[0]['to'])->toBe('ada@example.test')
+        ->and(Login::$mails[0]['subject'])->toBe('[Bee & Co] '.$subject)
+        ->and(substr(Login::$mails[0]['message'], 0, strlen($text)))->toBe($text)
+        ->and(Login::$mails[0]['message'])->toContain("If it was not you, change your password and contact an administrator of the site.\n\nBee & Co\n")
+        ->and(Login::$locales)->toBe([]);
+})->with([
+    'enabled' => [fn (SecondFactorEventsPort $events) => $events->enabled(7), 'pollora/portcullis/second_factor_enabled', [7], 'Two-factor authentication is on', 'An authenticator app now protects your account.'],
+    'turned off' => [fn (SecondFactorEventsPort $events) => $events->disabled(7, false), 'pollora/portcullis/second_factor_disabled', [7, false], 'Two-factor authentication is off', 'Two-factor authentication was turned off for your account.'],
+    'removed by an operator' => [fn (SecondFactorEventsPort $events) => $events->disabled(7, true), 'pollora/portcullis/second_factor_disabled', [7, true], 'Two-factor authentication is off', 'An administrator removed two-factor authentication from your account.'],
+    'codes renewed' => [fn (SecondFactorEventsPort $events) => $events->recoveryCodesRenewed(7), 'pollora/portcullis/second_factor_recovery_codes_renewed', [7], 'New recovery codes', 'New recovery codes were created for your account.'],
+    'recovery code used' => [fn (SecondFactorEventsPort $events) => $events->recoveryCodeUsed(7, 4), 'pollora/portcullis/second_factor_recovery_code_used', [7, 4], 'A recovery code was used', "A recovery code of your account was used. 4 recovery codes left.\n"],
+    'few codes left' => [fn (SecondFactorEventsPort $events) => $events->recoveryCodeUsed(7, 3), 'pollora/portcullis/second_factor_recovery_code_used', [7, 3], 'A recovery code was used', 'A recovery code of your account was used. 3 recovery codes left. Create new ones'],
+    'locked out' => [fn (SecondFactorEventsPort $events) => $events->lockedOut(7, 0, false), 'pollora/portcullis/second_factor_locked_out', [7, 0, false], 'Too many wrong codes', 'The second check of your account failed too many times. It is on hold until 1970-01-01 00:00 (UTC).'],
+]);
+
+it('logs a lockout, in the shape of the login lockouts', function (bool $long, string $tier): void {
+    $this->events->lockedOut(7, 0, $long);
+
+    expect(file_get_contents($this->log))->toContain('[portcullis] lockout scope=second_factor user=7 until=1970-01-01T00:00:00Z tier='.$tier);
+})->with([[false, 'regular'], [true, 'long']]);
+
+it('lets the host change or drop the email', function (): void {
+    add_filter('pollora/portcullis/second_factor_email', fn (array $email, string $event, int $userId): array => ['to' => 'security@example.test'] + $email + ['seen' => [$event, $userId]], 10, 3);
+
+    $this->events->enabled(7);
+
+    expect(Login::$mails[0]['to'])->toBe('security@example.test');
+
+    add_filter('pollora/portcullis/second_factor_email', fn (): bool => false, 20);
+    $this->events->enabled(7);
+
+    expect(Login::$mails)->toHaveCount(1);
+});
+
+it('sends nothing for an email the host left incomplete', function (string $missing): void {
+    add_filter('pollora/portcullis/second_factor_email', fn (array $email): array => array_diff_key($email, [$missing => true]));
+
+    $this->events->enabled(7);
+
+    expect(Login::$mails)->toBe([]);
+})->with(['to', 'subject', 'message']);
+
+it('still fires the action for an account that cannot be written to', function (int $userId): void {
+    Wp::$usersById[8] = new WP_User(8, 'no-address');
+
+    $this->events->enabled($userId);
+
+    expect(Wp::$fired['pollora/portcullis/second_factor_enabled'])->toBe(1)
+        ->and(Login::$mails)->toBe([]);
+})->with([[8], [99]]);
+
+it('never lets a failing listener reach the sign-on', function (): void {
+    add_action('pollora/portcullis/second_factor_enabled', fn () => throw new RuntimeException('mail server down'));
+
+    $this->events->enabled(7);
+
+    expect(file_get_contents($this->log))->toContain('A second factor notification failed: mail server down');
+});

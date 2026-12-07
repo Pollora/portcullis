@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Portcullis\Port\Out;
+
+/**
+ * Hears what happens to the second factor of an account.
+ *
+ * Kept apart from {@see LockoutNotifierPort}: those lockouts are about an
+ * address or a login someone typed, these about an account whose password is
+ * already known. An implementation must not throw — a mail server that is down
+ * must not keep anybody out.
+ */
+interface SecondFactorEventsPort
+{
+    public function enabled(int $userId): void;
+
+    /**
+     * @param  bool  $byOperator  Removed from the command line rather than by the account itself.
+     */
+    public function disabled(int $userId, bool $byOperator): void;
+
+    public function recoveryCodesRenewed(int $userId): void;
+
+    public function recoveryCodeUsed(int $userId, int $remaining): void;
+
+    public function lockedOut(int $userId, int $lockedUntil, bool $long): void;
+}

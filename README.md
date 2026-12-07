@@ -61,7 +61,7 @@ fallback. On Bedrock, expose the ones you set as constants in
 Config::define('PORTCULLIS_LOGIN_SLUG', env('PORTCULLIS_LOGIN_SLUG') ?: null);
 ```
 
-**Nothing is stored in the database, on purpose.** Options would travel with
+**No setting is stored in the database, on purpose.** Options would travel with
 production dumps restored on staging and local machines, where they would either
 leak production secrets or lock developers out.
 
@@ -135,6 +135,23 @@ can keep it with `PORTCULLIS_HIDE_ACCOUNTS=false` and still close the archives.
 Author archives that list posts stay public unless `PORTCULLIS_AUTHOR_ARCHIVES`
 is set to a falsy value: closing them changes public URLs, so it has to be asked
 for. An unrecognized value keeps them public.
+
+### Two-factor authentication
+
+Off by default. Needs `ext-sodium`.
+
+```dotenv
+PORTCULLIS_2FA=true
+PORTCULLIS_2FA_REQUIRE_ROLES=administrator,editor   # roles that must have a second factor, none by default
+PORTCULLIS_2FA_GRACE_DAYS=14                        # days they can put it off, from their first sign-in
+PORTCULLIS_SECRET=                                  # 32 random characters or more; derived from the WordPress keys when unset
+```
+
+Set `PORTCULLIS_SECRET` before anyone enrols. Authenticator keys are encrypted
+with it; without it they are encrypted with a key derived from the WordPress keys
+and salts, so **rotating those then breaks every enrolment**. The same happens
+when a database is copied to an installation with other keys. Recovery codes keep
+working in both cases, and `wp portcullis 2fa status <user>` says so.
 
 ## Behavior
 
@@ -289,6 +306,42 @@ Two disclosures are out of the package's reach:
 - **SEO plugins' author sitemaps and archives.** Yoast SEO, for instance, has its
   own author sitemap: switch it off from the plugin's settings.
 
+### Two-factor authentication
+
+An account with an authenticator app (any TOTP app: Google Authenticator,
+1Password, Bitwarden…) is asked for its 6-digit code after its password, and
+**gets no session before it**. Ten single-use recovery codes replace a lost
+phone.
+
+An account of a required role without one is walked through the setup at sign-in:
+scan a QR code, confirm with a code, keep the recovery codes. It can choose
+*Later* until the grace period ends. Anyone signed in can also set it up, renew
+the recovery codes or turn it off (unless their role requires it) on
+`wp-login.php?action=portcullis_security`, linked from the profile.
+
+Five wrong codes hold the account for 15 minutes; the fourth hold lasts a day.
+These thresholds are fixed. The account owner is written to by email when the
+second factor is turned on or off, when recovery codes are used or renewed, and
+when the account is held.
+
+Unlike the rest of the package, **this fails closed**: if the attempts cannot be
+counted or a key cannot be read, nobody gets in on the password alone. The ways
+back are a recovery code, `wp portcullis 2fa reset <user>`, or
+`PORTCULLIS_2FA=false`.
+
+What to know before turning it on:
+
+- **XML-RPC, REST and AJAX** refuse the main password of an account that has a
+  second factor, or whose grace period has ended. Give integrations an
+  [application password](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/).
+- **Code that calls `wp_set_auth_cookie()` itself** (single sign-on, social login,
+  magic links) is not asked for a code: that provider is then responsible for the
+  second factor.
+- **Sessions already open** are not ended when two-factor authentication is
+  turned on.
+- **An account protected by the Two Factor plugin** is left to that plugin.
+- **With a hidden login**, whoever has to type a code sees the secret address.
+
 ## Operations
 
 WP-CLI is never intercepted — it is the way back in when the slug is lost or an
@@ -301,7 +354,14 @@ wp portcullis lockouts              # lists running lockouts
 wp portcullis unlock 203.0.113.7    # lifts a lockout: an address, a login or a key
 wp portcullis install               # creates or upgrades the table, for deployment scripts
 wp portcullis purge                 # deletes expired counters now
+wp portcullis 2fa status <user>     # what the account has set up
+wp portcullis 2fa unlock <user>     # lifts a hold after wrong codes
+wp portcullis 2fa reset <user>      # removes the second factor, and tells its owner
 ```
+
+`<user>` is an ID, a login or an email. `wp portcullis lockouts` lists the
+accounts held after wrong codes with the `account` scope; the error log tells them
+apart (`scope=second_factor user=12`).
 
 `wp hidden-login` remains available as an alias.
 
@@ -316,6 +376,12 @@ wp portcullis purge                 # deletes expired counters now
 | `portcullis/locked_out` | action | Fires on every lockout with the `Lockout`, the `ClientIp` and the submitted login — for emails, a SIEM, a chat channel. |
 | `portcullis/account_listing_capability` | filter | Capability that keeps `/wp/v2/users` reachable. `edit_posts` by default. |
 | `portcullis/author_link` | filter | Where author links point once `PORTCULLIS_AUTHOR_ARCHIVES=false` closes the archives. Receives the home URL and the author ID. |
+| `pollora/portcullis/second_factor_enabled` | action | A second factor was set up. Receives the user ID. |
+| `pollora/portcullis/second_factor_disabled` | action | It was removed. Receives the user ID and whether an operator did it from the command line. |
+| `pollora/portcullis/second_factor_recovery_code_used` | action | Receives the user ID and the number of codes left. |
+| `pollora/portcullis/second_factor_recovery_codes_renewed` | action | Receives the user ID. |
+| `pollora/portcullis/second_factor_locked_out` | action | Too many wrong codes. Receives the user ID, the timestamp the hold ends at and whether it is the long one. |
+| `pollora/portcullis/second_factor_email` | filter | The email about to be sent (`to`, `subject`, `message`), with the event name and the user ID. Return `false` to send nothing. |
 
 Every adapter can be replaced through `Portcullis::boot()`: `SlugProviderPort`,
 `FeatureTogglePort`, `HookRegistrarPort`, `ThrottleSettingsPort`,

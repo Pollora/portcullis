@@ -6,9 +6,11 @@ namespace Pollora\Portcullis\Adapter\In\WordPress\Cli;
 
 use Pollora\Portcullis\Application\Service\ClearAttempts;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
+use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use Pollora\Portcullis\Port\Out\SecretCipherPort;
 use RuntimeException;
@@ -28,6 +30,7 @@ final class TwoFactorCommand
         private readonly SecretCipherPort $cipher,
         private readonly AttemptStorePort $attempts,
         private readonly DeriveSubjects $subjects,
+        private readonly SecondFactorEventsPort $events,
     ) {}
 
     /**
@@ -129,7 +132,7 @@ final class TwoFactorCommand
     {
         $user = $this->user($args[0] ?? '');
 
-        $this->factors->forget($user->ID);
+        (new RemoveSecondFactor($this->factors, $this->events))->remove($user->ID, byOperator: true);
 
         try {
             $this->clearAttempts($user->ID);

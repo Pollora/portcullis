@@ -106,6 +106,27 @@ if (! function_exists('wp_set_auth_cookie')) {
         return htmlspecialchars_decode($text, ENT_QUOTES);
     }
 
+    function wp_mail(string $to, string $subject, string $message): bool
+    {
+        Login::$mails[] = ['to' => $to, 'subject' => $subject, 'message' => $message];
+
+        return true;
+    }
+
+    function switch_to_user_locale(int $user_id): bool
+    {
+        Login::$locales[] = $user_id;
+
+        return true;
+    }
+
+    function restore_previous_locale(): string
+    {
+        array_pop(Login::$locales);
+
+        return 'en_US';
+    }
+
     function is_ssl(): bool
     {
         return true;

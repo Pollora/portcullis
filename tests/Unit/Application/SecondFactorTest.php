@@ -6,7 +6,10 @@ use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Application\Service\ActivateTotp;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
+use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
+use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
 use Pollora\Portcullis\Domain\Model\RecoveryCode;
@@ -17,6 +20,7 @@ use Pollora\Portcullis\Tests\Support\ExplodingAttemptStore;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
+use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 
 if (is_string(getenv('PORTCULLIS_WP_LOAD')) && getenv('PORTCULLIS_WP_LOAD') !== '') {
     return;
@@ -28,9 +32,10 @@ beforeEach(function (): void {
     $this->factors = new InMemorySecondFactorStore;
     $this->attempts = new InMemoryAttemptStore;
     $this->clock = new FrozenClock;
+    $this->events = new RecordingSecondFactorEvents;
     $this->cipher = new SodiumSecretCipher(FACTOR_SECRET);
     $this->secret = TotpSecret::fromBytes('12345678901234567890');
-    $this->verify = new VerifySecondFactor($this->factors, $this->cipher, new WordPressRecoveryCodeHasher, $this->attempts, new DeriveSubjects(FACTOR_SECRET), $this->clock);
+    $this->verify = new VerifySecondFactor($this->factors, $this->cipher, new WordPressRecoveryCodeHasher, $this->attempts, new DeriveSubjects(FACTOR_SECRET), $this->clock, $this->events);
     $this->activate = new ActivateTotp($this->factors, $this->cipher, $this->clock);
     $this->issue = new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher);
 });
@@ -164,7 +169,7 @@ it('does not let anybody through when the key cannot be read', function (): void
 });
 
 it('does not let anybody through when the counters cannot be reached', function (): void {
-    $verify = new VerifySecondFactor($this->factors, $this->cipher, new WordPressRecoveryCodeHasher, new ExplodingAttemptStore, new DeriveSubjects(FACTOR_SECRET), $this->clock);
+    $verify = new VerifySecondFactor($this->factors, $this->cipher, new WordPressRecoveryCodeHasher, new ExplodingAttemptStore, new DeriveSubjects(FACTOR_SECRET), $this->clock, $this->events);
 
     expect(fn () => $verify->verify(7, '123456'))->toThrow(RuntimeException::class);
 });
@@ -189,4 +194,59 @@ it('keeps the counter of the codes out of reach of the login form', function ():
     foreach (['7', 'second_factor', "second_factor\x007"] as $typed) {
         expect($codes->equals($subjects->forAccount($typed)))->toBeFalse();
     }
+});
+
+it('tells when a recovery code is used, with how many are left', function (): void {
+    $this->activate->activate(7, $this->secret, currentCode($this->secret, $this->clock));
+    $codes = $this->issue->generate(7);
+
+    $this->verify->verify(7, $codes[0]);
+
+    expect($this->events->heard)->toBe([['recoveryCodeUsed', 7, 9]]);
+});
+
+it('tells when wrong codes put the account on hold, once', function (): void {
+    $this->activate->activate(7, $this->secret, currentCode($this->secret, $this->clock));
+
+    foreach (range(1, 7) as $attempt) {
+        $this->verify->verify(7, wrongCode($this->secret, $this->clock));
+    }
+
+    expect($this->events->heard)->toBe([['lockedOut', 7, $this->clock->now() + 900, false]]);
+});
+
+it('tells when a second factor is removed, and only when there was one', function (bool $byOperator): void {
+    $remove = new RemoveSecondFactor($this->factors, $this->events);
+    $this->factors->saveCandidate(7, 'v1:half-done');
+
+    $remove->remove(7, $byOperator);
+
+    expect($this->factors->candidate(7))->toBeNull()
+        ->and($this->events->heard)->toBe([]);
+
+    $this->factors->saveTotp(7, 'v1:sealed', 1);
+    $remove->remove(7, $byOperator);
+
+    expect($this->factors->totpSecret(7))->toBeNull()
+        ->and($this->events->heard)->toBe([['disabled', 7, $byOperator]]);
+})->with([[true], [false]]);
+
+it('tells when the recovery codes are renewed', function (): void {
+    $codes = (new RenewRecoveryCodes($this->issue, $this->events))->renew(7);
+
+    expect($codes)->toHaveCount(10)
+        ->and($this->events->heard)->toBe([['recoveryCodesRenewed', 7]]);
+});
+
+it('tells once that the factor is on, and not as renewed codes', function (): void {
+    $enrol = new EnrolAuthenticator($this->factors, $this->cipher, $this->activate, $this->issue, $this->events);
+    $secret = $enrol->key(7);
+
+    $enrol->confirm(7, wrongCode($secret, $this->clock));
+
+    expect($this->events->heard)->toBe([]);
+
+    $enrol->confirm(7, currentCode($secret, $this->clock));
+
+    expect($this->events->heard)->toBe([['enabled', 7]]);
 });

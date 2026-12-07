@@ -13,6 +13,7 @@ use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
 use Pollora\Portcullis\Tests\Support\InMemorySlugProvider;
+use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 use Pollora\Portcullis\Tests\Support\Wp;
 
 if (is_string(getenv('PORTCULLIS_WP_LOAD')) && getenv('PORTCULLIS_WP_LOAD') !== '') {
@@ -28,12 +29,13 @@ beforeEach(function (): void {
     Wp::$usersByEmail['camille@example.test'] = $user;
 
     $this->factors = new InMemorySecondFactorStore;
+    $this->events = new RecordingSecondFactorEvents;
     $this->cipher = new SodiumSecretCipher(TWO_FACTOR_CLI_SECRET);
 });
 
-function twoFactorCommand(InMemorySecondFactorStore $factors, SodiumSecretCipher $cipher, AttemptStorePort $attempts = new InMemoryAttemptStore): TwoFactorCommand
+function twoFactorCommand(InMemorySecondFactorStore $factors, SodiumSecretCipher $cipher, AttemptStorePort $attempts = new InMemoryAttemptStore, RecordingSecondFactorEvents $events = new RecordingSecondFactorEvents): TwoFactorCommand
 {
-    return new TwoFactorCommand($factors, $cipher, $attempts, new DeriveSubjects(TWO_FACTOR_CLI_SECRET));
+    return new TwoFactorCommand($factors, $cipher, $attempts, new DeriveSubjects(TWO_FACTOR_CLI_SECRET), $events);
 }
 
 it('says what an account has set up, found by ID, login or email', function (string $user): void {
@@ -68,9 +70,10 @@ it('removes the second factor and lifts its lockout', function (): void {
     $attempts->lock($subject, 500, 1, false);
     $this->factors->saveTotp(7, 'v1:sealed', 1);
 
-    twoFactorCommand($this->factors, $this->cipher, $attempts)->reset(['camille']);
+    twoFactorCommand($this->factors, $this->cipher, $attempts, $this->events)->reset(['camille']);
 
     expect($this->factors->totpSecret(7))->toBeNull()
+        ->and($this->events->heard)->toBe([['disabled', 7, true]])
         ->and($attempts->lockedUntil([$subject], 100))->toBeNull()
         ->and(WP_CLI::$successes)->toBe(['Second factor of camille removed.']);
 });
@@ -95,6 +98,7 @@ it('registers under wp portcullis 2fa, and only under WP-CLI', function (): void
             new Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher(null),
             new Pollora\Portcullis\Tests\Support\InMemoryAttemptStore,
             new Pollora\Portcullis\Application\Service\DeriveSubjects(str_repeat('a', 32)),
+            new Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents,
         );
         $command::register($command);
         echo count(WP_CLI::$commands), ' ';

@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Portcullis\Adapter\Out\WordPress;
+
+use Closure;
+use Pollora\Portcullis\Port\Out\HookRegistrarPort;
+use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
+use Throwable;
+use WP_User;
+
+/**
+ * Tells the host, through an action, and the account owner, by email.
+ *
+ * The emails carry no code, no key and no link: they say what happened and what
+ * to do if it was not the owner.
+ */
+final class WordPressSecondFactorEvents implements SecondFactorEventsPort
+{
+    /**
+     * Below this many recovery codes, the email asks for new ones.
+     */
+    private const int FEW_CODES = 3;
+
+    public function __construct(private readonly HookRegistrarPort $hooks) {}
+
+    public function enabled(int $userId): void
+    {
+        $this->quietly(function () use ($userId): void {
+            $this->hooks->doAction('pollora/portcullis/second_factor_enabled', $userId);
+            $this->mail($userId, 'enabled', static fn (): array => [
+                __('Two-factor authentication is on', 'portcullis'),
+                __('An authenticator app now protects your account.', 'portcullis'),
+            ]);
+        });
+    }
+
+    public function disabled(int $userId, bool $byOperator): void
+    {
+        $this->quietly(function () use ($userId, $byOperator): void {
+            $this->hooks->doAction('pollora/portcullis/second_factor_disabled', $userId, $byOperator);
+            $this->mail($userId, 'disabled', static fn (): array => [
+                __('Two-factor authentication is off', 'portcullis'),
+                $byOperator
+                    ? __('An administrator removed two-factor authentication from your account.', 'portcullis')
+                    : __('Two-factor authentication was turned off for your account.', 'portcullis'),
+            ]);
+        });
+    }
+
+    public function recoveryCodesRenewed(int $userId): void
+    {
+        $this->quietly(function () use ($userId): void {
+            $this->hooks->doAction('pollora/portcullis/second_factor_recovery_codes_renewed', $userId);
+            $this->mail($userId, 'recovery_codes_renewed', static fn (): array => [
+                __('New recovery codes', 'portcullis'),
+                __('New recovery codes were created for your account. The old ones no longer work.', 'portcullis'),
+            ]);
+        });
+    }
+
+    public function recoveryCodeUsed(int $userId, int $remaining): void
+    {
+        $this->quietly(function () use ($userId, $remaining): void {
+            $this->hooks->doAction('pollora/portcullis/second_factor_recovery_code_used', $userId, $remaining);
+            $this->mail($userId, 'recovery_code_used', static function () use ($remaining): array {
+                /* translators: %d: number of recovery codes */
+                $text = __('A recovery code of your account was used.', 'portcullis').' '.sprintf(_n('%d recovery code left.', '%d recovery codes left.', $remaining, 'portcullis'), $remaining);
+
+                if ($remaining <= self::FEW_CODES) {
+                    $text .= ' '.__('Create new ones from your account security screen before you run out.', 'portcullis');
+                }
+
+                return [__('A recovery code was used', 'portcullis'), $text];
+            });
+        });
+    }
+
+    public function lockedOut(int $userId, int $lockedUntil, bool $long): void
+    {
+        $this->quietly(function () use ($userId, $lockedUntil, $long): void {
+            // Same shape as the login lockouts, so that one pattern reads both.
+            error_log(sprintf(
+                '[portcullis] lockout scope=second_factor user=%d until=%s tier=%s',
+                $userId,
+                gmdate('Y-m-d\TH:i:s\Z', $lockedUntil),
+                $long ? 'long' : 'regular',
+            ));
+
+            $this->hooks->doAction('pollora/portcullis/second_factor_locked_out', $userId, $lockedUntil, $long);
+            $this->mail($userId, 'locked_out', static fn (): array => [
+                __('Too many wrong codes', 'portcullis'),
+                /* translators: %s: date and time */
+                sprintf(__('The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session.', 'portcullis'), gmdate('Y-m-d H:i', $lockedUntil)),
+            ]);
+        });
+    }
+
+    /**
+     * @param  Closure(): array{string, string}  $write  Subject and text, called in the language of the owner.
+     */
+    private function mail(int $userId, string $event, Closure $write): void
+    {
+        $user = get_userdata($userId);
+
+        if (! $user instanceof WP_User || $user->user_email === '') {
+            return;
+        }
+
+        $switched = switch_to_user_locale($userId);
+        $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+        [$subject, $text] = $write();
+        $message = $text."\n\n".__('If it was not you, change your password and contact an administrator of the site.', 'portcullis')."\n\n".$site."\n".home_url('/')."\n";
+
+        if ($switched) {
+            restore_previous_locale();
+        }
+
+        $email = $this->hooks->applyFilters(
+            'pollora/portcullis/second_factor_email',
+            ['to' => $user->user_email, 'subject' => sprintf('[%s] %s', $site, $subject), 'message' => $message],
+            $event,
+            $userId,
+        );
+
+        // Anything but a complete email, `false` included, sends nothing.
+        if (is_array($email) && is_string($email['to'] ?? null) && is_string($email['subject'] ?? null) && is_string($email['message'] ?? null)) {
+            wp_mail($email['to'], $email['subject'], $email['message']);
+        }
+    }
+
+    /**
+     * @param  Closure(): void  $tell
+     */
+    private function quietly(Closure $tell): void
+    {
+        try {
+            $tell();
+        } catch (Throwable $throwable) {
+            error_log('[portcullis] A second factor notification failed: '.$throwable->getMessage());
+        }
+    }
+}

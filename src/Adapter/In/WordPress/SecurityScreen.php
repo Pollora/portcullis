@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Adapter\In\WordPress;
 
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
-use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
+use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
+use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
@@ -36,7 +37,8 @@ final class SecurityScreen
         private readonly SecondFactorStorePort $factors,
         private readonly VerifySecondFactor $verify,
         private readonly EnrolAuthenticator $enrol,
-        private readonly GenerateRecoveryCodes $codes,
+        private readonly RenewRecoveryCodes $codes,
+        private readonly RemoveSecondFactor $remove,
         private readonly EnrolmentForms $forms,
         private readonly LoginPage $page,
         private readonly LoginStepPort $step,
@@ -158,11 +160,11 @@ final class SecurityScreen
             }
 
             if ($outcome === SecondFactorOutcome::Passed && $asked === 'codes') {
-                $this->draw($this->forms->codes($this->url(), '', $this->codes->generate($user->ID), $this->back($user)));
+                $this->draw($this->forms->codes($this->url(), '', $this->codes->renew($user->ID), $this->back($user)));
             }
 
             if ($outcome === SecondFactorOutcome::Passed) {
-                $this->factors->forget($user->ID);
+                $this->remove->remove($user->ID);
                 $this->draw($this->message(__('Two-factor authentication is now off for your account.', 'portcullis'), $user));
             }
 

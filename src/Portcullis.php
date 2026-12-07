@@ -44,6 +44,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\TransientPendingLoginStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressSecondFactorEvents;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbAttemptStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbSchema;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpLoginScreenRenderer;
@@ -62,6 +63,8 @@ use Pollora\Portcullis\Application\Service\RecordFailedAttempt;
 use Pollora\Portcullis\Application\Service\RemoveAccountRoutes;
 use Pollora\Portcullis\Application\Service\RemoveCommentAuthorClass;
 use Pollora\Portcullis\Application\Service\RemoveOembedAuthor;
+use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
+use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\ResolveClientIp;
 use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
 use Pollora\Portcullis\Application\Service\RewriteLoginUrl;
@@ -182,7 +185,7 @@ final class Portcullis
 
         PortcullisCommand::register($command);
         self::bootTwoFactorLogin(new EnvironmentTwoFactorPolicy, $store, $registrar);
-        self::bootTwoFactorCommand($store);
+        self::bootTwoFactorCommand($store, $registrar);
     }
 
     /**
@@ -214,8 +217,9 @@ final class Portcullis
         $codes = new GenerateRecoveryCodes($factors, $hasher);
         $pending = new PendingLogins(new TransientPendingLoginStore, $clock);
         $requirement = new SecondFactorRequirement($policy, $factors, $clock);
-        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock);
-        $enrol = new EnrolAuthenticator($factors, $cipher, new ActivateTotp($factors, $cipher, $clock), $codes);
+        $events = new WordPressSecondFactorEvents($registrar);
+        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock, $events);
+        $enrol = new EnrolAuthenticator($factors, $cipher, new ActivateTotp($factors, $cipher, $clock), $codes, $events);
         $step = new CookieLoginStep;
         $page = new LoginPage($step);
         $forms = new EnrolmentForms;
@@ -223,7 +227,7 @@ final class Portcullis
 
         (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar))->register();
         (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar))->register();
-        (new SecurityScreen($requirement, $factors, $verify, $enrol, $codes, $forms, $page, $step, $registrar))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events), $forms, $page, $step, $registrar))->register();
     }
 
     /**
@@ -392,7 +396,7 @@ final class Portcullis
      *
      * @param  AttemptStorePort|null  $store  Injected store, `null` for the default table.
      */
-    private static function bootTwoFactorCommand(?AttemptStorePort $store): void
+    private static function bootTwoFactorCommand(?AttemptStorePort $store, HookRegistrarPort $registrar): void
     {
         if (! defined('WP_CLI') || ! WP_CLI) {
             return;
@@ -409,6 +413,7 @@ final class Portcullis
             SodiumSecretCipher::fromEnvironment(),
             $store,
             self::secondFactorSubjects(),
+            new WordPressSecondFactorEvents($registrar),
         ));
     }
 

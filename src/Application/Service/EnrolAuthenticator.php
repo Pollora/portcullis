@@ -7,6 +7,7 @@ namespace Pollora\Portcullis\Application\Service;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
 use Pollora\Portcullis\Domain\Model\TotpSecret;
+use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use Pollora\Portcullis\Port\Out\SecretCipherPort;
 
@@ -23,6 +24,7 @@ final class EnrolAuthenticator
         private readonly SecretCipherPort $cipher,
         private readonly ActivateTotp $activate,
         private readonly GenerateRecoveryCodes $codes,
+        private readonly SecondFactorEventsPort $events,
     ) {}
 
     /**
@@ -56,7 +58,10 @@ final class EnrolAuthenticator
 
         $this->factors->dropCandidate($userId);
 
-        return $this->codes->generate($userId);
+        $codes = $this->codes->generate($userId);
+        $this->events->enabled($userId);
+
+        return $codes;
     }
 
     private function pending(int $userId): ?TotpSecret

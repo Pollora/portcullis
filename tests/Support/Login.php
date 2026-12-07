@@ -30,8 +30,16 @@ final class Login
     /** @var list<string> */
     public static array $readers = [];
 
+    /** @var list<array{to: string, subject: string, message: string}> */
+    public static array $mails = [];
+
+    /** @var list<int> Users whose locale is currently switched to. */
+    public static array $locales = [];
+
     public static function reset(): void
     {
+        self::$mails = [];
+        self::$locales = [];
         self::$currentUser = 0;
         self::$ajax = false;
         self::$referer = false;

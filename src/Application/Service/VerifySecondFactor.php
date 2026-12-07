@@ -17,6 +17,7 @@ use Pollora\Portcullis\Domain\Model\TotpSecret;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
 use Pollora\Portcullis\Port\Out\ClockPort;
 use Pollora\Portcullis\Port\Out\RecoveryCodeHasherPort;
+use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use Pollora\Portcullis\Port\Out\SecretCipherPort;
 
@@ -44,6 +45,7 @@ final class VerifySecondFactor
         private readonly AttemptStorePort $attempts,
         private readonly DeriveSubjects $subjects,
         private readonly ClockPort $clock,
+        private readonly SecondFactorEventsPort $events,
     ) {}
 
     /**
@@ -89,7 +91,7 @@ final class VerifySecondFactor
         }
 
         if ($state->failures() === $scope->maxRetries()) {
-            $this->lockOut($subject, $scope, $state->lockouts(), $now);
+            $this->lockOut($userId, $subject, $scope, $state->lockouts(), $now);
         }
 
         return SecondFactorOutcome::Rejected;
@@ -107,14 +109,13 @@ final class VerifySecondFactor
         }
     }
 
-    private function lockOut(Subject $subject, ScopePolicy $scope, int $previousLockouts, int $now): void
+    private function lockOut(int $userId, Subject $subject, ScopePolicy $scope, int $previousLockouts, int $now): void
     {
-        $this->attempts->lock(
-            $subject,
-            $now + $scope->durationFor($previousLockouts),
-            $scope->maxRetries(),
-            $scope->isLongLockout($previousLockouts),
-        );
+        $until = $now + $scope->durationFor($previousLockouts);
+        $long = $scope->isLongLockout($previousLockouts);
+
+        $this->attempts->lock($subject, $until, $scope->maxRetries(), $long);
+        $this->events->lockedOut($userId, $until, $long);
     }
 
     private function matches(int $userId, string $code, ?TotpSecret $secret, int $now): bool
@@ -149,7 +150,13 @@ final class VerifySecondFactor
 
         foreach ($this->factors->recoveryCodeHashes($userId) as $hash) {
             if ($this->hasher->verify($code, $hash)) {
-                return $this->factors->consumeRecoveryCode($userId, $hash);
+                if (! $this->factors->consumeRecoveryCode($userId, $hash)) {
+                    return false;
+                }
+
+                $this->events->recoveryCodeUsed($userId, count($this->factors->recoveryCodeHashes($userId)));
+
+                return true;
             }
         }
 

@@ -18,6 +18,8 @@ use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\PendingLogins;
+use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
+use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
@@ -31,6 +33,7 @@ use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemoryPendingLoginStore;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
 use Pollora\Portcullis\Tests\Support\Login;
+use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 use Pollora\Portcullis\Tests\Support\ResponseSent;
 use Pollora\Portcullis\Tests\Support\Wp;
 
@@ -48,6 +51,7 @@ beforeEach(function (): void {
     $this->factors = new InMemorySecondFactorStore;
     $this->logins = new InMemoryPendingLoginStore;
     $this->step = new FakeLoginStep;
+    $this->events = new RecordingSecondFactorEvents;
     $this->secret = TotpSecret::fromBytes('12345678901234567890');
     $cipher = new SodiumSecretCipher(LOGIN_SECRET);
     $hooks = new WordPressHookRegistrar;
@@ -55,15 +59,15 @@ beforeEach(function (): void {
 
     $requirement = new SecondFactorRequirement(new EnvironmentTwoFactorPolicy, $this->factors, $this->clock);
     $codes = new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher);
-    $enrol = new EnrolAuthenticator($this->factors, $cipher, new ActivateTotp($this->factors, $cipher, $this->clock), $codes);
+    $enrol = new EnrolAuthenticator($this->factors, $cipher, new ActivateTotp($this->factors, $cipher, $this->clock), $codes, $this->events);
     $this->enrol = $enrol;
     $page = new LoginPage($this->step);
     $this->gate = new SecondFactorLoginGate($requirement, $this->pending, $this->step, $this->clock, $hooks);
     $this->gate->register();
 
     $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks): SecondFactorScreen {
-        $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock);
-        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, $codes, new EnrolmentForms, $page, $this->step, $hooks))->register();
+        $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events);
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events), new EnrolmentForms, $page, $this->step, $hooks))->register();
 
         return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks);
     };
@@ -537,7 +541,7 @@ it('says when no key can be made', function (): void {
     mustEnrol($this->user, $this->factors, '0');
     signOn($this->user);
     $broken = new SodiumSecretCipher(null);
-    $enrol = new EnrolAuthenticator($this->factors, $broken, new ActivateTotp($this->factors, $broken, $this->clock), new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher));
+    $enrol = new EnrolAuthenticator($this->factors, $broken, new ActivateTotp($this->factors, $broken, $this->clock), new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher), $this->events);
 
     expect(fn () => $enrol->key(7))->toThrow(MissingEncryptionKeyException::class);
 });
