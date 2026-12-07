@@ -650,3 +650,85 @@ it('links to the security screen from the profile', function (): void {
 
     expect((string) ob_get_clean())->toContain('action=portcullis_security');
 });
+
+/**
+ * The last screen drawn and what it printed, without what changes on every run.
+ */
+function pinned(string $html): string
+{
+    $html = (string) preg_replace('#<script>.*?</script>#s', '<script></script>', $html);
+    $html = (string) preg_replace('/[A-Z0-9]{4}(-[A-Z0-9]{4}){3}/', 'XXXX-XXXX-XXXX-XXXX', $html);
+    $html = (string) preg_replace('/value="[0-9a-f]{64}"/', 'value="HASH"', $html);
+
+    return json_encode(end(Login::$screens), JSON_THROW_ON_ERROR)."\n".$html;
+}
+
+it('draws the screens of account security', function (): void {
+    signedIn($this->user);
+    $this->factors->forget(7);
+    $this->factors->saveCandidate(7, (new SodiumSecretCipher(LOGIN_SECRET))->seal($this->secret->toBase32(), 7));
+
+    expect(pinned(security()))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'start', 'portcullis_password' => 'wrong'])))->toMatchSnapshot();
+
+    $scan = security(['portcullis_do' => 'start', 'portcullis_password' => 's3cret']);
+    preg_match('/name="portcullis_mark" value="([0-9a-f]+)"/', $scan, $mark);
+
+    expect(pinned($scan))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'confirm', 'portcullis_mark' => $mark[1] ?? '', 'portcullis_code' => '1'])))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'confirm', 'portcullis_mark' => $mark[1] ?? '', 'portcullis_code' => ' '.Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)).' '])))->toMatchSnapshot()
+        ->and(pinned(security()))->toMatchSnapshot();
+
+    $this->factors->replaceRecoveryCodes(7, ['a']);
+
+    expect(pinned(security()))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'codes', 'portcullis_code' => 'nope'])))->toMatchSnapshot();
+});
+
+it('draws the required and turned-off states of account security', function (): void {
+    signedIn($this->user);
+    $this->user->roles = ['editor'];
+    $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'] = 'editor';
+    $this->factors->replaceRecoveryCodes(7, ['a', 'b', 'c', 'd']);
+
+    expect(pinned(security()))->toMatchSnapshot();
+
+    unset($_ENV['PORTCULLIS_2FA_REQUIRE_ROLES']);
+    $code = ' '.Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)).' ';
+
+    expect(pinned(security(['portcullis_do' => 'disable', 'portcullis_code' => $code])))->toMatchSnapshot();
+});
+
+it('draws the link on the profile', function (): void {
+    ob_start();
+    do_action('show_user_profile');
+
+    expect((string) ob_get_clean())->toMatchSnapshot();
+});
+
+it('draws the first screen of the sign-on setup', function (): void {
+    $this->factors->forget(7);
+    $this->user->roles = ['editor'];
+    $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'] = 'editor';
+    signOn($this->user);
+
+    expect(pinned(codeScreen()))->toMatchSnapshot();
+});
+
+it('counts the days left of the grace period, rounded up', function (int $elapsed, int $left): void {
+    $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'] = 'editor';
+    $this->factors->forget(7);
+    $requirement = new SecondFactorRequirement(new EnvironmentTwoFactorPolicy, $this->factors, $this->clock);
+
+    expect($requirement->daysLeft(7))->toBe(14);
+
+    $this->factors->startGrace(7, $this->clock->now() - $elapsed);
+
+    expect($requirement->daysLeft(7))->toBe($left);
+})->with([[0, 14], [1, 14], [86400, 13], [86401, 13], [13 * 86400 + 1, 1]]);
+
+it('hooks late enough to have the last word, and early enough for others to see no session', function (): void {
+    expect(array_keys(Wp::$hooks['authenticate']))->toContain(PHP_INT_MAX)
+        ->and(array_keys(Wp::$hooks['send_auth_cookies']))->toContain(PHP_INT_MAX)
+        ->and(array_keys(Wp::$hooks['wp_login']))->toContain(2);
+});
