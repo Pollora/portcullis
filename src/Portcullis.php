@@ -41,6 +41,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentThrottleSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\ErrorLogLockoutNotifier;
 use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
+use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
 use Pollora\Portcullis\Adapter\Out\WordPress\KeyedCodeHasher;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\StoredTwoFactorSettings;
@@ -229,7 +230,7 @@ final class Portcullis
         $hasher = new WordPressRecoveryCodeHasher;
         $emails = new EmailCodes($factors, new KeyedCodeHasher(self::secondFactorSecret()), $events, $clock);
         $verify = $store instanceof AttemptStorePort
-            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails)
+            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails, new FilteredSecondFactorMethods)
             : null;
         $follow = new FollowUpEnrolments(new WordPressAccountDirectory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
 
@@ -286,7 +287,7 @@ final class Portcullis
         $requirement = new SecondFactorRequirement($policy, $factors, $clock);
         $events = new WordPressSecondFactorEvents($registrar);
         $emails = new EmailCodes($factors, new KeyedCodeHasher(self::secondFactorSecret()), $events, $clock);
-        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails);
+        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails, new FilteredSecondFactorMethods);
         $enrol = new EnrolAuthenticator($factors, $cipher, new ActivateTotp($factors, $cipher, $clock), $codes, $events);
         $step = new CookieLoginStep;
         $page = new LoginPage($step);
@@ -296,7 +297,7 @@ final class Portcullis
         $browsers = new TrustedBrowsers($factors, $policy, $clock);
 
         (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers))->register();
-        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers))->register();
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods))->register();
         (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers))->register();
     }
 

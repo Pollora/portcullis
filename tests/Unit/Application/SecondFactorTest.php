@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Application\Service\ActivateTotp;
@@ -38,7 +39,7 @@ beforeEach(function (): void {
     $this->cipher = new SodiumSecretCipher(FACTOR_SECRET);
     $this->secret = TotpSecret::fromBytes('12345678901234567890');
     $this->mailbox = new RecordingMailbox;
-    $this->verify = new VerifySecondFactor($this->factors, $this->cipher, new WordPressRecoveryCodeHasher, $this->attempts, new DeriveSubjects(FACTOR_SECRET), $this->clock, $this->events, new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock));
+    $this->verify = new VerifySecondFactor($this->factors, $this->cipher, new WordPressRecoveryCodeHasher, $this->attempts, new DeriveSubjects(FACTOR_SECRET), $this->clock, $this->events, new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock), new FilteredSecondFactorMethods);
     $this->activate = new ActivateTotp($this->factors, $this->cipher, $this->clock);
     $this->issue = new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher);
 });
@@ -172,7 +173,7 @@ it('does not let anybody through when the key cannot be read', function (): void
 });
 
 it('does not let anybody through when the counters cannot be reached', function (): void {
-    $verify = new VerifySecondFactor($this->factors, $this->cipher, new WordPressRecoveryCodeHasher, new ExplodingAttemptStore, new DeriveSubjects(FACTOR_SECRET), $this->clock, $this->events, new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock));
+    $verify = new VerifySecondFactor($this->factors, $this->cipher, new WordPressRecoveryCodeHasher, new ExplodingAttemptStore, new DeriveSubjects(FACTOR_SECRET), $this->clock, $this->events, new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock), new FilteredSecondFactorMethods);
 
     expect(fn () => $verify->verify(7, '123456'))->toThrow(RuntimeException::class);
 });

@@ -41,6 +41,11 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
     public const string EMAIL_SENDS = '_portcullis_email_sends';
 
     /**
+     * Identifier of the added method.
+     */
+    public const string METHOD = '_portcullis_method';
+
+    /**
      * Fingerprint of the password, then `hash:since` for each browser.
      */
     public const string TRUSTED = '_portcullis_trusted_browsers';
@@ -80,7 +85,7 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
 
     public function hasSecondFactor(int $userId): bool
     {
-        return $this->totpSecret($userId) !== null || $this->usesEmail($userId);
+        return $this->totpSecret($userId) !== null || $this->usesEmail($userId) || $this->method($userId) !== null;
     }
 
     public function usesEmail(int $userId): bool
@@ -91,6 +96,25 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
     public function enableEmail(int $userId): void
     {
         update_user_meta($userId, self::EMAIL, '1');
+        delete_user_meta($userId, self::METHOD);
+        $this->forgetTrustedBrowsers($userId);
+    }
+
+    public function method(int $userId): ?string
+    {
+        $value = get_user_meta($userId, self::METHOD, true);
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function enableMethod(int $userId, string $method): void
+    {
+        // The new factor first: the account is never left without one.
+        update_user_meta($userId, self::METHOD, $method);
+        delete_user_meta($userId, self::SECRET);
+        delete_user_meta($userId, self::LAST_STEP);
+        delete_user_meta($userId, self::EMAIL);
+        delete_user_meta($userId, self::EMAIL_CODE);
         $this->forgetTrustedBrowsers($userId);
     }
 
@@ -134,6 +158,7 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
         $this->forgetTrustedBrowsers($userId);
         delete_user_meta($userId, self::EMAIL);
         delete_user_meta($userId, self::EMAIL_CODE);
+        delete_user_meta($userId, self::METHOD);
     }
 
     public function lastTotpStep(int $userId): int
@@ -222,6 +247,7 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
     public function forget(int $userId): void
     {
         delete_user_meta($userId, self::REMINDED);
+        delete_user_meta($userId, self::METHOD);
         delete_user_meta($userId, self::EMAIL);
         delete_user_meta($userId, self::EMAIL_CODE);
         delete_user_meta($userId, self::EMAIL_SENDS);

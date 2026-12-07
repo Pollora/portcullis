@@ -340,13 +340,16 @@ msgstr ""
 msgid "Enter the code sent by email"
 msgstr ""
 
-msgid "Use my authenticator app"
+msgid "Use a recovery code"
+msgstr ""
+
+msgid "Use %s"
 msgstr ""
 
 msgid "Receive a code by email"
 msgstr ""
 
-msgid "Use a recovery code"
+msgid "Use my authenticator app"
 msgstr ""
 
 msgid "Do not ask again on this browser for %d day"
@@ -366,10 +369,16 @@ msgstr ""
 msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
 msgstr ""
 
+msgid "Your second factor is not available on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr ""
+
 msgid "The code could not be checked. Please try again."
 msgstr ""
 
 msgid "Too many wrong codes. Wait 15 minutes before trying again."
+msgstr ""
+
+msgid "That code is not valid."
 msgstr ""
 
 msgid "That code is not valid. Type the one in the latest email."
@@ -400,9 +409,6 @@ msgid "Every browser will be asked for a code again."
 msgstr ""
 
 msgid "Two-factor authentication is now off for your account."
-msgstr ""
-
-msgid "That code is not valid."
 msgstr ""
 
 msgid "Codes sent by email protect your account."

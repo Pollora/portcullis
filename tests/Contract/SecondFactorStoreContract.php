@@ -124,6 +124,39 @@ function secondFactorStoreContract(string $dataset): void
             ->and($store->usesEmail($user))->toBeFalse();
     })->with($dataset);
 
+    it('keeps the added method of an account in place of any other factor', function (Closure $make): void {
+        [$store, $user, $other] = $make();
+        $store->saveTotp($user, 'v1:sealed', 100);
+
+        expect($store->method($user))->toBeNull();
+
+        $store->enableMethod($user, 'sms');
+
+        expect($store->method($user))->toBe('sms')
+            ->and($store->hasSecondFactor($user))->toBeTrue()
+            ->and($store->totpSecret($user))->toBeNull()
+            ->and($store->lastTotpStep($user))->toBe(0)
+            ->and($store->method($other))->toBeNull();
+
+        $store->enableEmail($user);
+
+        expect($store->method($user))->toBeNull()->and($store->usesEmail($user))->toBeTrue();
+
+        $store->saveEmailCode($user, 'hash', [100]);
+        $store->enableMethod($user, 'sms');
+
+        expect($store->usesEmail($user))->toBeFalse()->and($store->emailCodeHash($user))->toBeNull();
+
+        $store->saveTotp($user, 'v1:sealed', 100);
+
+        expect($store->method($user))->toBeNull();
+
+        $store->enableMethod($user, 'sms');
+        $store->forget($user);
+
+        expect($store->method($user))->toBeNull()->and($store->hasSecondFactor($user))->toBeFalse();
+    })->with($dataset);
+
     it('keeps one emailed code, used up once, with when codes were sent', function (Closure $make): void {
         [$store, $user, $other] = $make();
 
@@ -185,6 +218,7 @@ function secondFactorStoreContract(string $dataset): void
         foreach ([
             fn () => $store->saveTotp($user, 'v1:sealed', 1),
             fn () => $store->enableEmail($user),
+            fn () => $store->enableMethod($user, 'sms'),
             fn () => $store->forget($user),
         ] as $change) {
             $store->saveTrustedBrowsers($user, ['aa' => 100], 'print');

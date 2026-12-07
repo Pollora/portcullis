@@ -9,6 +9,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsRoutes;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsView;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
+use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\StoredTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
@@ -182,6 +183,7 @@ function confirming(): VerifySecondFactor
         new FrozenClock(1_000_000),
         new RecordingSecondFactorEvents,
         new EmailCodes(new UserMetaSecondFactorStore, new WordPressRecoveryCodeHasher, new RecordingMailbox, new FrozenClock(1_000_000)),
+        new FilteredSecondFactorMethods,
     );
 }
 
@@ -381,7 +383,7 @@ it('counts accounts without loading them', function (): void {
         ->and($directory->count(['administrator']))->toBe(2)
         ->and($directory->count(['administrator'], true))->toBe(1)
         ->and(Admin::$userQueries[0])->toBe(['role__in' => ['administrator'], 'fields' => 'ID', 'number' => 1, 'count_total' => true])
-        ->and(Admin::$userQueries[2]['meta_query'])->toBe(['relation' => 'AND', ['key' => '_portcullis_totp_secret', 'compare' => 'NOT EXISTS'], ['key' => '_portcullis_email_factor', 'compare' => 'NOT EXISTS']]);
+        ->and(Admin::$userQueries[2]['meta_query'])->toBe(['relation' => 'AND', ['key' => '_portcullis_totp_secret', 'compare' => 'NOT EXISTS'], ['key' => '_portcullis_email_factor', 'compare' => 'NOT EXISTS'], ['key' => '_portcullis_method', 'compare' => 'NOT EXISTS']]);
 });
 
 it('says whether the second step is on when there is nobody to count', function (bool $enabled, string $title): void {
@@ -663,7 +665,7 @@ it('emails the code that confirms lowering the protection to who receives codes 
     $store = new UserMetaSecondFactorStore;
     $mailbox = new RecordingMailbox;
     $emails = new EmailCodes($store, new WordPressRecoveryCodeHasher, $mailbox, new FrozenClock(1_000_000));
-    $verify = new VerifySecondFactor($store, new SodiumSecretCipher(CONFIRM_SECRET), new WordPressRecoveryCodeHasher, new InMemoryAttemptStore, new DeriveSubjects(str_repeat('s', 32)), new FrozenClock(1_000_000), new RecordingSecondFactorEvents, $emails);
+    $verify = new VerifySecondFactor($store, new SodiumSecretCipher(CONFIRM_SECRET), new WordPressRecoveryCodeHasher, new InMemoryAttemptStore, new DeriveSubjects(str_repeat('s', 32)), new FrozenClock(1_000_000), new RecordingSecondFactorEvents, $emails, new FilteredSecondFactorMethods);
     $routes = new SettingsRoutes(settingsView(), new ChangeTwoFactorPolicy(resolver([]), new StoredTwoFactorSettings), new WordPressHookRegistrar, pendingView([]), $verify, $emails);
 
     $asked = $routes->save(posting(['enabled' => false]));

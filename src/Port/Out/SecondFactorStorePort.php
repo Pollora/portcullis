@@ -50,13 +50,24 @@ interface SecondFactorStorePort
     public function consumeEmailCode(int $userId, string $hash): bool;
 
     /**
+     * Identifier of the added method the account uses, `null` when it uses none.
+     * It stays so when the method is no longer registered.
+     */
+    public function method(int $userId): ?string;
+
+    /**
+     * Makes an added method the second factor, in place of any other.
+     */
+    public function enableMethod(int $userId, string $method): void;
+
+    /**
      * The encrypted authenticator key, `null` when the account has none.
      */
     public function totpSecret(int $userId): ?string;
 
     /**
      * Keeps a new authenticator key, with the period of the code that proved it.
-     * It replaces codes by email, when the account used them.
+     * It replaces codes by email, or an added method, when the account used them.
      */
     public function saveTotp(int $userId, string $sealedSecret, int $usedStep): void;
 

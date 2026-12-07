@@ -74,6 +74,7 @@ final class WordPressAccountDirectory implements AccountDirectoryPort
             'relation' => 'AND',
             ['key' => UserMetaSecondFactorStore::SECRET, 'compare' => 'NOT EXISTS'],
             ['key' => UserMetaSecondFactorStore::EMAIL, 'compare' => 'NOT EXISTS'],
+            ['key' => UserMetaSecondFactorStore::METHOD, 'compare' => 'NOT EXISTS'],
         ];
 
         if ($this->twoFactorPlugin ?? class_exists('Two_Factor_Core')) {

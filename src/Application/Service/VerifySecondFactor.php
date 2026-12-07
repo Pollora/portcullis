@@ -18,6 +18,7 @@ use Pollora\Portcullis\Port\Out\AttemptStorePort;
 use Pollora\Portcullis\Port\Out\ClockPort;
 use Pollora\Portcullis\Port\Out\RecoveryCodeHasherPort;
 use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
+use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use Pollora\Portcullis\Port\Out\SecretCipherPort;
 
@@ -47,11 +48,11 @@ final class VerifySecondFactor
         private readonly ClockPort $clock,
         private readonly SecondFactorEventsPort $events,
         private readonly EmailCodes $emails,
+        private readonly SecondFactorMethodsPort $methods,
     ) {}
 
     /**
-     * @param  string  $code  A code of the authenticator app or sent by email, whichever the
-     *                        account uses, or a recovery code.
+     * @param  string  $code  What the second factor of the account asks for, or a recovery code.
      *
      * @throws MissingEncryptionKeyException
      * @throws UndecryptableSecretException
@@ -130,6 +131,13 @@ final class VerifySecondFactor
 
     private function matches(int $userId, string $code, ?TotpSecret $secret, int $now): bool
     {
+        $method = $this->factors->method($userId);
+
+        if ($method !== null) {
+            return $this->matchesRecoveryCode($userId, $code)
+                || ($code !== '' && $this->methods->find($method)?->verify($userId, $code) === true);
+        }
+
         if (! Totp::looksLikeCode($code)) {
             return $this->matchesRecoveryCode($userId, $code);
         }

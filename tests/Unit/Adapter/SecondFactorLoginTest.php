@@ -10,6 +10,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
 use Pollora\Portcullis\Adapter\In\WordPress\SecurityScreen;
 use Pollora\Portcullis\Adapter\In\WordPress\SessionGrant;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
+use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
@@ -32,6 +33,7 @@ use Pollora\Portcullis\Domain\Model\TotpSecret;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
 use Pollora\Portcullis\Tests\Support\ExplodingAttemptStore;
 use Pollora\Portcullis\Tests\Support\FakeLoginStep;
+use Pollora\Portcullis\Tests\Support\FakeSecondFactorMethod;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemoryPendingLoginStore;
@@ -80,10 +82,10 @@ beforeEach(function (): void {
 
     $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers): SecondFactorScreen {
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
-        $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails);
+        $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails, new FilteredSecondFactorMethods);
         (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers))->register();
 
-        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers);
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods);
     };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
@@ -1217,4 +1219,107 @@ it('lets the account ask every browser for a code again', function (): void {
     expect($this->factors->trustedBrowsers(7))->toBe([])
         ->and(lastErrors())->toBe(['portcullis_forgotten'])
         ->and(str_contains($html, 'value="forget_browsers"'))->toBeFalse();
+});
+
+/**
+ * Turns the account of the test into one using a method added to the site.
+ */
+function usesAddedMethod(WP_User $user, InMemorySecondFactorStore $factors): FakeSecondFactorMethod
+{
+    $method = new FakeSecondFactorMethod;
+    add_filter('pollora/portcullis/second_factor_methods', fn (): array => [$method]);
+    $factors->enableMethod($user->ID, 'sms');
+
+    return $method;
+}
+
+it('asks what the added method of the account needs, and opens the session on a right answer', function (): void {
+    $method = usesAddedMethod($this->user, $this->factors);
+    signOn($this->user);
+    $token = $this->step->cookie;
+
+    $html = codeScreen();
+
+    expect(Login::$cookies)->toBe([])
+        ->and($html)->toContain('>Text message</h2>')
+        ->toContain('Type the code sent to your phone.')
+        ->toContain('autocomplete="one-time-code" autocapitalize="off"')
+        ->toContain('value="resend"')
+        ->toContain('Use a recovery code')
+        ->and(str_contains($html, 'maxlength'))->toBeFalse()
+        ->and($method->heard)->toBe([['prompt', 7, false]]);
+
+    codeScreen('wrong', $token);
+
+    expect(Login::$cookies)->toBe([])->and(Login::$screens[count(Login::$screens) - 1][2])->toContain('portcullis_rejected');
+
+    codeScreen('open sesame', $token);
+
+    expect(Login::$cookies)->toBe([[7, false]]);
+});
+
+it('lets the person ask the added method to send again, when it can', function (): void {
+    $method = usesAddedMethod($this->user, $this->factors);
+    signOn($this->user);
+    $_POST = ['portcullis_do' => 'resend', 'portcullis_proof' => hash_hmac('sha256', 'second-factor', (string) $this->step->cookie)];
+    ob_start();
+
+    try {
+        do_action('login_form_portcullis_2fa');
+    } catch (ResponseSent) {
+    }
+
+    ob_end_clean();
+
+    expect($method->heard)->toBe([['prompt', 7, true]]);
+
+    $method->resends = false;
+
+    expect(str_contains(codeScreen(), 'value="resend"'))->toBeFalse();
+});
+
+it('takes a recovery code from an account using an added method, without asking it to send anything', function (): void {
+    $method = usesAddedMethod($this->user, $this->factors);
+    $this->factors->replaceRecoveryCodes(7, [(new WordPressRecoveryCodeHasher)->hash('ABCDEFGHJKLMNP23')]);
+    signOn($this->user);
+    $token = $this->step->cookie;
+    $_GET['mode'] = 'recovery';
+
+    expect(codeScreen())->toContain('Enter a recovery code')->toContain('Use Text message')
+        ->and($method->heard)->toBe([]);
+
+    codeScreen('ABCD-EFGH-JKLM-NP23', $token);
+
+    expect(Login::$cookies)->toBe([[7, false]])->and($method->heard)->toBe([]);
+});
+
+it('still holds an account whose method is no longer registered, for a recovery code only', function (): void {
+    $this->factors->enableMethod(7, 'gone');
+    $this->factors->replaceRecoveryCodes(7, [(new WordPressRecoveryCodeHasher)->hash('ABCDEFGHJKLMNP23')]);
+    signOn($this->user);
+    $token = $this->step->cookie;
+
+    $html = codeScreen('open sesame', $token);
+
+    expect(Login::$cookies)->toBe([])
+        ->and($html)->toContain('Enter a recovery code')
+        ->and(str_contains($html, 'mode=recovery">'))->toBeFalse()
+        ->and(str_contains($html, 'Use my authenticator app'))->toBeFalse()
+        ->and(Login::$screens[count(Login::$screens) - 1][2])->toContain('portcullis_unreadable');
+
+    codeScreen('ABCD-EFGH-JKLM-NP23', $token);
+
+    expect(Login::$cookies)->toBe([[7, false]]);
+});
+
+it('lets nobody in when the added method fails', function (): void {
+    $method = usesAddedMethod($this->user, $this->factors);
+    $method->broken = true;
+    signOn($this->user);
+
+    $previous = (string) ini_set('error_log', '/dev/null');
+    codeScreen('open sesame', $this->step->cookie);
+    ini_set('error_log', $previous);
+
+    expect(Login::$cookies)->toBe([]);
 });

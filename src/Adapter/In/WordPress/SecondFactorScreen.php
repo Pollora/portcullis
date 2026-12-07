@@ -19,6 +19,8 @@ use Pollora\Portcullis\Domain\Model\PendingLogin;
 use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\LoginStepPort;
+use Pollora\Portcullis\Port\Out\SecondFactorMethod;
+use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use RuntimeException;
 use WP_Error;
@@ -48,6 +50,7 @@ final class SecondFactorScreen
         private readonly EmailCodes $emails,
         private readonly EnrolEmail $enrolEmail,
         private readonly TrustedBrowsers $browsers,
+        private readonly SecondFactorMethodsPort $methods,
     ) {}
 
     public function register(): void
@@ -108,18 +111,22 @@ final class SecondFactorScreen
     {
         $errors = new WP_Error;
         $byEmail = $this->factors->usesEmail($user->ID);
-        $readable = $byEmail || $this->verify->canReadAuthenticator($user->ID);
+        $added = $this->factors->method($user->ID);
+        $method = $added === null ? null : $this->methods->find($added);
+        $readable = $added === null ? $byEmail || $this->verify->canReadAuthenticator($user->ID) : $method instanceof SecondFactorMethod;
         $recovery = ! $readable || (is_string($_GET['mode'] ?? null) && $_GET['mode'] === 'recovery');
 
         if (! $readable) {
-            $errors->add('portcullis_unreadable', __('The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor.', 'portcullis'));
+            $errors->add('portcullis_unreadable', $added === null
+                ? __('The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor.', 'portcullis')
+                : __('Your second factor is not available on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor.', 'portcullis'));
         }
 
         // Not after a recovery code, a sign of a lost phone, nor in the overlay.
         $trustDays = $recovery || $login->interim ? 0 : $this->browsers->days();
 
         if ($sent && $asked !== 'resend') {
-            $this->check($user, $login, $token, $errors, $byEmail, $trustDays > 0);
+            $this->check($user, $login, $token, $errors, $byEmail, $added !== null, $trustDays > 0);
         }
 
         // After the check: a code that just expired is replaced on the same screen.
@@ -128,23 +135,33 @@ final class SecondFactorScreen
         }
 
         $url = $this->url();
+        $switch = $recovery ? $url : $url.'&mode=recovery';
+        $prompt = null;
+
+        if ($method instanceof SecondFactorMethod && ! $recovery && ! $this->verify->isLockedOut($user->ID)) {
+            $prompt = $method->prompt($user->ID, $asked === 'resend');
+        }
 
         $this->draw($this->form->render(
             $recovery ? $url.'&mode=recovery' : $url,
-            $recovery ? $url : $url.'&mode=recovery',
+            // Nowhere to go back to when only a recovery code can be checked.
+            $readable ? $switch : null,
             wp_login_url(),
             $proof,
             $recovery,
             $this->siteName(),
             $byEmail ? EmailCodeSending::masked($user->user_email) : null,
             $trustDays,
+            $method?->label(),
+            $prompt ?? '',
+            $method?->canResend() === true,
         ), $errors, $login);
     }
 
     /**
      * Grants the session on a right code, and says why not otherwise.
      */
-    private function check(WP_User $user, PendingLogin $login, string $token, WP_Error $errors, bool $byEmail, bool $mayTrust): void
+    private function check(WP_User $user, PendingLogin $login, string $token, WP_Error $errors, bool $byEmail, bool $added, bool $mayTrust): void
     {
         $code = $_POST['portcullis_code'] ?? null;
 
@@ -174,9 +191,11 @@ final class SecondFactorScreen
             return;
         }
 
-        $errors->add('portcullis_rejected', $byEmail
-            ? __('That code is not valid. Type the one in the latest email.', 'portcullis')
-            : __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'));
+        $errors->add('portcullis_rejected', match (true) {
+            $added => __('That code is not valid.', 'portcullis'),
+            $byEmail => __('That code is not valid. Type the one in the latest email.', 'portcullis'),
+            default => __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'),
+        });
     }
 
     private function trustBrowser(WP_User $user): void

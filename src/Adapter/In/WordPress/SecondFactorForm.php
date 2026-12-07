@@ -21,8 +21,11 @@ final class SecondFactorForm
      * @param  string  $site  Name of the site, as the authenticator app lists it.
      * @param  string|null  $emailedTo  Masked address the codes go to, `null` for an authenticator app.
      * @param  int  $trustDays  Days the browser can be trusted, 0 not to offer it.
+     * @param  string|null  $method  Name of the added method of the account, `null` for a built-in one.
+     * @param  string  $prompt  What the added method asks to do.
+     * @param  bool  $resends  Whether the added method can send again.
      */
-    public function render(string $action, string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site, ?string $emailedTo = null, int $trustDays = 0): string
+    public function render(string $action, ?string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site, ?string $emailedTo = null, int $trustDays = 0, ?string $method = null, string $prompt = '', bool $resends = false): string
     {
         $byEmail = $emailedTo !== null && ! $recovery;
         $title = $recovery
@@ -40,13 +43,27 @@ final class SecondFactorForm
             $help = sprintf(__('Type the 6-digit code sent to %s. It works for 10 minutes.', 'portcullis'), $emailedTo);
         }
 
-        $attributes = $recovery
-            ? 'autocomplete="off" autocapitalize="off" spellcheck="false"'
-            : 'autocomplete="one-time-code" inputmode="numeric" maxlength="7"';
+        $added = $method !== null && ! $recovery;
 
-        $switch = $recovery
-            ? ($emailedTo === null ? __('Use my authenticator app', 'portcullis') : __('Receive a code by email', 'portcullis'))
-            : __('Use a recovery code', 'portcullis');
+        if ($added) {
+            $title = $method;
+            $help = $prompt;
+        }
+
+        // An added method says nothing about the shape of its answers.
+        $attributes = match (true) {
+            $recovery => 'autocomplete="off" autocapitalize="off" spellcheck="false"',
+            $added => 'autocomplete="one-time-code" autocapitalize="off" spellcheck="false"',
+            default => 'autocomplete="one-time-code" inputmode="numeric" maxlength="7"',
+        };
+
+        $switch = match (true) {
+            ! $recovery => __('Use a recovery code', 'portcullis'),
+            /* translators: %s: name of a second factor method */
+            $method !== null => sprintf(__('Use %s', 'portcullis'), $method),
+            $emailedTo !== null => __('Receive a code by email', 'portcullis'),
+            default => __('Use my authenticator app', 'portcullis'),
+        };
 
         return '<form name="portcullisform" id="loginform" action="'.esc_url($action).'" method="post">'
             .'<h2 style="font-size:18px;line-height:1.3;margin:0 0 8px">'.esc_html($title).'</h2>'
@@ -62,9 +79,9 @@ final class SecondFactorForm
                 )).'</label></p>'
                 : '')
             .'<p class="submit"><input type="submit" class="button button-primary button-large" style="width:100%" value="'.esc_attr__('Verify', 'portcullis').'"></p>'
-            .($byEmail ? '<p><button type="submit" name="portcullis_do" value="resend" class="button button-large" style="width:100%;margin-top:8px" formnovalidate>'.esc_html__('Send a new code', 'portcullis').'</button></p>' : '')
+            .($byEmail || ($added && $resends) ? '<p><button type="submit" name="portcullis_do" value="resend" class="button button-large" style="width:100%;margin-top:8px" formnovalidate>'.esc_html__('Send a new code', 'portcullis').'</button></p>' : '')
             .'</form>'
-            .'<p id="nav"><a href="'.esc_url($switchUrl).'">'.esc_html($switch).'</a><br>'
+            .'<p id="nav">'.($switchUrl === null ? '' : '<a href="'.esc_url($switchUrl).'">'.esc_html($switch).'</a><br>')
             .'<a href="'.esc_url($restartUrl).'">'.esc_html__('Sign in with another account', 'portcullis').'</a></p>';
     }
 }
