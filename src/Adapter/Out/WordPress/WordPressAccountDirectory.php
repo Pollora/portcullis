@@ -70,7 +70,11 @@ final class WordPressAccountDirectory implements AccountDirectoryPort
      */
     private function withoutFactor(): array
     {
-        $clauses = ['relation' => 'AND', ['key' => UserMetaSecondFactorStore::SECRET, 'compare' => 'NOT EXISTS']];
+        $clauses = [
+            'relation' => 'AND',
+            ['key' => UserMetaSecondFactorStore::SECRET, 'compare' => 'NOT EXISTS'],
+            ['key' => UserMetaSecondFactorStore::EMAIL, 'compare' => 'NOT EXISTS'],
+        ];
 
         if ($this->twoFactorPlugin ?? class_exists('Two_Factor_Core')) {
             $clauses[] = [

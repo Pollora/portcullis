@@ -6,6 +6,7 @@ namespace Pollora\Portcullis\Adapter\Out\WordPress;
 
 use Closure;
 use Pollora\Portcullis\Domain\Model\EnrolmentStanding;
+use Pollora\Portcullis\Port\Out\EmailCodeSenderPort;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
 use Throwable;
@@ -14,10 +15,10 @@ use WP_User;
 /**
  * Tells the host, through an action, and the account owner, by email.
  *
- * The emails carry no code, no key and no link: they say what happened and what
- * to do if it was not the owner.
+ * The emails carry no key and no link, and only the one asked for at sign-in
+ * carries a code, which reaches no action and no log.
  */
-final class WordPressSecondFactorEvents implements SecondFactorEventsPort
+final class WordPressSecondFactorEvents implements EmailCodeSenderPort, SecondFactorEventsPort
 {
     /**
      * Below this many recovery codes, the email asks for new ones.
@@ -25,6 +26,28 @@ final class WordPressSecondFactorEvents implements SecondFactorEventsPort
     private const int FEW_CODES = 3;
 
     public function __construct(private readonly HookRegistrarPort $hooks) {}
+
+    public function send(int $userId, string $code, int $minutes): bool
+    {
+        try {
+            return $this->mail($userId, 'sign_in_code', static fn (): array => [
+                __('Your sign-in code', 'portcullis'),
+                /* translators: %s: code of six digits */
+                sprintf(__('Your sign-in code: %s', 'portcullis'), $code)
+                    ."\n\n".sprintf(
+                        /* translators: %d: number of minutes */
+                        _n('It works once, for %d minute.', 'It works once, for %d minutes.', $minutes, 'portcullis'),
+                        $minutes,
+                    )
+                    ."\n\n".__('If you are not signing in, someone knows your password: change it.', 'portcullis'),
+            ], false);
+        } catch (Throwable $throwable) {
+            // Not its message, which may quote the email and its code.
+            error_log('[portcullis] A sign-in code could not be sent: '.$throwable::class);
+
+            return false;
+        }
+    }
 
     public function enabled(int $userId): void
     {

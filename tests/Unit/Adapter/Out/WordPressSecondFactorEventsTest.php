@@ -95,3 +95,38 @@ it('never lets a failing listener reach the sign-on', function (): void {
 
     expect(file_get_contents($this->log))->toContain('A second factor notification failed: mail server down');
 });
+
+it('emails a sign-in code, which reaches no action and no log', function (): void {
+    $seen = '';
+    add_filter('pollora/portcullis/second_factor_email', function (array $email, string $event) use (&$seen): array {
+        $seen = $event;
+
+        return $email;
+    }, 10, 2);
+
+    expect($this->events->send(7, '042517', 10))->toBeTrue()
+        ->and($seen)->toBe('sign_in_code')
+        ->and(Login::$mails[0]['to'])->toBe('ada@example.test')
+        ->and(Login::$mails[0]['subject'])->toBe('[Bee & Co] Your sign-in code')
+        ->and(Login::$mails[0]['message'])->toStartWith("Your sign-in code: 042517\n\nIt works once, for 10 minutes.\n\nIf you are not signing in, someone knows your password: change it.\n\nBee & Co\n")
+        ->and(array_keys(Wp::$fired))->not->toContain('pollora/portcullis/second_factor_sign_in_code')
+        ->and(file_get_contents($this->log))->toBe('');
+});
+
+it('says the code did not leave, without logging what the mailer said', function (): void {
+    add_filter('pollora/portcullis/second_factor_email', function (array $email): array {
+        if (is_string($email['message'])) {
+            throw new RuntimeException($email['message']);
+        }
+
+        return $email;
+    });
+
+    expect($this->events->send(7, '042517', 10))->toBeFalse()
+        ->and(file_get_contents($this->log))->toContain('A sign-in code could not be sent: RuntimeException')
+        ->and(str_contains((string) file_get_contents($this->log), '042517'))->toBeFalse();
+});
+
+it('says the code did not leave for an account without an address', function (): void {
+    expect($this->events->send(99, '042517', 10))->toBeFalse();
+});

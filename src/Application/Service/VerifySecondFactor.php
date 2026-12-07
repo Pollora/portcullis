@@ -46,10 +46,12 @@ final class VerifySecondFactor
         private readonly DeriveSubjects $subjects,
         private readonly ClockPort $clock,
         private readonly SecondFactorEventsPort $events,
+        private readonly EmailCodes $emails,
     ) {}
 
     /**
-     * @param  string  $code  A code of the authenticator app, or a recovery code.
+     * @param  string  $code  A code of the authenticator app or sent by email, whichever the
+     *                        account uses, or a recovery code.
      *
      * @throws MissingEncryptionKeyException
      * @throws UndecryptableSecretException
@@ -98,6 +100,14 @@ final class VerifySecondFactor
     }
 
     /**
+     * Whether wrong answers have put the second factor of the account on hold.
+     */
+    public function isLockedOut(int $userId): bool
+    {
+        return $this->attempts->lockedUntil([$this->subjects->forSecondFactor($userId)], $this->clock->now()) !== null;
+    }
+
+    /**
      * Whether the codes of the authenticator app can be checked here.
      */
     public function canReadAuthenticator(int $userId): bool
@@ -124,8 +134,10 @@ final class VerifySecondFactor
             return $this->matchesRecoveryCode($userId, $code);
         }
 
+        // Which kind of code is looked for is the account's, never the request's:
+        // a mailbox must not stand in for an authenticator app.
         if (! $secret instanceof TotpSecret) {
-            return false;
+            return $this->factors->usesEmail($userId) && $this->emails->accept($userId, $code);
         }
 
         $step = Totp::matchingStep($secret, $code, $now, $this->factors->lastTotpStep($userId));

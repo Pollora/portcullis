@@ -34,7 +34,7 @@ final class SecondFactorRequirement
             return LoginStep::None;
         }
 
-        if ($this->factors->totpSecret($userId) !== null) {
+        if ($this->factors->hasSecondFactor($userId)) {
             return LoginStep::Code;
         }
 

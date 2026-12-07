@@ -98,7 +98,7 @@ final class SettingsView
      */
     public function isProtected(WP_User $user): bool
     {
-        return $this->factors->totpSecret($user->ID) !== null || Account::protectedElsewhere($user);
+        return $this->factors->hasSecondFactor($user->ID) || Account::protectedElsewhere($user);
     }
 
     public function hasAuthenticator(WP_User $user): bool

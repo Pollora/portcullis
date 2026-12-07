@@ -67,6 +67,11 @@ final class TwoFactorCommand
         $sealed = $this->factors->totpSecret($user->ID);
 
         WP_CLI::line('Authenticator app: '.($sealed === null ? 'not set up.' : 'set up.'));
+
+        if ($this->factors->usesEmail($user->ID)) {
+            WP_CLI::line('Codes by email:    set up.');
+        }
+
         WP_CLI::line(sprintf('Recovery codes:    %d left.', count($this->factors->recoveryCodeHashes($user->ID))));
 
         if ($sealed === null) {

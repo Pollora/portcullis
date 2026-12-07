@@ -18,6 +18,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressSecondFactorEvents;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
@@ -33,6 +34,7 @@ use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySlugProvider;
 use Pollora\Portcullis\Tests\Support\Login;
+use Pollora\Portcullis\Tests\Support\RecordingMailbox;
 use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 use Pollora\Portcullis\Tests\Support\ResponseSent;
 use Pollora\Portcullis\Tests\Support\Wp;
@@ -177,6 +179,7 @@ function confirming(): VerifySecondFactor
         new DeriveSubjects(str_repeat('s', 32)),
         new FrozenClock(1_000_000),
         new RecordingSecondFactorEvents,
+        new EmailCodes(new UserMetaSecondFactorStore, new WordPressRecoveryCodeHasher, new RecordingMailbox, new FrozenClock(1_000_000)),
     );
 }
 
@@ -376,7 +379,7 @@ it('counts accounts without loading them', function (): void {
         ->and($directory->count(['administrator']))->toBe(2)
         ->and($directory->count(['administrator'], true))->toBe(1)
         ->and(Admin::$userQueries[0])->toBe(['role__in' => ['administrator'], 'fields' => 'ID', 'number' => 1, 'count_total' => true])
-        ->and(Admin::$userQueries[2]['meta_query'])->toBe(['relation' => 'AND', ['key' => '_portcullis_totp_secret', 'compare' => 'NOT EXISTS']]);
+        ->and(Admin::$userQueries[2]['meta_query'])->toBe(['relation' => 'AND', ['key' => '_portcullis_totp_secret', 'compare' => 'NOT EXISTS'], ['key' => '_portcullis_email_factor', 'compare' => 'NOT EXISTS']]);
 });
 
 it('says whether the second step is on when there is nobody to count', function (bool $enabled, string $title): void {

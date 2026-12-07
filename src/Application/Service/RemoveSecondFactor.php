@@ -19,7 +19,7 @@ final class RemoveSecondFactor
 
     public function remove(int $userId, bool $byOperator = false): void
     {
-        $protected = $this->factors->totpSecret($userId) !== null;
+        $protected = $this->factors->hasSecondFactor($userId);
 
         // Also clears what a setup left half done, so it runs either way.
         $this->factors->forget($userId);

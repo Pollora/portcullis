@@ -31,6 +31,56 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
 
     public const string REMINDED = '_portcullis_reminded_at';
 
+    /**
+     * Present when the second factor is a code sent by email.
+     */
+    public const string EMAIL = '_portcullis_email_factor';
+
+    public const string EMAIL_CODE = '_portcullis_email_code';
+
+    public const string EMAIL_SENDS = '_portcullis_email_sends';
+
+    public function hasSecondFactor(int $userId): bool
+    {
+        return $this->totpSecret($userId) !== null || $this->usesEmail($userId);
+    }
+
+    public function usesEmail(int $userId): bool
+    {
+        return get_user_meta($userId, self::EMAIL, true) === '1';
+    }
+
+    public function enableEmail(int $userId): void
+    {
+        update_user_meta($userId, self::EMAIL, '1');
+    }
+
+    public function emailCodeHash(int $userId): ?string
+    {
+        $value = get_user_meta($userId, self::EMAIL_CODE, true);
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function emailCodeSends(int $userId): array
+    {
+        $value = get_user_meta($userId, self::EMAIL_SENDS, true);
+
+        return is_string($value) && $value !== '' ? array_map(intval(...), explode(',', $value)) : [];
+    }
+
+    public function saveEmailCode(int $userId, string $hash, array $sends): void
+    {
+        update_user_meta($userId, self::EMAIL_SENDS, implode(',', $sends));
+        // WordPress unslashes what it is given.
+        update_user_meta($userId, self::EMAIL_CODE, wp_slash($hash));
+    }
+
+    public function consumeEmailCode(int $userId, string $hash): bool
+    {
+        return delete_user_meta($userId, self::EMAIL_CODE, wp_slash($hash));
+    }
+
     public function totpSecret(int $userId): ?string
     {
         $value = get_user_meta($userId, self::SECRET, true);
@@ -42,6 +92,8 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
     {
         update_user_meta($userId, self::LAST_STEP, (string) $usedStep);
         update_user_meta($userId, self::SECRET, $sealedSecret);
+        delete_user_meta($userId, self::EMAIL);
+        delete_user_meta($userId, self::EMAIL_CODE);
     }
 
     public function lastTotpStep(int $userId): int
@@ -130,6 +182,9 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
     public function forget(int $userId): void
     {
         delete_user_meta($userId, self::REMINDED);
+        delete_user_meta($userId, self::EMAIL);
+        delete_user_meta($userId, self::EMAIL_CODE);
+        delete_user_meta($userId, self::EMAIL_SENDS);
         delete_user_meta($userId, self::CANDIDATE);
         delete_user_meta($userId, self::GRACE);
         delete_user_meta($userId, self::SECRET);

@@ -19,9 +19,11 @@ final class SecondFactorForm
      * @param  string  $proof  Value tying the post to the pending sign-on.
      * @param  bool  $recovery  Whether a recovery code is asked for.
      * @param  string  $site  Name of the site, as the authenticator app lists it.
+     * @param  string|null  $emailedTo  Masked address the codes go to, `null` for an authenticator app.
      */
-    public function render(string $action, string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site): string
+    public function render(string $action, string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site, ?string $emailedTo = null): string
     {
+        $byEmail = $emailedTo !== null && ! $recovery;
         $title = $recovery
             ? __('Enter a recovery code', 'portcullis')
             : __('Enter the 6-digit code', 'portcullis');
@@ -31,12 +33,18 @@ final class SecondFactorForm
             /* translators: %s: name of the site */
             : sprintf(__('Open your authenticator app and copy the code shown for “%s”.', 'portcullis'), $site);
 
+        if ($byEmail) {
+            $title = __('Enter the code sent by email', 'portcullis');
+            /* translators: %s: email address, partly hidden */
+            $help = sprintf(__('Type the 6-digit code sent to %s. It works for 10 minutes.', 'portcullis'), $emailedTo);
+        }
+
         $attributes = $recovery
             ? 'autocomplete="off" autocapitalize="off" spellcheck="false"'
             : 'autocomplete="one-time-code" inputmode="numeric" maxlength="7"';
 
         $switch = $recovery
-            ? __('Use my authenticator app', 'portcullis')
+            ? ($emailedTo === null ? __('Use my authenticator app', 'portcullis') : __('Receive a code by email', 'portcullis'))
             : __('Use a recovery code', 'portcullis');
 
         return '<form name="portcullisform" id="loginform" action="'.esc_url($action).'" method="post">'
@@ -46,6 +54,7 @@ final class SecondFactorForm
             .'<input type="text" name="portcullis_code" id="portcullis_code" class="input" size="20" required autofocus style="font-family:monospace;text-align:center;letter-spacing:.2em" '.$attributes.' aria-describedby="portcullis_help"></p>'
             .'<input type="hidden" name="portcullis_proof" value="'.esc_attr($proof).'">'
             .'<p class="submit"><input type="submit" class="button button-primary button-large" style="width:100%" value="'.esc_attr__('Verify', 'portcullis').'"></p>'
+            .($byEmail ? '<p><button type="submit" name="portcullis_do" value="resend" class="button button-large" style="width:100%;margin-top:8px" formnovalidate>'.esc_html__('Send a new code', 'portcullis').'</button></p>' : '')
             .'</form>'
             .'<p id="nav"><a href="'.esc_url($switchUrl).'">'.esc_html($switch).'</a><br>'
             .'<a href="'.esc_url($restartUrl).'">'.esc_html__('Sign in with another account', 'portcullis').'</a></p>';

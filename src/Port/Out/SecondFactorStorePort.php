@@ -14,12 +14,49 @@ namespace Pollora\Portcullis\Port\Out;
 interface SecondFactorStorePort
 {
     /**
+     * Whether the account is asked for a second factor, of whichever kind.
+     */
+    public function hasSecondFactor(int $userId): bool;
+
+    /**
+     * Whether the second factor of the account is a code sent by email.
+     */
+    public function usesEmail(int $userId): bool;
+
+    public function enableEmail(int $userId): void;
+
+    /**
+     * Hash of the code last sent, `null` when none can be used.
+     */
+    public function emailCodeHash(int $userId): ?string;
+
+    /**
+     * When codes were last sent, as saved with the latest one.
+     *
+     * @return list<int>
+     */
+    public function emailCodeSends(int $userId): array;
+
+    /**
+     * @param  list<int>  $sends  Timestamps, this sending included.
+     */
+    public function saveEmailCode(int $userId, string $hash, array $sends): void;
+
+    /**
+     * Uses up the code sent, atomically.
+     *
+     * @return bool Whether this call is the one that removed it.
+     */
+    public function consumeEmailCode(int $userId, string $hash): bool;
+
+    /**
      * The encrypted authenticator key, `null` when the account has none.
      */
     public function totpSecret(int $userId): ?string;
 
     /**
      * Keeps a new authenticator key, with the period of the code that proved it.
+     * It replaces codes by email, when the account used them.
      */
     public function saveTotp(int $userId, string $sealedSecret, int $usedStep): void;
 

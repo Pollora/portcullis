@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\In\WordPress;
 
+use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
+use Pollora\Portcullis\Domain\Model\EmailCodeDelivery;
 use Pollora\Portcullis\Domain\Model\LoginStep;
 use Pollora\Portcullis\Domain\Model\OtpauthUri;
 use Pollora\Portcullis\Domain\Model\PendingLogin;
 use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\LoginStepPort;
+use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use RuntimeException;
 use WP_Error;
 use WP_Session_Tokens;
@@ -40,6 +43,8 @@ final class SecondFactorScreen
         private readonly SessionGrant $session,
         private readonly LoginPage $page,
         private readonly HookRegistrarPort $hooks,
+        private readonly SecondFactorStorePort $factors,
+        private readonly EmailCodes $emails,
     ) {}
 
     public function register(): void
@@ -75,7 +80,7 @@ final class SecondFactorScreen
 
         match ($owed) {
             LoginStep::None => $this->session->grant($user, $login, $token),
-            LoginStep::Code => $this->askForCode($user, $login, $token, $proof, $sent),
+            LoginStep::Code => $this->askForCode($user, $login, $token, $proof, $sent, $asked),
             default => $this->enrol($user, $login, $token, $hidden, $asked, $owed === LoginStep::OfferEnrolment),
         };
     }
@@ -96,18 +101,24 @@ final class SecondFactorScreen
         $this->draw($this->enrolment->done($this->url(), $hidden), new WP_Error, $login);
     }
 
-    private function askForCode(WP_User $user, PendingLogin $login, string $token, string $proof, bool $sent): never
+    private function askForCode(WP_User $user, PendingLogin $login, string $token, string $proof, bool $sent, string $asked): never
     {
         $errors = new WP_Error;
-        $readable = $this->verify->canReadAuthenticator($user->ID);
+        $byEmail = $this->factors->usesEmail($user->ID);
+        $readable = $byEmail || $this->verify->canReadAuthenticator($user->ID);
         $recovery = ! $readable || (is_string($_GET['mode'] ?? null) && $_GET['mode'] === 'recovery');
 
         if (! $readable) {
             $errors->add('portcullis_unreadable', __('The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor.', 'portcullis'));
         }
 
-        if ($sent) {
-            $this->check($user, $login, $token, $errors);
+        if ($sent && $asked !== 'resend') {
+            $this->check($user, $login, $token, $errors, $byEmail);
+        }
+
+        // After the check: a code that just expired is replaced on the same screen.
+        if ($byEmail && ! $recovery && ! $this->verify->isLockedOut($user->ID)) {
+            $this->sendCode($user->ID, $asked === 'resend', $errors);
         }
 
         $url = $this->url();
@@ -119,13 +130,39 @@ final class SecondFactorScreen
             $proof,
             $recovery,
             $this->siteName(),
+            $byEmail ? $this->masked($user->user_email) : null,
         ), $errors, $login);
+    }
+
+    private function sendCode(int $userId, bool $again, WP_Error $errors): void
+    {
+        $delivery = $this->emails->send($userId, $again);
+
+        if ($delivery === EmailCodeDelivery::Failed) {
+            $errors->add('portcullis_unsent', __('The code could not be sent. Use a recovery code, or ask an administrator of the site.', 'portcullis'));
+        } elseif ($delivery === EmailCodeDelivery::TooMany) {
+            $errors->add('portcullis_too_many_codes', __('Several codes were already sent. Use the last one, or wait before asking for another.', 'portcullis'));
+        } elseif ($again) {
+            $errors->add('portcullis_sent', $delivery === EmailCodeDelivery::Sent
+                ? __('A new code is on its way.', 'portcullis')
+                : __('A code was sent less than a minute ago: give it time to arrive.', 'portcullis'), 'message');
+        }
+    }
+
+    /**
+     * Enough of the address to know which mailbox to open, no more.
+     */
+    private function masked(string $email): string
+    {
+        $at = strrpos($email, '@');
+
+        return $at === false ? '' : mb_substr($email, 0, 1).'•••'.substr($email, $at);
     }
 
     /**
      * Grants the session on a right code, and says why not otherwise.
      */
-    private function check(WP_User $user, PendingLogin $login, string $token, WP_Error $errors): void
+    private function check(WP_User $user, PendingLogin $login, string $token, WP_Error $errors, bool $byEmail): void
     {
         $code = $_POST['portcullis_code'] ?? null;
 
@@ -151,7 +188,9 @@ final class SecondFactorScreen
             return;
         }
 
-        $errors->add('portcullis_rejected', __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'));
+        $errors->add('portcullis_rejected', $byEmail
+            ? __('That code is not valid. Type the one in the latest email.', 'portcullis')
+            : __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'));
     }
 
     private function enrol(WP_User $user, PendingLogin $login, string $token, string $hidden, string $asked, bool $postponable): never

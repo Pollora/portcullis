@@ -300,14 +300,26 @@ msgstr "Saisissez l'un des codes de secours que vous avez gardés. Chaque code s
 msgid "Open your authenticator app and copy the code shown for “%s”."
 msgstr "Ouvrez votre application d'authentification et recopiez le code affiché pour « %s »."
 
+msgid "Enter the code sent by email"
+msgstr "Saisissez le code reçu par e-mail"
+
+msgid "Type the 6-digit code sent to %s. It works for 10 minutes."
+msgstr "Saisissez le code à 6 chiffres envoyé à %s. Il fonctionne pendant 10 minutes."
+
 msgid "Use my authenticator app"
 msgstr "Utiliser mon application d'authentification"
+
+msgid "Receive a code by email"
+msgstr "Recevoir un code par e-mail"
 
 msgid "Use a recovery code"
 msgstr "Utiliser un code de secours"
 
 msgid "Verify"
 msgstr "Vérifier"
+
+msgid "Send a new code"
+msgstr "Envoyer un nouveau code"
 
 msgid "Sign in with another account"
 msgstr "Se connecter avec un autre compte"
@@ -318,11 +330,26 @@ msgstr "<strong>Erreur :</strong> ce compte est protégé par la double authenti
 msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
 msgstr "Les codes de votre application d'authentification ne peuvent pas être vérifiés sur ce site. Utilisez un code de secours, ou demandez à un administrateur de réinitialiser votre second facteur."
 
+msgid "The code could not be sent. Use a recovery code, or ask an administrator of the site."
+msgstr "Le code n’a pas pu être envoyé. Utilisez un code de secours, ou adressez-vous à un administrateur du site."
+
+msgid "Several codes were already sent. Use the last one, or wait before asking for another."
+msgstr "Plusieurs codes ont déjà été envoyés. Utilisez le dernier, ou patientez avant d’en demander un autre."
+
+msgid "A new code is on its way."
+msgstr "Un nouveau code est en route."
+
+msgid "A code was sent less than a minute ago: give it time to arrive."
+msgstr "Un code a été envoyé il y a moins d’une minute : laissez-lui le temps d’arriver."
+
 msgid "The code could not be checked. Please try again."
 msgstr "Le code n'a pas pu être vérifié. Réessayez."
 
 msgid "Too many wrong codes. Wait 15 minutes before trying again."
 msgstr "Trop de codes erronés. Attendez 15 minutes avant de réessayer."
+
+msgid "That code is not valid. Type the one in the latest email."
+msgstr "Ce code n’est pas valide. Saisissez celui du dernier e-mail."
 
 msgid "That code is not valid. Check that the clock of your phone is right, then type the code currently shown."
 msgstr "Ce code n'est pas valide. Vérifiez que l'heure de votre téléphone est juste, puis saisissez le code actuellement affiché."
@@ -388,6 +415,20 @@ msgstr "La protection contre la force brute est inactive : la table qui compte l
 
 msgid "Grant the database user the CREATE privilege, then run `wp portcullis install` or wait %d minutes for the next automatic attempt."
 msgstr "Accordez le droit CREATE à l'utilisateur de la base, puis lancez `wp portcullis install` ou attendez %d minutes la prochaine tentative automatique."
+
+msgid "Your sign-in code"
+msgstr "Votre code de connexion"
+
+msgid "Your sign-in code: %s"
+msgstr "Votre code de connexion : %s"
+
+msgid "It works once, for %d minute."
+msgid_plural "It works once, for %d minutes."
+msgstr[0] "Il fonctionne une fois, pendant %d minute."
+msgstr[1] "Il fonctionne une fois, pendant %d minutes."
+
+msgid "If you are not signing in, someone knows your password: change it."
+msgstr "Si vous n’êtes pas en train de vous connecter, quelqu’un connaît votre mot de passe : changez-le."
 
 msgid "Two-factor authentication is on"
 msgstr "La double authentification est activée"

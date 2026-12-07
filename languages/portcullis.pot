@@ -298,13 +298,25 @@ msgstr ""
 msgid "Open your authenticator app and copy the code shown for “%s”."
 msgstr ""
 
+msgid "Enter the code sent by email"
+msgstr ""
+
+msgid "Type the 6-digit code sent to %s. It works for 10 minutes."
+msgstr ""
+
 msgid "Use my authenticator app"
+msgstr ""
+
+msgid "Receive a code by email"
 msgstr ""
 
 msgid "Use a recovery code"
 msgstr ""
 
 msgid "Verify"
+msgstr ""
+
+msgid "Send a new code"
 msgstr ""
 
 msgid "Sign in with another account"
@@ -316,10 +328,25 @@ msgstr ""
 msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
 msgstr ""
 
+msgid "The code could not be sent. Use a recovery code, or ask an administrator of the site."
+msgstr ""
+
+msgid "Several codes were already sent. Use the last one, or wait before asking for another."
+msgstr ""
+
+msgid "A new code is on its way."
+msgstr ""
+
+msgid "A code was sent less than a minute ago: give it time to arrive."
+msgstr ""
+
 msgid "The code could not be checked. Please try again."
 msgstr ""
 
 msgid "Too many wrong codes. Wait 15 minutes before trying again."
+msgstr ""
+
+msgid "That code is not valid. Type the one in the latest email."
 msgstr ""
 
 msgid "That code is not valid. Check that the clock of your phone is right, then type the code currently shown."
@@ -385,6 +412,20 @@ msgid "Brute-force protection is not active: the table failed login attempts are
 msgstr ""
 
 msgid "Grant the database user the CREATE privilege, then run `wp portcullis install` or wait %d minutes for the next automatic attempt."
+msgstr ""
+
+msgid "Your sign-in code"
+msgstr ""
+
+msgid "Your sign-in code: %s"
+msgstr ""
+
+msgid "It works once, for %d minute."
+msgid_plural "It works once, for %d minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "If you are not signing in, someone knows your password: change it."
 msgstr ""
 
 msgid "Two-factor authentication is on"

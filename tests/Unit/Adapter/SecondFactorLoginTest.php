@@ -15,6 +15,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Application\Service\ActivateTotp;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\PendingLogins;
@@ -34,6 +35,7 @@ use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemoryPendingLoginStore;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
 use Pollora\Portcullis\Tests\Support\Login;
+use Pollora\Portcullis\Tests\Support\RecordingMailbox;
 use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 use Pollora\Portcullis\Tests\Support\ResponseSent;
 use Pollora\Portcullis\Tests\Support\Wp;
@@ -53,6 +55,7 @@ beforeEach(function (): void {
     $this->logins = new InMemoryPendingLoginStore;
     $this->step = new FakeLoginStep;
     $this->events = new RecordingSecondFactorEvents;
+    $this->mailbox = new RecordingMailbox;
     $this->secret = TotpSecret::fromBytes('12345678901234567890');
     $cipher = new SodiumSecretCipher(LOGIN_SECRET);
     $hooks = new WordPressHookRegistrar;
@@ -67,10 +70,11 @@ beforeEach(function (): void {
     $this->gate->register();
 
     $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks): SecondFactorScreen {
-        $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events);
+        $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
+        $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails);
         (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events), new EnrolmentForms, $page, $this->step, $hooks))->register();
 
-        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks);
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails);
     };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
@@ -732,4 +736,131 @@ it('hooks late enough to have the last word, and early enough for others to see 
     expect(array_keys(Wp::$hooks['authenticate']))->toContain(PHP_INT_MAX)
         ->and(array_keys(Wp::$hooks['send_auth_cookies']))->toContain(PHP_INT_MAX)
         ->and(array_keys(Wp::$hooks['wp_login']))->toContain(2);
+});
+
+/**
+ * @return list<string> Errors and messages of the last screen drawn.
+ */
+function lastErrors(): array
+{
+    return Login::$screens[count(Login::$screens) - 1][2] ?? [];
+}
+
+/**
+ * Turns the account of the test into one receiving its codes by email.
+ */
+function usesEmail(WP_User $user, InMemorySecondFactorStore $factors): void
+{
+    $user->user_email = 'ada@example.test';
+    $factors->forget($user->ID);
+    $factors->enableEmail($user->ID);
+}
+
+it('emails a code when the screen is shown, and says where without the whole address', function (): void {
+    usesEmail($this->user, $this->factors);
+    signOn($this->user);
+
+    $html = codeScreen();
+    codeScreen();
+
+    expect($this->mailbox->received)->toHaveCount(1)
+        ->and(Login::$cookies)->toBe([])
+        ->and($html)->toContain('Enter the code sent by email')
+        ->toContain('a•••@example.test')
+        ->toContain('value="resend"')
+        ->and(str_contains($html, 'ada@example.test'))->toBeFalse()
+        ->and(str_contains($html, $this->mailbox->lastCode()))->toBeFalse();
+});
+
+it('grants the session on the emailed code', function (): void {
+    usesEmail($this->user, $this->factors);
+    signOn($this->user);
+    codeScreen();
+
+    codeScreen($this->mailbox->lastCode(), $this->step->cookie);
+
+    expect(Login::$cookies)->toBe([[7, false]]);
+});
+
+it('counts wrong emailed codes and stops sending once on hold', function (): void {
+    usesEmail($this->user, $this->factors);
+    signOn($this->user);
+    codeScreen();
+    $wrong = $this->mailbox->lastCode() === '000000' ? '111111' : '000000';
+
+    codeScreen($wrong, $this->step->cookie);
+
+    expect(lastErrors())->toBe(['portcullis_rejected']);
+
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        codeScreen($wrong, $this->step->cookie);
+    }
+
+    expect(lastErrors())->toBe(['portcullis_locked_out']);
+
+    $this->clock->advance(70);
+    wizard($this->step, 'resend');
+
+    expect($this->mailbox->received)->toHaveCount(1)
+        ->and(Login::$cookies)->toBe([]);
+});
+
+it('sends another code on request, without checking anything', function (int $seconds, int $emails): void {
+    usesEmail($this->user, $this->factors);
+    signOn($this->user);
+    codeScreen();
+    $this->clock->advance($seconds);
+
+    post('portcullis_2fa', ['portcullis_do' => 'resend', 'portcullis_proof' => hash_hmac('sha256', 'second-factor', (string) $this->step->cookie)]);
+
+    expect(lastErrors())->toBe(['portcullis_sent'])
+        ->and($this->mailbox->received)->toHaveCount($emails);
+})->with(['after a minute' => [61, 2], 'too soon' => [10, 1]]);
+
+it('says when enough codes were sent', function (): void {
+    usesEmail($this->user, $this->factors);
+    $this->factors->saveEmailCode(7, 'hash', array_fill(0, 5, $this->clock->now() - 700));
+    signOn($this->user);
+
+    codeScreen();
+
+    expect(lastErrors())->toBe(['portcullis_too_many_codes'])
+        ->and($this->mailbox->received)->toBe([]);
+});
+
+it('refuses, and points at recovery codes, when the email does not leave', function (): void {
+    usesEmail($this->user, $this->factors);
+    $this->mailbox->undeliverable = true;
+    signOn($this->user);
+
+    expect(codeScreen())->toContain('mode=recovery')
+        ->and(lastErrors())->toBe(['portcullis_unsent'])
+        ->and(Login::$cookies)->toBe([]);
+});
+
+it('sends nothing to someone typing a recovery code, and offers the email back', function (): void {
+    usesEmail($this->user, $this->factors);
+    signOn($this->user);
+    $_GET = ['mode' => 'recovery'];
+
+    expect(codeScreen())->toContain('Enter a recovery code')->toContain('Receive a code by email')
+        ->and($this->mailbox->received)->toBe([]);
+});
+
+it('does not email a code to an account that uses an app', function (): void {
+    signOn($this->user);
+    $_GET = [];
+
+    expect(codeScreen())->not->toContain('sent by email')
+        ->and($this->mailbox->received)->toBe([]);
+});
+
+it('does not accept an emailed code from an account that uses an app', function (): void {
+    // A code left over, or planted: only the app of the account counts.
+    $this->factors->saveEmailCode(7, (new WordPressRecoveryCodeHasher)->hash('123456'), [$this->clock->now()]);
+    signOn($this->user);
+
+    codeScreen('123456', $this->step->cookie);
+
+    expect(Login::$cookies)->toBe([]);
 });

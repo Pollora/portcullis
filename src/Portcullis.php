@@ -63,6 +63,7 @@ use Pollora\Portcullis\Application\Service\ClassifyStockAlias;
 use Pollora\Portcullis\Application\Service\ClearAttempts;
 use Pollora\Portcullis\Application\Service\ConcealAuthorArchive;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
@@ -222,8 +223,9 @@ final class Portcullis
         $store ??= self::defaultAttemptStore();
         $clock = new SystemClock;
         $events = new WordPressSecondFactorEvents($registrar);
+        $hasher = new WordPressRecoveryCodeHasher;
         $verify = $store instanceof AttemptStorePort
-            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), new WordPressRecoveryCodeHasher, $store, self::secondFactorSubjects(), $clock, $events)
+            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, new EmailCodes($factors, $hasher, $events, $clock))
             : null;
         $follow = new FollowUpEnrolments(new WordPressAccountDirectory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
 
@@ -279,7 +281,8 @@ final class Portcullis
         $pending = new PendingLogins(new TransientPendingLoginStore, $clock);
         $requirement = new SecondFactorRequirement($policy, $factors, $clock);
         $events = new WordPressSecondFactorEvents($registrar);
-        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock, $events);
+        $emails = new EmailCodes($factors, $hasher, $events, $clock);
+        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails);
         $enrol = new EnrolAuthenticator($factors, $cipher, new ActivateTotp($factors, $cipher, $clock), $codes, $events);
         $step = new CookieLoginStep;
         $page = new LoginPage($step);
@@ -287,7 +290,7 @@ final class Portcullis
         $session = new SessionGrant($pending, $step, $page, $registrar);
 
         (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar))->register();
-        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar))->register();
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails))->register();
         (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events), $forms, $page, $step, $registrar))->register();
     }
 

@@ -105,4 +105,61 @@ function secondFactorStoreContract(string $dataset): void
 
         expect($store->graceStartedAt($user))->toBeNull()->and($store->candidate($user))->toBeNull();
     })->with($dataset);
+
+    it('counts an account as protected by either kind of factor', function (Closure $make): void {
+        [$store, $user, $other] = $make();
+
+        expect($store->hasSecondFactor($user))->toBeFalse();
+
+        $store->enableEmail($user);
+
+        expect($store->hasSecondFactor($user))->toBeTrue()
+            ->and($store->usesEmail($user))->toBeTrue()
+            ->and($store->hasSecondFactor($other))->toBeFalse()
+            ->and($store->usesEmail($other))->toBeFalse();
+
+        $store->saveTotp($user, 'v1:sealed', 100);
+
+        expect($store->hasSecondFactor($user))->toBeTrue()
+            ->and($store->usesEmail($user))->toBeFalse();
+    })->with($dataset);
+
+    it('keeps one emailed code, used up once, with when codes were sent', function (Closure $make): void {
+        [$store, $user, $other] = $make();
+
+        expect($store->emailCodeHash($user))->toBeNull()
+            ->and($store->emailCodeSends($user))->toBe([])
+            ->and($store->consumeEmailCode($user, 'nothing'))->toBeFalse();
+
+        $store->saveEmailCode($user, 'first\\hash', [100]);
+        $store->saveEmailCode($user, 'second\\hash', [100, 200]);
+
+        expect($store->emailCodeHash($user))->toBe('second\\hash')
+            ->and($store->emailCodeSends($user))->toBe([100, 200])
+            ->and($store->emailCodeHash($other))->toBeNull()
+            ->and($store->consumeEmailCode($user, 'first\\hash'))->toBeFalse()
+            ->and($store->consumeEmailCode($user, 'second\\hash'))->toBeTrue()
+            ->and($store->consumeEmailCode($user, 'second\\hash'))->toBeFalse()
+            ->and($store->emailCodeHash($user))->toBeNull()
+            // Kept: what limits the sending outlives the code.
+            ->and($store->emailCodeSends($user))->toBe([100, 200]);
+    })->with($dataset);
+
+    it('drops the emailed code when an app takes over, and everything when forgetting', function (Closure $make): void {
+        [$store, $user] = $make();
+        $store->enableEmail($user);
+        $store->saveEmailCode($user, 'hash', [100]);
+        $store->saveTotp($user, 'v1:sealed', 100);
+
+        expect($store->emailCodeHash($user))->toBeNull();
+
+        $store->enableEmail($user);
+        $store->saveEmailCode($user, 'hash', [100]);
+        $store->forget($user);
+
+        expect($store->hasSecondFactor($user))->toBeFalse()
+            ->and($store->usesEmail($user))->toBeFalse()
+            ->and($store->emailCodeHash($user))->toBeNull()
+            ->and($store->emailCodeSends($user))->toBe([]);
+    })->with($dataset);
 }
