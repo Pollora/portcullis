@@ -74,4 +74,35 @@ function secondFactorStoreContract(string $dataset): void
             ->and($store->totpSecret($other))->toBe('v1:sealed')
             ->and($store->recoveryCodeHashes($other))->toBe(['code']);
     })->with($dataset);
+
+    it('keeps the key being set up apart from the proven one', function (Closure $make): void {
+        [$store, $user, $other] = $make();
+
+        $store->saveCandidate($user, 'v1:first');
+        $store->saveCandidate($user, 'v1:second');
+
+        expect($store->candidate($user))->toBe('v1:second')
+            ->and($store->candidate($other))->toBeNull()
+            ->and($store->totpSecret($user))->toBeNull();
+
+        $store->dropCandidate($user);
+
+        expect($store->candidate($user))->toBeNull();
+    })->with($dataset);
+
+    it('remembers when an account was first asked, until it is forgotten', function (Closure $make): void {
+        [$store, $user, $other] = $make();
+
+        expect($store->graceStartedAt($user))->toBeNull();
+
+        $store->startGrace($user, 1_700_000_000);
+        $store->saveCandidate($user, 'v1:sealed');
+
+        expect($store->graceStartedAt($user))->toBe(1_700_000_000)
+            ->and($store->graceStartedAt($other))->toBeNull();
+
+        $store->forget($user);
+
+        expect($store->graceStartedAt($user))->toBeNull()->and($store->candidate($user))->toBeNull();
+    })->with($dataset);
 }

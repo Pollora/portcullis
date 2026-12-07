@@ -12,13 +12,17 @@ use Pollora\Portcullis\Adapter\In\WordPress\AuthorArchiveGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\AuthorLinkRewriter;
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\PortcullisCommand;
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\TwoFactorCommand;
+use Pollora\Portcullis\Adapter\In\WordPress\EnrolmentForms;
 use Pollora\Portcullis\Adapter\In\WordPress\GenericLoginErrors;
 use Pollora\Portcullis\Adapter\In\WordPress\HiddenLoginRouter;
+use Pollora\Portcullis\Adapter\In\WordPress\LoginPage;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginThrottleGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginUrlRewriter;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorForm;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
+use Pollora\Portcullis\Adapter\In\WordPress\SecurityScreen;
+use Pollora\Portcullis\Adapter\In\WordPress\SessionGrant;
 use Pollora\Portcullis\Adapter\In\WordPress\SlugCollisionNotice;
 use Pollora\Portcullis\Adapter\In\WordPress\StockAliasRouter;
 use Pollora\Portcullis\Adapter\In\WordPress\StorageHealthNotice;
@@ -43,11 +47,14 @@ use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbAttemptStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbSchema;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpLoginScreenRenderer;
+use Pollora\Portcullis\Application\Service\ActivateTotp;
 use Pollora\Portcullis\Application\Service\CheckLockout;
 use Pollora\Portcullis\Application\Service\ClassifyStockAlias;
 use Pollora\Portcullis\Application\Service\ClearAttempts;
 use Pollora\Portcullis\Application\Service\ConcealAuthorArchive;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
+use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
 use Pollora\Portcullis\Application\Service\MatchHiddenLoginRequest;
 use Pollora\Portcullis\Application\Service\PendingLogins;
@@ -202,18 +209,21 @@ final class Portcullis
 
         $clock = new SystemClock;
         $factors = new UserMetaSecondFactorStore;
+        $cipher = SodiumSecretCipher::fromEnvironment();
+        $hasher = new WordPressRecoveryCodeHasher;
+        $codes = new GenerateRecoveryCodes($factors, $hasher);
         $pending = new PendingLogins(new TransientPendingLoginStore, $clock);
+        $requirement = new SecondFactorRequirement($policy, $factors, $clock);
+        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock);
+        $enrol = new EnrolAuthenticator($factors, $cipher, new ActivateTotp($factors, $cipher, $clock), $codes);
         $step = new CookieLoginStep;
+        $page = new LoginPage($step);
+        $forms = new EnrolmentForms;
+        $session = new SessionGrant($pending, $step, $page, $registrar);
 
-        (new SecondFactorLoginGate(new SecondFactorRequirement($policy, $factors), $pending, $step, $clock, $registrar))->register();
-
-        (new SecondFactorScreen(
-            $pending,
-            new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), new WordPressRecoveryCodeHasher, $store, self::secondFactorSubjects(), $clock),
-            $step,
-            new SecondFactorForm,
-            $registrar,
-        ))->register();
+        (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar))->register();
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, $codes, $forms, $page, $step, $registrar))->register();
     }
 
     /**

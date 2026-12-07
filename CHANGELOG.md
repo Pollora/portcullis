@@ -11,6 +11,13 @@
   its code on the login screen, and gets no session before it. The main password
   is refused over XML-RPC, REST and AJAX for such an account; application
   passwords keep working. Off by default.
+- A three-step setup on the login screen (QR code or typed key, confirmation,
+  recovery codes). `PORTCULLIS_2FA_REQUIRE_ROLES` names the roles that must have a
+  second factor; `PORTCULLIS_2FA_GRACE_DAYS` (14 by default) is how long they can
+  put it off, counted from their first sign-in.
+- An account security screen, `wp-login.php?action=portcullis_security`, linked
+  from the profile: set a second factor up (password asked), renew the recovery
+  codes or turn it off (code asked).
 - `wp portcullis 2fa status <user>`, `wp portcullis 2fa unlock <user>` and
   `wp portcullis 2fa reset <user>`.
 - `wp portcullis unlock` also lifts a second factor lockout.

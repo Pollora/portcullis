@@ -20,7 +20,7 @@ describe('transients', function (): void {
     pendingLoginStoreContract(fn (): TransientPendingLoginStore => new TransientPendingLoginStore);
 
     it('keeps nothing it cannot trust', function (string $field): void {
-        $data = ['user' => 7, 'remember' => false, 'redirect' => '', 'interim' => false, 'fingerprint' => 'f', 'expires' => 1];
+        $data = ['user' => 7, 'remember' => false, 'redirect' => '', 'interim' => false, 'fingerprint' => 'f', 'expires' => 1, 'enrolled' => false];
         $store = new TransientPendingLoginStore;
 
         set_site_transient('portcullis_login_key', $data, 600);
@@ -30,5 +30,5 @@ describe('transients', function (): void {
         set_site_transient('portcullis_login_key', $data, 600);
         expect($store->find('key'))->toBeNull()
             ->and(array_keys(Wp::$transients))->toBe(['portcullis_login_key']);
-    })->with([['user'], ['remember'], ['redirect'], ['interim'], ['fingerprint'], ['expires']]);
+    })->with([['user'], ['remember'], ['redirect'], ['interim'], ['fingerprint'], ['expires'], ['enrolled']]);
 });

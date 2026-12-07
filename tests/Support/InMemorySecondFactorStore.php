@@ -17,6 +17,37 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
     /** @var array<int, list<string>> */
     private array $codes = [];
 
+    /** @var array<int, string> */
+    private array $candidates = [];
+
+    /** @var array<int, int> */
+    private array $grace = [];
+
+    public function candidate(int $userId): ?string
+    {
+        return $this->candidates[$userId] ?? null;
+    }
+
+    public function saveCandidate(int $userId, string $sealedSecret): void
+    {
+        $this->candidates[$userId] = $sealedSecret;
+    }
+
+    public function dropCandidate(int $userId): void
+    {
+        unset($this->candidates[$userId]);
+    }
+
+    public function graceStartedAt(int $userId): ?int
+    {
+        return $this->grace[$userId] ?? null;
+    }
+
+    public function startGrace(int $userId, int $now): void
+    {
+        $this->grace[$userId] = $now;
+    }
+
     public function totpSecret(int $userId): ?string
     {
         return $this->totp[$userId][0] ?? null;
@@ -64,6 +95,7 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
 
     public function forget(int $userId): void
     {
+        unset($this->candidates[$userId], $this->grace[$userId]);
         unset($this->totp[$userId], $this->codes[$userId]);
     }
 }

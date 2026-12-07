@@ -13,7 +13,7 @@ use Pollora\Portcullis\Port\Out\PendingLoginStorePort;
 function pendingLoginStoreContract(Closure $store): void
 {
     it('gives back a pending sign-on exactly as it was kept', function () use ($store): void {
-        $kept = new PendingLogin(7, true, 'https://example.test/account/', true, 'fingerprint', 1_900_000_000);
+        $kept = new PendingLogin(7, true, 'https://example.test/account/', true, 'fingerprint', 1_900_000_000, true);
         $subject = $store();
         $subject->save('contract-key', $kept, 600);
 

@@ -25,6 +25,10 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
      */
     public const string RECOVERY_CODE = '_portcullis_recovery_code';
 
+    public const string CANDIDATE = '_portcullis_totp_candidate';
+
+    public const string GRACE = '_portcullis_grace_started';
+
     public function totpSecret(int $userId): ?string
     {
         $value = get_user_meta($userId, self::SECRET, true);
@@ -80,8 +84,39 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
         return delete_user_meta($userId, self::RECOVERY_CODE, wp_slash($hash));
     }
 
+    public function candidate(int $userId): ?string
+    {
+        $value = get_user_meta($userId, self::CANDIDATE, true);
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function saveCandidate(int $userId, string $sealedSecret): void
+    {
+        update_user_meta($userId, self::CANDIDATE, $sealedSecret);
+    }
+
+    public function dropCandidate(int $userId): void
+    {
+        delete_user_meta($userId, self::CANDIDATE);
+    }
+
+    public function graceStartedAt(int $userId): ?int
+    {
+        $value = get_user_meta($userId, self::GRACE, true);
+
+        return is_numeric($value) ? (int) $value : null;
+    }
+
+    public function startGrace(int $userId, int $now): void
+    {
+        update_user_meta($userId, self::GRACE, (string) $now);
+    }
+
     public function forget(int $userId): void
     {
+        delete_user_meta($userId, self::CANDIDATE);
+        delete_user_meta($userId, self::GRACE);
         delete_user_meta($userId, self::SECRET);
         delete_user_meta($userId, self::LAST_STEP);
         delete_user_meta($userId, self::RECOVERY_CODE);

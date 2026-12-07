@@ -42,6 +42,19 @@ final class PendingLogins
         return $token;
     }
 
+    /**
+     * Records that the account has just set its second factor up, and gives it
+     * time again to save its recovery codes.
+     */
+    public function markEnrolled(string $token, PendingLogin $login): void
+    {
+        $this->store->save(
+            $this->key($token),
+            new PendingLogin($login->userId, $login->remember, $login->redirectTo, $login->interim, $login->passwordFingerprint, $this->clock->now() + self::LIFETIME, true),
+            self::LIFETIME,
+        );
+    }
+
     public function find(string $token): ?PendingLogin
     {
         $login = $this->store->find($this->key($token));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Application\Service;
 
+use Closure;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
 use Pollora\Portcullis\Domain\Model\RecoveryCode;
@@ -55,6 +56,18 @@ final class VerifySecondFactor
     public function verify(int $userId, string $code): SecondFactorOutcome
     {
         $secret = Totp::looksLikeCode($code) ? $this->secret($userId) : null;
+
+        return $this->counted($userId, fn (int $now): bool => $this->matches($userId, $code, $secret, $now));
+    }
+
+    /**
+     * Runs a check under the limit of wrong answers of the second factor, for
+     * whatever else proves who is asking — the password, before a first setup.
+     *
+     * @param  Closure(int): bool  $check  Given the current time.
+     */
+    public function counted(int $userId, Closure $check): SecondFactorOutcome
+    {
         $subject = $this->subjects->forSecondFactor($userId);
         $now = $this->clock->now();
 
@@ -70,7 +83,7 @@ final class VerifySecondFactor
             return SecondFactorOutcome::LockedOut;
         }
 
-        if ($this->matches($userId, $code, $secret, $now)) {
+        if ($check($now)) {
             $this->attempts->clear([$subject]);
 
             return SecondFactorOutcome::Passed;

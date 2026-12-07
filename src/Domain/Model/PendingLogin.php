@@ -19,6 +19,7 @@ final readonly class PendingLogin
      * @param  bool  $interim  Whether the sign-on happens in the session-expired overlay.
      * @param  string  $passwordFingerprint  Changes with the password, which cancels the pending sign-on.
      * @param  int  $expiresAt  Timestamp after which the password has to be typed again.
+     * @param  bool  $enrolled  Whether the second factor was set up during this sign-on, which proves it.
      */
     public function __construct(
         public int $userId,
@@ -27,5 +28,6 @@ final readonly class PendingLogin
         public bool $interim,
         public string $passwordFingerprint,
         public int $expiresAt,
+        public bool $enrolled = false,
     ) {}
 }

@@ -19,6 +19,11 @@ if (! class_exists('WP_Session_Tokens')) {
             return new self;
         }
 
+        public function destroy_all(): void
+        {
+            Login::$sessions = [];
+        }
+
         public function destroy(string $token): void
         {
             Login::$sessions = array_values(array_diff(Login::$sessions, [$token]));
@@ -119,5 +124,42 @@ if (! function_exists('wp_set_auth_cookie')) {
     function esc_attr__(string $text, string $domain = 'default'): string
     {
         return esc_attr($text);
+    }
+}
+
+if (! function_exists('wp_nonce_field')) {
+    function wp_nonce_field(string $action, string $name = '_wpnonce', bool $referer = true, bool $display = true): string
+    {
+        return '<input type="hidden" name="'.$name.'" value="nonce-'.$action.'">';
+    }
+
+    function wp_verify_nonce(string $nonce, string $action): int|false
+    {
+        return $nonce === 'nonce-'.$action ? 1 : false;
+    }
+
+    function wp_hash(string $data, string $scheme = 'auth'): string
+    {
+        return hash_hmac('sha256', $data, $scheme);
+    }
+
+    function wp_get_current_user(): WP_User
+    {
+        return Wp::$usersById[Login::$currentUser] ?? new WP_User;
+    }
+
+    function wp_destroy_other_sessions(): void
+    {
+        Login::$sessions = ['current'];
+    }
+
+    function is_super_admin(int $user_id = 0): bool
+    {
+        return $user_id === 1;
+    }
+
+    function _n(string $single, string $plural, int $number, string $domain = 'default'): string
+    {
+        return $number === 1 ? $single : $plural;
     }
 }

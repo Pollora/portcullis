@@ -4,31 +4,41 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\In\WordPress;
 
+use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\PendingLogins;
+use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
+use Pollora\Portcullis\Domain\Model\LoginStep;
+use Pollora\Portcullis\Domain\Model\OtpauthUri;
 use Pollora\Portcullis\Domain\Model\PendingLogin;
 use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\LoginStepPort;
 use RuntimeException;
 use WP_Error;
+use WP_Session_Tokens;
 use WP_User;
 
 /**
- * Asks for the code, on the login screen, and grants the session once it is right.
+ * The second step of a sign-on: asks for the code, or sets a second factor up
+ * for an account that must have one, then lets the session open.
  *
- * Served by `wp-login.php` — from the secret URL when one is configured — so it
- * takes the look of the login screen, including whatever a theme did to it.
+ * Served by `wp-login.php` — from the secret URL when one is configured.
  */
 final class SecondFactorScreen
 {
     public function __construct(
         private readonly PendingLogins $pending,
+        private readonly SecondFactorRequirement $requirement,
         private readonly VerifySecondFactor $verify,
+        private readonly EnrolAuthenticator $enrol,
         private readonly LoginStepPort $step,
         private readonly SecondFactorForm $form,
+        private readonly EnrolmentForms $enrolment,
+        private readonly SessionGrant $session,
+        private readonly LoginPage $page,
         private readonly HookRegistrarPort $hooks,
     ) {}
 
@@ -47,11 +57,47 @@ final class SecondFactorScreen
         $user = $login instanceof PendingLogin ? get_user_by('id', $login->userId) : false;
 
         if ($token === null || ! $login instanceof PendingLogin || ! $user instanceof WP_User
-            || ! hash_equals($login->passwordFingerprint, SecondFactorLoginGate::fingerprint($user))
+            || ! hash_equals($login->passwordFingerprint, Account::fingerprint($user))
         ) {
-            $this->restart();
+            $this->session->restart();
         }
 
+        $proof = hash_hmac('sha256', 'second-factor', $token);
+        $hidden = '<input type="hidden" name="portcullis_proof" value="'.esc_attr($proof).'">';
+        $sent = $this->submitted($proof);
+        $asked = $sent && is_string($_POST['portcullis_do'] ?? null) ? $_POST['portcullis_do'] : '';
+
+        if ($login->enrolled) {
+            $this->afterEnrolment($user, $login, $token, $hidden, $asked);
+        }
+
+        $owed = $this->requirement->atSignOn($user->ID, Account::roles($user));
+
+        match ($owed) {
+            LoginStep::None => $this->session->grant($user, $login, $token),
+            LoginStep::Code => $this->askForCode($user, $login, $token, $proof, $sent),
+            default => $this->enrol($user, $login, $token, $hidden, $asked, $owed === LoginStep::OfferEnrolment),
+        };
+    }
+
+    private function submitted(string $proof): bool
+    {
+        $sent = $_POST['portcullis_proof'] ?? null;
+
+        return is_string($sent) && hash_equals($proof, $sent);
+    }
+
+    private function afterEnrolment(WP_User $user, PendingLogin $login, string $token, string $hidden, string $asked): never
+    {
+        if ($asked === 'finish') {
+            $this->session->grant($user, $login, $token);
+        }
+
+        $this->draw($this->enrolment->done($this->url(), $hidden), new WP_Error, $login);
+    }
+
+    private function askForCode(WP_User $user, PendingLogin $login, string $token, string $proof, bool $sent): never
+    {
         $errors = new WP_Error;
         $readable = $this->verify->canReadAuthenticator($user->ID);
         $recovery = ! $readable || (is_string($_GET['mode'] ?? null) && $_GET['mode'] === 'recovery');
@@ -60,20 +106,20 @@ final class SecondFactorScreen
             $errors->add('portcullis_unreadable', __('The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor.', 'portcullis'));
         }
 
-        $proof = hash_hmac('sha256', 'second-factor', $token);
-
-        if ($this->submitted($proof)) {
+        if ($sent) {
             $this->check($user, $login, $token, $errors);
         }
 
-        $this->draw($errors, $proof, $recovery, $login);
-    }
+        $url = $this->url();
 
-    private function submitted(string $proof): bool
-    {
-        $sent = $_POST['portcullis_proof'] ?? null;
-
-        return is_string($sent) && hash_equals($proof, $sent);
+        $this->draw($this->form->render(
+            $recovery ? $url.'&mode=recovery' : $url,
+            $recovery ? $url : $url.'&mode=recovery',
+            wp_login_url(),
+            $proof,
+            $recovery,
+            $this->siteName(),
+        ), $errors, $login);
     }
 
     /**
@@ -95,7 +141,7 @@ final class SecondFactorScreen
         }
 
         if ($outcome === SecondFactorOutcome::Passed) {
-            $this->grant($user, $login, $token);
+            $this->session->grant($user, $login, $token);
         }
 
         if ($outcome === SecondFactorOutcome::LockedOut) {
@@ -108,78 +154,52 @@ final class SecondFactorScreen
         $errors->add('portcullis_rejected', __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'));
     }
 
-    private function grant(WP_User $user, PendingLogin $login, string $token): never
+    private function enrol(WP_User $user, PendingLogin $login, string $token, string $hidden, string $asked, bool $postponable): never
     {
-        // A second request racing on the same sign-on gets nothing.
-        if (! $this->pending->close($token)) {
-            $this->restart();
+        $errors = new WP_Error;
+
+        if ($asked === 'later' && $postponable) {
+            $this->session->grant($user, $login, $token);
         }
 
-        $this->step->takeTokenBack();
-        wp_set_auth_cookie($user->ID, $login->remember);
-        wp_set_current_user($user->ID);
-        $this->hooks->doAction('wp_login', $user->user_login, $user);
+        if ($asked === 'confirm') {
+            $code = $_POST['portcullis_code'] ?? null;
+            $codes = $this->enrol->confirm($user->ID, is_string($code) ? trim(wp_unslash($code)) : '');
 
-        if ($login->interim) {
-            $this->closeOverlay();
+            if ($codes !== null) {
+                // Sessions opened with the password alone end here.
+                WP_Session_Tokens::get_instance($user->ID)->destroy_all();
+                $this->pending->markEnrolled($token, $login);
+                $this->draw($this->enrolment->codes($this->url(), $hidden, $codes), $errors, $login);
+            }
+
+            $errors->add('portcullis_rejected', __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'));
         }
 
-        $this->step->redirect($this->destination($user, $login->redirectTo));
-    }
-
-    /**
-     * Same choice as `wp-login.php` after a password sign-on.
-     */
-    private function destination(WP_User $user, string $requested): string
-    {
-        $target = wp_validate_redirect($requested, admin_url());
-        $filtered = $this->hooks->applyFilters('login_redirect', $target, $requested, $user);
-        $target = is_string($filtered) && $filtered !== '' ? $filtered : admin_url();
-
-        if (($target === 'wp-admin/' || $target === admin_url()) && ! user_can($user, 'edit_posts')) {
-            return user_can($user, 'read') ? admin_url('profile.php') : home_url();
+        if ($asked === 'start' || $asked === 'confirm') {
+            try {
+                $secret = $this->enrol->key($user->ID);
+                $this->draw($this->enrolment->scan($this->url(), $hidden, $secret, OtpauthUri::for($secret, $this->siteName(), $user->user_login)), $errors, $login);
+            } catch (MissingEncryptionKeyException) {
+                $errors->add('portcullis_unavailable', __('Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator.', 'portcullis'));
+            }
         }
 
-        return $target;
+        $this->draw($this->enrolment->intro($this->url(), $hidden, $postponable ? $this->requirement->daysLeft($user->ID) : null), $errors, $login);
     }
 
-    /**
-     * Tells the session-expired overlay of the editor that it can close.
-     */
-    private function closeOverlay(): never
+    private function draw(string $html, WP_Error $errors, PendingLogin $login): never
     {
-        $GLOBALS['interim_login'] = 'success';
-
-        login_header('', '<p class="message">'.esc_html__('You have logged in successfully.', 'portcullis').'</p>');
-        echo '</div></body></html>';
-
-        $this->step->stop();
+        $this->page->draw(__('Two-factor authentication', 'portcullis'), $html, $errors, $login->interim);
     }
 
-    private function draw(WP_Error $errors, string $proof, bool $recovery, PendingLogin $login): never
+    private function url(): string
     {
-        $url = site_url('wp-login.php?action='.SecondFactorLoginGate::ACTION, 'login_post');
-        $GLOBALS['interim_login'] = $login->interim;
-
-        login_header(__('Two-factor authentication', 'portcullis'), '', $errors);
-
-        echo $this->form->render(
-            $recovery ? $url.'&mode=recovery' : $url,
-            $recovery ? $url : $url.'&mode=recovery',
-            wp_login_url(),
-            $proof,
-            $recovery,
-            wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES),
-        );
-
-        login_footer('portcullis_code');
-
-        $this->step->stop();
+        return site_url('wp-login.php?action='.SecondFactorLoginGate::ACTION, 'login_post');
     }
 
-    private function restart(): never
+    private function siteName(): string
     {
-        $this->step->takeTokenBack();
-        $this->step->redirect(wp_login_url());
+        return wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
     }
 }

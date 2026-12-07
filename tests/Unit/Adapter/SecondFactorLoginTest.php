@@ -2,19 +2,25 @@
 
 declare(strict_types=1);
 
+use Pollora\Portcullis\Adapter\In\WordPress\EnrolmentForms;
+use Pollora\Portcullis\Adapter\In\WordPress\LoginPage;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorForm;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
+use Pollora\Portcullis\Adapter\In\WordPress\SecurityScreen;
+use Pollora\Portcullis\Adapter\In\WordPress\SessionGrant;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorPolicy;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Application\Service\ActivateTotp;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
+use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Model\Totp;
 use Pollora\Portcullis\Domain\Model\TotpSecret;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
@@ -47,16 +53,20 @@ beforeEach(function (): void {
     $hooks = new WordPressHookRegistrar;
     $this->pending = new PendingLogins($this->logins, $this->clock);
 
-    $this->gate = new SecondFactorLoginGate(new SecondFactorRequirement(new EnvironmentTwoFactorPolicy, $this->factors), $this->pending, $this->step, $this->clock, $hooks);
+    $requirement = new SecondFactorRequirement(new EnvironmentTwoFactorPolicy, $this->factors, $this->clock);
+    $codes = new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher);
+    $enrol = new EnrolAuthenticator($this->factors, $cipher, new ActivateTotp($this->factors, $cipher, $this->clock), $codes);
+    $this->enrol = $enrol;
+    $page = new LoginPage($this->step);
+    $this->gate = new SecondFactorLoginGate($requirement, $this->pending, $this->step, $this->clock, $hooks);
     $this->gate->register();
 
-    $this->screenCountingIn = fn (AttemptStorePort $attempts): SecondFactorScreen => new SecondFactorScreen(
-        $this->pending,
-        new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock),
-        $this->step,
-        new SecondFactorForm,
-        $hooks,
-    );
+    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks): SecondFactorScreen {
+        $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock);
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, $codes, new EnrolmentForms, $page, $this->step, $hooks))->register();
+
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks);
+    };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
     $this->user = new WP_User(7, 'ada');
@@ -69,7 +79,7 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
-    unset($_ENV['PORTCULLIS_2FA']);
+    unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'], $_ENV['PORTCULLIS_2FA_GRACE_DAYS']);
     $_REQUEST = $_POST = $_GET = [];
 });
 
@@ -410,4 +420,218 @@ it('does not send back to the login screen served from its secret address', func
     signOn($this->user);
 
     expect($this->pending->find((string) $this->step->cookie)?->redirectTo)->toBe('');
+});
+
+/**
+ * Posts to a screen in a request of its own.
+ *
+ * @param  array<string, string>  $post
+ */
+function post(string $action, array $post): string
+{
+    unset(Wp::$hooks['send_auth_cookies'], Wp::$hooks['set_auth_cookie'], Wp::$hooks['wp_login'][2]);
+    $_POST = $post;
+    ob_start();
+
+    try {
+        do_action('login_form_'.$action);
+    } catch (ResponseSent) {
+    }
+
+    return (string) ob_get_clean();
+}
+
+function wizard(FakeLoginStep $step, string $do, string $code = ''): string
+{
+    return post('portcullis_2fa', ['portcullis_proof' => hash_hmac('sha256', 'second-factor', (string) $step->cookie), 'portcullis_do' => $do, 'portcullis_code' => $code]);
+}
+
+function mustEnrol(WP_User $user, InMemorySecondFactorStore $factors, string $graceDays = '14'): void
+{
+    $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'] = 'editor, administrator';
+    $_ENV['PORTCULLIS_2FA_GRACE_DAYS'] = $graceDays;
+    $user->roles = ['administrator'];
+    $factors->forget($user->ID);
+}
+
+it('offers a required account to set up now or later, while its grace lasts', function (): void {
+    mustEnrol($this->user, $this->factors);
+    signOn($this->user);
+
+    $html = wizard($this->step, '');
+
+    expect(Login::$cookies)->toBe([])
+        ->and($html)->toContain('Protect your account')->toContain('You have 14 days left.')->toContain('value="later"')
+        ->and($this->factors->graceStartedAt(7))->toBe($this->clock->now());
+
+    wizard($this->step, 'later');
+
+    expect(Login::$currentUser)->toBe(7);
+});
+
+it('cannot be put off once the grace is over', function (): void {
+    mustEnrol($this->user, $this->factors, '0');
+    signOn($this->user);
+
+    $html = wizard($this->step, 'later');
+
+    expect(Login::$currentUser)->toBe(0)
+        ->and($html)->toContain('Protect your account')
+        ->and(str_contains($html, 'value="later"'))->toBeFalse();
+});
+
+it('lets a script sign in during the grace, not after', function (string $graceDays, bool $accepted): void {
+    mustEnrol($this->user, $this->factors, $graceDays);
+    Login::$ajax = true;
+
+    expect(apply_filters('authenticate', $this->user, 'ada', 'correct horse') instanceof WP_User)->toBe($accepted);
+})->with([['14', true], ['0', false]]);
+
+it('sets the app up before opening the session', function (): void {
+    mustEnrol($this->user, $this->factors, '0');
+    signOn($this->user);
+
+    $scan = wizard($this->step, 'start');
+    $secret = $this->enrol->key(7);
+
+    expect($scan)->toContain('data-uri="otpauth://totp/Bee%20%26%20Co:ada?secret='.$secret->toBase32())
+        ->toContain(implode(' ', str_split($secret->toBase32(), 4)))
+        ->toContain('var qrcode')
+        ->and($this->factors->totpSecret(7))->toBeNull();
+
+    wizard($this->step, 'confirm', 'abc');
+    expect(Login::$screens[1][2])->toBe(['portcullis_rejected'])->and($this->factors->totpSecret(7))->toBeNull();
+
+    $codes = wizard($this->step, 'confirm', Totp::codeAt($secret, intdiv($this->clock->now(), 30)));
+    expect($codes)->toContain('Keep these recovery codes')->toContain('I have saved them')
+        ->and($this->factors->recoveryCodeHashes(7))->toHaveCount(10)
+        ->and($this->factors->candidate(7))->toBeNull()
+        ->and(Login::$currentUser)->toBe(0);
+
+    expect(wizard($this->step, ''))->toContain('Your account is protected')->and(Login::$currentUser)->toBe(0);
+
+    wizard($this->step, 'finish');
+    expect(Login::$currentUser)->toBe(7);
+});
+
+it('does not let an enrolled account skip its code by asking to finish or put off', function (string $do): void {
+    signOn($this->user);
+
+    wizard($this->step, $do);
+
+    expect(Login::$currentUser)->toBe(0);
+})->with(['finish', 'later', 'start', 'confirm']);
+
+it('says when no key can be made', function (): void {
+    mustEnrol($this->user, $this->factors, '0');
+    signOn($this->user);
+    $broken = new SodiumSecretCipher(null);
+    $enrol = new EnrolAuthenticator($this->factors, $broken, new ActivateTotp($this->factors, $broken, $this->clock), new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher));
+
+    expect(fn () => $enrol->key(7))->toThrow(MissingEncryptionKeyException::class);
+});
+
+it('starts again from a key made under other keys', function (): void {
+    $this->factors->saveCandidate(7, 'v1:AAAA');
+
+    expect($this->enrol->key(7)->toBase32())->toHaveLength(32)
+        ->and($this->factors->candidate(7))->not->toBe('v1:AAAA');
+});
+
+/**
+ * @param  array<string, string>  $post
+ */
+function security(array $post = []): string
+{
+    return post('portcullis_security', $post === [] ? [] : ['_wpnonce' => 'nonce-portcullis_security'] + $post);
+}
+
+function signedIn(WP_User $user): void
+{
+    Wp::$loggedIn = true;
+    Login::$currentUser = $user->ID;
+    Login::$readers = ['ada'];
+    $user->user_pass = wp_hash_password('s3cret');
+}
+
+it('sends a visitor to the login screen first', function (): void {
+    security();
+
+    expect($this->step->sentTo)->toBe('https://example.test/wp/wp-login.php');
+});
+
+it('asks for the password before showing a key', function (): void {
+    signedIn($this->user);
+    $this->factors->forget(7);
+
+    expect(security())->toContain('portcullis_password');
+
+    $refused = security(['portcullis_do' => 'start', 'portcullis_password' => 'wrong']);
+    expect($refused)->toContain('portcullis_password')->and($this->factors->candidate(7))->toBeNull();
+
+    // Without the mark of the password step, confirming shows no key.
+    expect(security(['portcullis_do' => 'confirm', 'portcullis_mark' => 'forged', 'portcullis_code' => '000000']))->toContain('portcullis_password');
+
+    $scan = security(['portcullis_do' => 'start', 'portcullis_password' => 's3cret']);
+    $secret = $this->enrol->key(7);
+    $mark = wp_hash('7|'.$this->factors->candidate(7), 'nonce');
+    expect($scan)->toContain('portcullis_qr')->toContain($mark);
+
+    expect(security(['portcullis_do' => 'confirm', 'portcullis_mark' => $mark, 'portcullis_code' => 'abc']))->toContain('portcullis_qr');
+
+    $done = security(['portcullis_do' => 'confirm', 'portcullis_mark' => $mark, 'portcullis_code' => Totp::codeAt($secret, intdiv($this->clock->now(), 30))]);
+    expect($done)->toContain('Keep these recovery codes')->toContain('wp-admin/profile.php')
+        ->and($this->factors->totpSecret(7))->not->toBeNull()
+        ->and(Login::$sessions)->toBe(['current']);
+});
+
+it('ignores a post without its nonce', function (): void {
+    signedIn($this->user);
+    $this->factors->forget(7);
+
+    post('portcullis_security', ['portcullis_do' => 'start', 'portcullis_password' => 's3cret']);
+
+    expect($this->factors->candidate(7))->toBeNull();
+});
+
+it('asks for a code before changing anything', function (): void {
+    signedIn($this->user);
+
+    expect(security())->toContain('0 recovery codes left')->toContain('Create new ones')->toContain('value="disable"');
+
+    security(['portcullis_do' => 'disable', 'portcullis_code' => 'abc']);
+    expect($this->factors->totpSecret(7))->not->toBeNull();
+
+    $new = security(['portcullis_do' => 'codes', 'portcullis_code' => Totp::codeAt($this->secret, intdiv($this->clock->now(), 30))]);
+    expect($new)->toContain('Keep these recovery codes')->and($this->factors->recoveryCodeHashes(7))->toHaveCount(10);
+
+    security(['portcullis_do' => 'disable', 'portcullis_code' => Totp::codeAt($this->secret, intdiv($this->clock->now(), 30) + 1)]);
+    expect($this->factors->totpSecret(7))->toBeNull();
+});
+
+it('does not turn off a second factor the role requires', function (): void {
+    signedIn($this->user);
+    $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'] = 'administrator';
+    $this->user->roles = ['administrator'];
+
+    $html = security(['portcullis_do' => 'disable', 'portcullis_code' => Totp::codeAt($this->secret, intdiv($this->clock->now(), 30))]);
+
+    expect($html)->toContain('cannot be turned off')->and($this->factors->totpSecret(7))->not->toBeNull();
+});
+
+it('limits wrong answers on the security screen too', function (): void {
+    signedIn($this->user);
+
+    foreach (range(1, 6) as $ignored) {
+        security(['portcullis_do' => 'codes', 'portcullis_code' => 'abc']);
+    }
+
+    expect(Login::$screens[5][2])->toBe(['portcullis_locked_out']);
+});
+
+it('links to the security screen from the profile', function (): void {
+    ob_start();
+    do_action('show_user_profile', $this->user);
+
+    expect((string) ob_get_clean())->toContain('action=portcullis_security');
 });

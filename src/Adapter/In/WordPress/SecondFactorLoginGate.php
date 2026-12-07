@@ -6,6 +6,7 @@ namespace Pollora\Portcullis\Adapter\In\WordPress;
 
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Domain\Model\LoginStep;
 use Pollora\Portcullis\Port\Out\ClockPort;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\LoginStepPort;
@@ -14,7 +15,8 @@ use WP_Session_Tokens;
 use WP_User;
 
 /**
- * Holds back the session of an account that still owes its second factor.
+ * Holds back the session of an account that still owes its second factor, or has
+ * to set one up.
  *
  * `wp_signon()` sets the session cookie before it fires `wp_login`, so the gate
  * acts on three moments of the same request:
@@ -90,12 +92,21 @@ final class SecondFactorLoginGate
             return $user;
         }
 
-        if (get_current_user_id() === $user->ID || $this->protectedElsewhere($user) || ! $this->requirement->appliesTo($user->ID)) {
+        if (get_current_user_id() === $user->ID || Account::protectedElsewhere($user)) {
+            return $user;
+        }
+
+        $step = $this->requirement->atSignOn($user->ID, Account::roles($user));
+
+        if ($step === LoginStep::None) {
             return $user;
         }
 
         if ($this->cannotShowAScreen()) {
-            return new WP_Error(self::ERROR_CODE, __('<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password.', 'portcullis'));
+            // While it can still be put off, a script keeps signing in.
+            return $step->blocksPasswordAlone()
+                ? new WP_Error(self::ERROR_CODE, __('<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password.', 'portcullis'))
+                : $user;
         }
 
         $this->held = $user->ID;
@@ -140,21 +151,11 @@ final class SecondFactorLoginGate
             $this->remember,
             $this->requestedRedirect(),
             isset($_REQUEST['interim-login']),
-            self::fingerprint($user),
+            Account::fingerprint($user),
         );
 
         $this->step->giveToken($token, $this->clock->now() + PendingLogins::LIFETIME);
         $this->step->redirect(site_url('wp-login.php?action='.self::ACTION, 'login'));
-    }
-
-    /**
-     * Changes whenever the password of the account does.
-     */
-    public static function fingerprint(WP_User $user): string
-    {
-        $hash = $user->get('user_pass');
-
-        return hash('sha256', is_string($hash) ? $hash : '');
     }
 
     private function isHeld(mixed $userId): bool
@@ -199,15 +200,5 @@ final class SecondFactorLoginGate
         return (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)
             || (defined('REST_REQUEST') && REST_REQUEST)
             || wp_doing_ajax();
-    }
-
-    /**
-     * The Two Factor plugin already asks its own code: asking twice helps nobody.
-     */
-    private function protectedElsewhere(WP_User $user): bool
-    {
-        $check = ['Two_Factor_Core', 'is_user_using_two_factor'];
-
-        return is_callable($check) && (bool) $check($user->ID);
     }
 }

@@ -58,6 +58,22 @@ interface SecondFactorStorePort
     public function consumeRecoveryCode(int $userId, string $hash): bool;
 
     /**
+     * The encrypted key an account is setting up and has not proven yet.
+     */
+    public function candidate(int $userId): ?string;
+
+    public function saveCandidate(int $userId, string $sealedSecret): void;
+
+    public function dropCandidate(int $userId): void;
+
+    /**
+     * When the account was first asked to set a second factor up, `null` if never.
+     */
+    public function graceStartedAt(int $userId): ?int;
+
+    public function startGrace(int $userId, int $now): void;
+
+    /**
      * Forgets everything about the account.
      */
     public function forget(int $userId): void;

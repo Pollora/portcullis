@@ -25,6 +25,7 @@ final class TransientPendingLoginStore implements PendingLoginStorePort
             'interim' => $login->interim,
             'fingerprint' => $login->passwordFingerprint,
             'expires' => $login->expiresAt,
+            'enrolled' => $login->enrolled,
         ], $lifetime);
     }
 
@@ -39,11 +40,12 @@ final class TransientPendingLoginStore implements PendingLoginStorePort
             || ! is_bool($data['interim'] ?? null)
             || ! is_string($data['fingerprint'] ?? null)
             || ! is_int($data['expires'] ?? null)
+            || ! is_bool($data['enrolled'] ?? null)
         ) {
             return null;
         }
 
-        return new PendingLogin($data['user'], $data['remember'], $data['redirect'], $data['interim'], $data['fingerprint'], $data['expires']);
+        return new PendingLogin($data['user'], $data['remember'], $data['redirect'], $data['interim'], $data['fingerprint'], $data['expires'], $data['enrolled']);
     }
 
     public function delete(string $key): bool

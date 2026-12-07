@@ -79,6 +79,9 @@ if (! class_exists('WP_User')) {
     {
         public string $user_pass = '';
 
+        /** @var array<int, string> */
+        public array $roles = [];
+
         public function __construct(public int $ID = 0, public string $user_login = '', public string $user_nicename = '') {}
 
         public function get(string $key): mixed

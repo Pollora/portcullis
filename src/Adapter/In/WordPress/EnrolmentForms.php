@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Portcullis\Adapter\In\WordPress;
+
+use Pollora\Portcullis\Domain\Model\TotpSecret;
+
+/**
+ * Markup of the three steps that set a second factor up.
+ *
+ * One thing to do per screen. Everything works without JavaScript except the
+ * picture of the QR code, whose key can be typed instead.
+ *
+ * Arguments named `$hidden` are the escaped hidden fields proving where a post
+ * comes from.
+ */
+final class EnrolmentForms
+{
+    private const string HEADING = '<h2 style="font-size:18px;line-height:1.3;margin:0 0 8px">';
+
+    private const string WIDE = ' style="width:100%;margin-top:8px"';
+
+    /**
+     * @param  string  $script  Path of the library that draws QR codes.
+     */
+    public function __construct(private readonly string $script = __DIR__.'/../../../../assets/vendor/qrcode-generator.js') {}
+
+    /**
+     * Step 1: why, and how long it takes.
+     *
+     * @param  int|null  $daysLeft  Days it can still be put off, `null` when it cannot.
+     */
+    public function intro(string $action, string $hidden, ?int $daysLeft): string
+    {
+        $text = __('Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…).', 'portcullis');
+
+        if ($daysLeft !== null) {
+            /* translators: %d: number of days */
+            $text .= ' '.sprintf(_n('You have %d day left.', 'You have %d days left.', $daysLeft, 'portcullis'), $daysLeft);
+        }
+
+        $later = $daysLeft === null ? '' : '<button type="submit" name="portcullis_do" value="later" class="button button-large"'.self::WIDE.'>'.esc_html__('Later', 'portcullis').'</button>';
+
+        return $this->form($action, $hidden, $this->progress(1)
+            .self::HEADING.esc_html__('Protect your account', 'portcullis').'</h2>'
+            .'<p style="margin-bottom:16px">'.esc_html($text).'</p>'
+            .'<button type="submit" name="portcullis_do" value="start" class="button button-primary button-large"'.self::WIDE.'>'.esc_html__('Continue', 'portcullis').'</button>'
+            .$later);
+    }
+
+    /**
+     * Step 2: scan the key, then prove the app holds it.
+     *
+     * @param  string  $uri  What the QR code encodes.
+     */
+    public function scan(string $action, string $hidden, TotpSecret $secret, string $uri): string
+    {
+        return $this->form($action, $hidden, $this->progress(2)
+            .self::HEADING.esc_html__('Scan, then confirm', 'portcullis').'</h2>'
+            .'<p>'.esc_html__('1. In your authenticator app, add an account and scan this code.', 'portcullis').'</p>'
+            .'<div id="portcullis_qr" data-uri="'.esc_attr($uri).'" role="img" aria-label="'.esc_attr__('QR code to scan', 'portcullis').'" style="width:200px;margin:12px auto"></div>'
+            .'<details style="margin-bottom:16px"><summary>'.esc_html__('I cannot scan: show the key', 'portcullis').'</summary>'
+            .'<p style="margin-top:8px"><code style="user-select:all;word-break:break-all">'.esc_html(implode(' ', str_split($secret->toBase32(), 4))).'</code></p></details>'
+            .'<p><label for="portcullis_code">'.esc_html__('2. Type the 6-digit code the app shows.', 'portcullis').'</label>'
+            .'<input type="text" name="portcullis_code" id="portcullis_code" class="input" size="20" required autocomplete="one-time-code" inputmode="numeric" maxlength="7" style="font-family:monospace;text-align:center;letter-spacing:.2em"></p>'
+            .'<button type="submit" name="portcullis_do" value="confirm" class="button button-primary button-large"'.self::WIDE.'>'.esc_html__('Verify and continue', 'portcullis').'</button>')
+            .$this->drawQr();
+    }
+
+    /**
+     * Step 3: the recovery codes, shown this once.
+     *
+     * @param  list<string>  $codes
+     * @param  string|null  $backUrl  Where "Done" leads; `null` to finish a sign-on instead.
+     */
+    public function codes(string $action, string $hidden, array $codes, ?string $backUrl = null): string
+    {
+        $list = '';
+
+        foreach ($codes as $code) {
+            $list .= '<li style="margin:0"><code>'.esc_html($code).'</code></li>';
+        }
+
+        $text = implode("\n", $codes)."\n";
+
+        $end = $backUrl === null
+            ? '<p><label><input type="checkbox" required> '.esc_html__('I have saved them somewhere safe', 'portcullis').'</label></p>'
+                .'<button type="submit" name="portcullis_do" value="finish" class="button button-primary button-large"'.self::WIDE.'>'.esc_html__('Finish', 'portcullis').'</button>'
+            : '<p><a class="button button-primary button-large" style="width:100%;text-align:center" href="'.esc_url($backUrl).'">'.esc_html__('Done', 'portcullis').'</a></p>';
+
+        return $this->form($action, $hidden, $this->progress(3)
+            .self::HEADING.esc_html__('Keep these recovery codes', 'portcullis').'</h2>'
+            .'<p>'.esc_html__('They sign you in if you lose your phone. Each one works once. They will not be shown again.', 'portcullis').'</p>'
+            .'<ul id="portcullis_codes" data-codes="'.esc_attr($text).'" style="list-style:none;margin:12px 0;text-align:center;line-height:1.8">'.$list.'</ul>'
+            .'<p style="margin-bottom:16px"><button type="button" id="portcullis_copy" class="button" hidden>'.esc_html__('Copy', 'portcullis').'</button> '
+            // Not esc_url(), which drops data: addresses; the content is encoded.
+            .'<a class="button" download="recovery-codes.txt" href="data:text/plain;charset=utf-8,'.esc_attr(rawurlencode($text)).'">'.esc_html__('Download', 'portcullis').'</a></p>'
+            .$end)
+            .'<script>(function(){var b=document.getElementById("portcullis_copy"),l=document.getElementById("portcullis_codes");if(!navigator.clipboard){return;}b.hidden=false;b.addEventListener("click",function(){navigator.clipboard.writeText(l.dataset.codes);});})();</script>';
+    }
+
+    /**
+     * The codes cannot be shown twice: only the way on remains.
+     */
+    public function done(string $action, string $hidden): string
+    {
+        return $this->form($action, $hidden, self::HEADING.esc_html__('Your account is protected', 'portcullis').'</h2>'
+            .'<p style="margin-bottom:16px">'.esc_html__('Your recovery codes were shown once. If you did not save them, create new ones from your account security screen.', 'portcullis').'</p>'
+            .'<button type="submit" name="portcullis_do" value="finish" class="button button-primary button-large"'.self::WIDE.'>'.esc_html__('Finish', 'portcullis').'</button>');
+    }
+
+    private function form(string $action, string $hidden, string $body): string
+    {
+        return '<form id="loginform" action="'.esc_url($action).'" method="post">'.$hidden.$body.'</form>';
+    }
+
+    private function progress(int $step): string
+    {
+        $bars = '';
+
+        for ($bar = 1; $bar <= 3; $bar++) {
+            $bars .= '<span style="display:inline-block;width:32px;height:4px;margin-right:6px;border-radius:2px;background:'.($bar <= $step ? '#3858e9' : '#dcdcde').'"></span>';
+        }
+
+        /* translators: %d: number of the current step */
+        return '<p role="img" aria-label="'.esc_attr(sprintf(__('Step %d of 3', 'portcullis'), $step)).'" style="margin-bottom:12px">'.$bars.'</p>';
+    }
+
+    /**
+     * Inlined: the package usually sits outside the web root, and the key must
+     * not travel to a service that would draw it.
+     */
+    private function drawQr(): string
+    {
+        return '<script>'.file_get_contents($this->script)
+            .'(function(){var e=document.getElementById("portcullis_qr"),q=qrcode(0,"M");q.addData(e.dataset.uri);q.make();e.innerHTML=q.createSvgTag({scalable:true,margin:0});})();</script>';
+    }
+}
