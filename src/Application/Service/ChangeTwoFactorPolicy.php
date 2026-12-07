@@ -15,7 +15,7 @@ use Pollora\Portcullis\Port\Out\TwoFactorSettingsWriterPort;
  *
  * Nothing the screen greys out is trusted: a locked setting is refused here.
  * A session alone does not lower the protection: turning it off, sparing a role
- * or lengthening the grace asks for a proof of who is saving.
+ * lengthening the grace or allowing codes by email asks for a proof of who is saving.
  */
 final class ChangeTwoFactorPolicy
 {
@@ -45,6 +45,7 @@ final class ChangeTwoFactorPolicy
         $current = $this->policy->resolve();
         $enabled = $current->policy->enabled;
         $roles = $current->policy->requiredRoles;
+        $email = $current->policy->emailCode;
         $save = [];
 
         foreach ($changes as $key => $value) {
@@ -52,6 +53,7 @@ final class ChangeTwoFactorPolicy
                 ResolveTwoFactorPolicy::ENABLED => $current->enabled,
                 ResolveTwoFactorPolicy::REQUIRED_ROLES => $current->requiredRoles,
                 ResolveTwoFactorPolicy::GRACE_DAYS => $current->graceDays,
+                ResolveTwoFactorPolicy::METHODS => $current->methods,
                 default => throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, (string) $key),
             };
 
@@ -63,6 +65,9 @@ final class ChangeTwoFactorPolicy
                 $enabled = $save[$key] = is_bool($value) ? $value : throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, $key);
             } elseif ($key === ResolveTwoFactorPolicy::REQUIRED_ROLES) {
                 $roles = $save[$key] = $this->roles($value, $current->policy->requiredRoles, $knownRoles);
+            } elseif ($key === ResolveTwoFactorPolicy::METHODS) {
+                $save[$key] = $this->methods($value);
+                $email = in_array(TwoFactorPolicy::EMAIL, $save[$key], true);
             } else {
                 $save[ResolveTwoFactorPolicy::GRACE_DAYS] = $this->days($value);
             }
@@ -71,7 +76,8 @@ final class ChangeTwoFactorPolicy
         $days = $save[ResolveTwoFactorPolicy::GRACE_DAYS] ?? $current->policy->graceDays;
         $lowers = $current->policy->enabled && (! $enabled
             || array_diff(array_intersect($current->policy->requiredRoles, $knownRoles), $roles) !== []
-            || $days > $current->policy->graceDays);
+            || $days > $current->policy->graceDays
+            || ($email && ! $current->policy->emailCode));
 
         $next = new TwoFactorPolicy($enabled, $roles);
 
@@ -116,6 +122,28 @@ final class ChangeTwoFactorPolicy
         }
 
         return array_values(array_unique($roles));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function methods(mixed $value): array
+    {
+        if (! is_array($value)) {
+            throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, ResolveTwoFactorPolicy::METHODS);
+        }
+
+        $methods = [];
+
+        foreach ($value as $method) {
+            if (! in_array($method, TwoFactorPolicy::METHODS, true)) {
+                throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, ResolveTwoFactorPolicy::METHODS);
+            }
+
+            $methods[] = $method;
+        }
+
+        return array_values(array_unique($methods));
     }
 
     private function days(mixed $value): int

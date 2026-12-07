@@ -27,6 +27,8 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
 
     public const string GRACE_DAYS = 'grace_days';
 
+    public const string METHODS = 'methods';
+
     /**
      * @param  list<TwoFactorSettingsLayerPort>  $layers  From the strongest to the weakest.
      */
@@ -66,6 +68,7 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
                     self::ENABLED => $this->boolean($raw),
                     self::REQUIRED_ROLES => $this->roles($raw),
                     self::GRACE_DAYS => $this->days($raw),
+                    self::METHODS => $this->methods($raw),
                     default => null,
                 };
 
@@ -82,16 +85,20 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
         $roles = $values[self::REQUIRED_ROLES] ?? [];
         $days = $values[self::GRACE_DAYS] ?? TwoFactorPolicy::DEFAULT_GRACE_DAYS;
 
+        $methods = $values[self::METHODS] ?? [];
+
         return new ResolvedTwoFactorPolicy(
             new TwoFactorPolicy(
                 $enabled === true,
                 is_array($roles) ? $roles : [],
                 is_int($days) ? $days : TwoFactorPolicy::DEFAULT_GRACE_DAYS,
+                is_array($methods) && in_array(TwoFactorPolicy::EMAIL, $methods, true),
             ),
             $sources[self::ENABLED] ?? SettingSource::Default,
             $sources[self::REQUIRED_ROLES] ?? SettingSource::Default,
             $sources[self::GRACE_DAYS] ?? SettingSource::Default,
             $ignored,
+            $sources[self::METHODS] ?? SettingSource::Default,
         );
     }
 
@@ -110,6 +117,18 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
             'false', '0', 'off', 'no', 'disabled' => false,
             default => null,
         };
+    }
+
+    /**
+     * Names of methods, all of them known: a typo must not pass for a choice.
+     *
+     * @return list<string>|null
+     */
+    private function methods(mixed $raw): ?array
+    {
+        $methods = $this->roles($raw);
+
+        return $methods === null || array_diff($methods, TwoFactorPolicy::METHODS) !== [] ? null : $methods;
     }
 
     /**

@@ -12,15 +12,38 @@ final readonly class TwoFactorPolicy
     public const int DEFAULT_GRACE_DAYS = 14;
 
     /**
+     * Names under which the ways to pass the second step are configured. The
+     * first two are always offered: no setting may leave an account without a
+     * way in.
+     */
+    public const string TOTP = 'totp';
+
+    public const string RECOVERY_CODES = 'recovery_codes';
+
+    public const string EMAIL = 'email';
+
+    public const array METHODS = [self::TOTP, self::RECOVERY_CODES, self::EMAIL];
+
+    /**
      * @param  bool  $enabled  Whether second factors are offered and asked for at all.
      * @param  list<string>  $requiredRoles  Roles whose accounts must set one up.
      * @param  int  $graceDays  Days an account may still sign in without one, from its first sign-in asked for it.
+     * @param  bool  $emailCode  Whether accounts may choose codes sent by email.
      */
     public function __construct(
         public bool $enabled = false,
         public array $requiredRoles = [],
         public int $graceDays = self::DEFAULT_GRACE_DAYS,
+        public bool $emailCode = false,
     ) {}
+
+    /**
+     * @return list<string> What accounts may set up.
+     */
+    public function methods(): array
+    {
+        return $this->emailCode ? self::METHODS : [self::TOTP, self::RECOVERY_CODES];
+    }
 
     /**
      * @param  list<string>  $roles  Roles of an account.

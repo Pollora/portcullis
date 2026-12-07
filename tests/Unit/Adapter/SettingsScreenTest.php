@@ -101,6 +101,7 @@ it('shows the value and the origin of each setting, locked when the deployment d
         'enabled' => ['value' => true, 'locked' => true, 'from' => 'Set in config/pollora/portcullis.php'],
         'require_roles' => ['value' => [], 'locked' => false, 'from' => 'Default value'],
         'grace_days' => ['value' => 3, 'locked' => false, 'from' => 'Saved from this screen'],
+        'methods' => ['value' => ['totp', 'recovery_codes'], 'locked' => false, 'from' => 'Default value'],
     ])
         ->and($data['roles'])->toBe([['slug' => 'administrator', 'name' => 'Administrator'], ['slug' => 'editor', 'name' => 'Editor']])
         ->and($data['maxGraceDays'])->toBe(365)

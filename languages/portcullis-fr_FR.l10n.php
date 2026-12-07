@@ -27,6 +27,8 @@ return [
         'Accounts with one of these roles must set a second factor up.' => 'Les comptes ayant l’un de ces rôles doivent configurer un second facteur.',
         'Days before it is compulsory' => 'Délai en jours avant l’obligation',
         'Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down.' => 'Compté à partir de la première connexion qui le demande. Un changement vaut aussi pour les comptes dont le décompte a commencé.',
+        'Also allow codes by email' => 'Autoriser aussi le code par e-mail',
+        'Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it.' => 'Moins sûr qu’une application : qui lit la boîte aux lettres peut se connecter. Les comptes qui l’utilisent déjà le gardent.',
         'Save changes' => 'Enregistrer les modifications',
         'Settings saved.' => 'Réglages enregistrés.',
         'The settings could not be reached. Reload the page.' => 'Les réglages sont inaccessibles. Rechargez la page.',

@@ -68,6 +68,12 @@ msgstr "Délai en jours avant l’obligation"
 msgid "Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down."
 msgstr "Compté à partir de la première connexion qui le demande. Un changement vaut aussi pour les comptes dont le décompte a commencé."
 
+msgid "Also allow codes by email"
+msgstr "Autoriser aussi le code par e-mail"
+
+msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
+msgstr "Moins sûr qu’une application : qui lit la boîte aux lettres peut se connecter. Les comptes qui l’utilisent déjà le gardent."
+
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 

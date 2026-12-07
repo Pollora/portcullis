@@ -32,6 +32,7 @@ it('is off, requires nothing and says everything is the default', function (): v
         ->and($resolved->policy->requiredRoles)->toBe([])
         ->and($resolved->policy->graceDays)->toBe(14)
         ->and([$resolved->enabled, $resolved->requiredRoles, $resolved->graceDays])->toBe(array_fill(0, 3, SettingSource::Default))
+        ->and($resolved->policy->emailCode)->toBeFalse()
         ->and($resolved->ignored)->toBe([]);
 });
 
@@ -118,4 +119,30 @@ it('reports a section that is not an array', function (): void {
 it('locks what the deployment decided, and only that', function (): void {
     expect(array_map(static fn (SettingSource $source): bool => $source->locks(), SettingSource::cases()))
         ->toBe([true, true, false, false]);
+});
+
+it('allows codes by email only when a layer lists them', function (mixed $written, bool $allowed, array $offered): void {
+    $resolved = (new ResolveTwoFactorPolicy([layer(SettingSource::File, ['methods' => $written])]))->resolve();
+
+    expect($resolved->policy->emailCode)->toBe($allowed)
+        ->and($resolved->policy->methods())->toBe($offered)
+        ->and($resolved->methods)->toBe($written === null ? SettingSource::Default : SettingSource::File)
+        ->and($resolved->ignored)->toBe([]);
+})->with([
+    'not written' => [null, false, ['totp', 'recovery_codes']],
+    'the app alone' => [['totp'], false, ['totp', 'recovery_codes']],
+    'nothing, the app stays' => [[], false, ['totp', 'recovery_codes']],
+    'a list with email' => [['totp', 'email'], true, ['totp', 'recovery_codes', 'email']],
+    'written with commas' => ['totp, recovery_codes, email', true, ['totp', 'recovery_codes', 'email']],
+]);
+
+it('ignores a list naming a method that does not exist', function (): void {
+    $resolved = (new ResolveTwoFactorPolicy([
+        layer(SettingSource::Environment, ['methods' => 'email,sms']),
+        layer(SettingSource::Database, ['methods' => ['totp']]),
+    ]))->resolve();
+
+    expect($resolved->policy->emailCode)->toBeFalse()
+        ->and($resolved->methods)->toBe(SettingSource::Database)
+        ->and($resolved->ignored)->toEqual([new IgnoredSetting(SettingSource::Environment, 'methods')]);
 });

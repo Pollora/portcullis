@@ -66,6 +66,12 @@ msgstr ""
 msgid "Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down."
 msgstr ""
 
+msgid "Also allow codes by email"
+msgstr ""
+
+msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
+msgstr ""
+
 msgid "Save changes"
 msgstr ""
 

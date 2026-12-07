@@ -201,3 +201,40 @@ it('asks nothing for a change that lowers nothing', function (array $stored, arr
     'dropping a role that is gone' => [['enabled' => true, 'require_roles' => ['ghost']], ['require_roles' => []]],
     'anything while off' => [['enabled' => false, 'require_roles' => ['editor'], 'grace_days' => 1], ['require_roles' => [], 'grace_days' => 9]],
 ]);
+
+it('asks who is saving before allowing codes by email, not before withdrawing them', function (array $stored, array $methods, bool $asks): void {
+    $settings = new RememberingSettings($stored);
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings);
+    $asked = false;
+
+    $change->change(['methods' => $methods], ['editor'], true, ['administrator'], function () use (&$asked): null {
+        $asked = true;
+
+        return null;
+    });
+
+    expect($asked)->toBe($asks)
+        ->and($settings->saved)->toBe([['methods' => array_values(array_unique($methods))]]);
+})->with([
+    'allowing' => [['enabled' => true], ['totp', 'email', 'email'], true],
+    'already allowed' => [['enabled' => true, 'methods' => ['email']], ['email'], false],
+    'withdrawing' => [['enabled' => true, 'methods' => ['email']], ['totp'], false],
+    'while the second step is off' => [[], ['email'], false],
+]);
+
+it('refuses methods it does not know, or that a file decided', function (mixed $methods): void {
+    $settings = new RememberingSettings;
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings);
+
+    expect(refusalOf(fn () => $change->change(['methods' => $methods], [], true, [], fn (): null => null)))
+        ->toBe([PolicyRefusal::UnusableValue, 'methods'])
+        ->and($settings->saved)->toBe([]);
+})->with(['not a list' => ['email'], 'unknown' => [['sms']], 'not a name' => [[true]]]);
+
+it('does not change methods a file decided', function (): void {
+    $settings = new RememberingSettings;
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([fileFixing(['methods' => ['totp']]), $settings]), $settings);
+
+    expect(refusalOf(fn () => $change->change(['methods' => ['email']], [], true, [], fn (): null => null)))
+        ->toBe([PolicyRefusal::Locked, 'methods']);
+});

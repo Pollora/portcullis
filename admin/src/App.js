@@ -164,6 +164,18 @@ export default function App( { strings } ) {
 							<Source setting={ settings.grace_days } />
 						</div>
 
+						<div className="portcullis-row">
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ strings.email }
+								help={ strings.emailHelp }
+								checked={ form.methods.includes( 'email' ) }
+								disabled={ settings.methods.locked }
+								onChange={ ( on ) => set( 'methods', toggle( form.methods, 'email', on ) ) }
+							/>
+							<Source setting={ settings.methods } />
+						</div>
+
 						{ feedback && (
 							<Notice status={ feedback.status } isDismissible={ false }>
 								{ feedback.text }
