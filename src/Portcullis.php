@@ -41,6 +41,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentThrottleSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\ErrorLogLockoutNotifier;
 use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
+use Pollora\Portcullis\Adapter\Out\WordPress\KeyedCodeHasher;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\StoredTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalClientAddress;
@@ -225,7 +226,7 @@ final class Portcullis
         $clock = new SystemClock;
         $events = new WordPressSecondFactorEvents($registrar);
         $hasher = new WordPressRecoveryCodeHasher;
-        $emails = new EmailCodes($factors, $hasher, $events, $clock);
+        $emails = new EmailCodes($factors, new KeyedCodeHasher(self::secondFactorSecret()), $events, $clock);
         $verify = $store instanceof AttemptStorePort
             ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails)
             : null;
@@ -283,7 +284,7 @@ final class Portcullis
         $pending = new PendingLogins(new TransientPendingLoginStore, $clock);
         $requirement = new SecondFactorRequirement($policy, $factors, $clock);
         $events = new WordPressSecondFactorEvents($registrar);
-        $emails = new EmailCodes($factors, $hasher, $events, $clock);
+        $emails = new EmailCodes($factors, new KeyedCodeHasher(self::secondFactorSecret()), $events, $clock);
         $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails);
         $enrol = new EnrolAuthenticator($factors, $cipher, new ActivateTotp($factors, $cipher, $clock), $codes, $events);
         $step = new CookieLoginStep;
@@ -500,9 +501,17 @@ final class Portcullis
      */
     private static function secondFactorSubjects(): DeriveSubjects
     {
+        return new DeriveSubjects(self::secondFactorSecret());
+    }
+
+    /**
+     * `PORTCULLIS_SECRET` when it is long enough, else one derived from the keys of WordPress.
+     */
+    private static function secondFactorSecret(): string
+    {
         $secret = (new EnvironmentReader)->string(EnvironmentThrottleSettings::SECRET);
 
-        return new DeriveSubjects($secret !== null && strlen($secret) >= DeriveSubjects::MINIMUM_SECRET_LENGTH ? $secret : EnvironmentThrottleSettings::derivedSecret());
+        return $secret !== null && strlen($secret) >= DeriveSubjects::MINIMUM_SECRET_LENGTH ? $secret : EnvironmentThrottleSettings::derivedSecret();
     }
 
     /**
