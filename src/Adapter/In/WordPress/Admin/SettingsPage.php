@@ -70,7 +70,8 @@ final class SettingsPage
      */
     public function render(): void
     {
-        echo '<div class="wrap"><h1>'.esc_html__('Secure login', 'portcullis').'</h1>'
+        // The screen draws its own header; notices of other plugins stay above it.
+        echo '<div class="wrap"><h1 class="screen-reader-text">'.esc_html__('Secure login', 'portcullis').'</h1><hr class="wp-header-end">'
             .'<div id="'.esc_attr(self::HANDLE).'"></div>'
             .'<noscript><p>'.esc_html__('This screen needs JavaScript. The same settings can be written in the environment or the configuration file.', 'portcullis').'</p></noscript></div>';
     }

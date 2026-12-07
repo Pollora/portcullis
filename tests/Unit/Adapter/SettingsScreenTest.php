@@ -122,9 +122,9 @@ it('counts who is protected among the roles concerned', function (array $require
 
     expect($adoption['title'])->toBe($title)->and($adoption['detail'])->toBe($detail);
 })->with([
-    'nobody required yet' => [[], 'Administrators with a second factor: 1 of 1', 'Everyone concerned is protected.'],
-    'editors' => [['editor'], 'Accounts that need a second factor and have one: 0 of 2', '2 accounts have yet to set one up.'],
-    'both' => [['administrator', 'editor', 'ghost'], 'Accounts that need a second factor and have one: 1 of 3', '2 accounts have yet to set one up.'],
+    'nobody required yet' => [[], 'Administrators protected: 1 of 1', 'Everyone concerned is protected.'],
+    'editors' => [['editor'], 'Accounts protected: 0 of 2', '2 accounts have yet to set one up.'],
+    'both' => [['administrator', 'editor', 'ghost'], 'Accounts protected: 1 of 3', '2 accounts have yet to set one up.'],
 ]);
 
 it('counts nothing while off, or with nobody concerned', function (): void {
@@ -336,3 +336,9 @@ it('counts accounts without loading them', function (): void {
         ->and(Admin::$userQueries[1]['meta_key'])->toBe('_portcullis_totp_secret')
         ->and(Admin::$userQueries[1]['meta_compare'])->toBe('EXISTS');
 });
+
+it('says whether the second step is on when there is nobody to count', function (bool $enabled, string $title): void {
+    $status = settingsView(['enabled' => $enabled])->data(account(1, 'editor'))['status'];
+
+    expect($status)->toHaveKey('title', $title)->toHaveKey('detail');
+})->with([[true, 'The second step is on'], [false, 'The second step is off']]);

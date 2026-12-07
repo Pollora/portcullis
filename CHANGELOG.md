@@ -33,6 +33,7 @@
 - A **Settings › Secure login** screen: the policy and where each setting comes
   from, adoption among the accounts concerned, and the state of the other
   protections.
+  The font it uses, Space Grotesk (SIL Open Font License), is embedded.
 
 ### Changed
 

@@ -15,6 +15,9 @@ msgstr ""
 msgid "Two-factor authentication"
 msgstr ""
 
+msgid "Settings"
+msgstr ""
+
 msgid "Ask for a second factor at sign-in"
 msgstr ""
 
@@ -46,6 +49,18 @@ msgid "Set up my second factor"
 msgstr ""
 
 msgid "Other protections"
+msgstr ""
+
+msgid "The second step is on"
+msgstr ""
+
+msgid "Accounts that set a second factor up are asked for its code."
+msgstr ""
+
+msgid "The second step is off"
+msgstr ""
+
+msgid "A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one."
 msgstr ""
 
 msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
@@ -84,10 +99,10 @@ msgstr ""
 msgid "A second factor is required for the role %s, which does not exist."
 msgstr ""
 
-msgid "Administrators with a second factor: %1$d of %2$d"
+msgid "Administrators protected: %1$d of %2$d"
 msgstr ""
 
-msgid "Accounts that need a second factor and have one: %1$d of %2$d"
+msgid "Accounts protected: %1$d of %2$d"
 msgstr ""
 
 msgid "Everyone concerned is protected."

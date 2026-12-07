@@ -52,6 +52,7 @@ final class SettingsView
     {
         return [
             'twoFactor' => __('Two-factor authentication', 'portcullis'),
+            'settings' => __('Settings', 'portcullis'),
             'enabled' => __('Ask for a second factor at sign-in', 'portcullis'),
             'enabledHelp' => __('Accounts can then set one up, and are asked for its code.', 'portcullis'),
             'roles' => __('Required for', 'portcullis'),
@@ -110,6 +111,9 @@ final class SettingsView
             'maxGraceDays' => ChangeTwoFactorPolicy::MAX_GRACE_DAYS,
             'notices' => $this->notices($resolved, $roles),
             'adoption' => $policy->enabled ? $this->adoption(array_values(array_intersect($policy->requiredRoles, array_keys($roles)))) : null,
+            'status' => $policy->enabled
+                ? ['title' => __('The second step is on', 'portcullis'), 'detail' => __('Accounts that set a second factor up are asked for its code.', 'portcullis')]
+                : ['title' => __('The second step is off', 'portcullis'), 'detail' => __('A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one.', 'portcullis')],
             'me' => [
                 'advice' => $policy->enabled && ! $protected
                     ? __('You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.', 'portcullis')
@@ -191,9 +195,9 @@ final class SettingsView
         return [
             'title' => $required === []
                 /* translators: 1: protected accounts, 2: all of them. */
-                ? sprintf(__('Administrators with a second factor: %1$d of %2$d', 'portcullis'), $protected, $total)
+                ? sprintf(__('Administrators protected: %1$d of %2$d', 'portcullis'), $protected, $total)
                 /* translators: 1: protected accounts, 2: all of them. */
-                : sprintf(__('Accounts that need a second factor and have one: %1$d of %2$d', 'portcullis'), $protected, $total),
+                : sprintf(__('Accounts protected: %1$d of %2$d', 'portcullis'), $protected, $total),
             'detail' => $remaining === 0
                 ? __('Everyone concerned is protected.', 'portcullis')
                 /* translators: %d: number of accounts. */

@@ -17,6 +17,9 @@ msgstr "Vous n’avez pas le droit de voir ce fichier."
 msgid "Two-factor authentication"
 msgstr "Double authentification"
 
+msgid "Settings"
+msgstr "Réglages"
+
 msgid "Ask for a second factor at sign-in"
 msgstr "Demander un second facteur à la connexion"
 
@@ -49,6 +52,18 @@ msgstr "Configurer mon second facteur"
 
 msgid "Other protections"
 msgstr "Autres protections"
+
+msgid "The second step is on"
+msgstr "La seconde étape est active"
+
+msgid "Accounts that set a second factor up are asked for its code."
+msgstr "Les comptes qui ont configuré un second facteur doivent saisir son code."
+
+msgid "The second step is off"
+msgstr "La seconde étape est désactivée"
+
+msgid "A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one."
+msgstr "Un mot de passe suffit pour se connecter. Activez-la, configurez le vôtre, puis choisissez qui doit en avoir un."
 
 msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
 msgstr "Vous n’avez pas encore de second facteur. Configurez d’abord le vôtre : vous ne pourrez l’imposer à votre propre rôle qu’ensuite."
@@ -86,11 +101,11 @@ msgstr "Le réglage %s est incompréhensible et ignoré."
 msgid "A second factor is required for the role %s, which does not exist."
 msgstr "Un second facteur est imposé au rôle %s, qui n’existe pas."
 
-msgid "Administrators with a second factor: %1$d of %2$d"
-msgstr "Administrateurs protégés par un second facteur : %1$d sur %2$d"
+msgid "Administrators protected: %1$d of %2$d"
+msgstr "Administrateurs protégés : %1$d sur %2$d"
 
-msgid "Accounts that need a second factor and have one: %1$d of %2$d"
-msgstr "Comptes concernés protégés par un second facteur : %1$d sur %2$d"
+msgid "Accounts protected: %1$d of %2$d"
+msgstr "Comptes protégés : %1$d sur %2$d"
 
 msgid "Everyone concerned is protected."
 msgstr "Tous les comptes concernés sont protégés."

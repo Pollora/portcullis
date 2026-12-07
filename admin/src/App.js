@@ -1,13 +1,15 @@
 import apiFetch from '@wordpress/api-fetch';
-import { Button, Card, CardBody, CardHeader, CheckboxControl, Notice, Spinner, TextControl, ToggleControl } from '@wordpress/components';
+import { Button, CheckboxControl, Notice, Spinner, TextControl, ToggleControl } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { changes, formFrom, toggle } from './form';
+import Mark from './Mark';
+import Ring from './Ring';
 
 const PATH = '/portcullis/v1/settings';
 
 /** Where a value comes from, with a lock when the screen cannot change it. */
 const Source = ( { setting } ) => (
-	<p className={ setting.locked ? 'portcullis-source portcullis-source--locked' : 'portcullis-source' }>
+	<p className={ `portcullis-source${ setting.locked ? ' portcullis-source--locked' : '' }` }>
 		{ setting.locked && <span className="dashicons dashicons-lock" aria-hidden="true" /> }
 		{ setting.from }
 	</p>
@@ -41,7 +43,7 @@ export default function App( { strings } ) {
 		);
 	}
 
-	const { settings, adoption, me, protections } = view;
+	const { settings, adoption, status, me, protections } = view;
 	const pending = changes( settings, form );
 	const set = ( key, value ) => setForm( { ...form, [ key ]: value } );
 
@@ -59,29 +61,29 @@ export default function App( { strings } ) {
 
 	return (
 		<div className="portcullis-screen">
+			<header className="portcullis-brand">
+				<Mark />
+				<span className="portcullis-brand__name">Portcullis</span>
+				<span className="portcullis-brand__by">by Pollora</span>
+			</header>
+
 			{ view.notices.map( ( text ) => (
 				<Notice key={ text } status="warning" isDismissible={ false }>
 					{ text }
 				</Notice>
 			) ) }
 
-			{ adoption && (
-				<Card>
-					<CardHeader>
-						<h2>{ adoption.title }</h2>
-					</CardHeader>
-					<CardBody>
-						<progress className="portcullis-progress" max={ adoption.total } value={ adoption.protected } aria-label={ adoption.title } />
-						<p>{ adoption.detail }</p>
-					</CardBody>
-				</Card>
-			) }
+			<section className="portcullis-hero">
+				{ adoption && <Ring share={ adoption.protected / adoption.total } /> }
+				<div className="portcullis-hero__text">
+					<p className="portcullis-eyebrow">{ strings.twoFactor }</p>
+					<h2 className="portcullis-headline">{ adoption ? adoption.title : status.title }</h2>
+					<p>{ adoption ? adoption.detail : status.detail }</p>
+				</div>
+			</section>
 
-			<Card>
-				<CardHeader>
-					<h2>{ strings.twoFactor }</h2>
-				</CardHeader>
-				<CardBody>
+			<section className="portcullis-panel">
+				<h2>{ strings.settings }</h2>
 					{ me.advice && (
 						<Notice status="info" isDismissible={ false }>
 							{ me.advice } <a href={ me.url }>{ strings.setUpMine }</a>
@@ -144,25 +146,20 @@ export default function App( { strings } ) {
 							{ strings.save }
 						</Button>
 					</form>
-				</CardBody>
-			</Card>
+			</section>
 
-			<Card>
-				<CardHeader>
-					<h2>{ strings.others }</h2>
-				</CardHeader>
-				<CardBody>
+			<section>
+				<h2 className="portcullis-title">{ strings.others }</h2>
+				<div className="portcullis-protections">
 					{ protections.map( ( protection ) => (
-						<div className="portcullis-protection" key={ protection.name }>
-							<div>
-								<strong>{ protection.name }</strong>
-								<p>{ protection.detail }</p>
-							</div>
+						<div className="portcullis-panel portcullis-protection" key={ protection.name }>
 							<State on={ protection.active } label={ protection.state } />
+							<strong>{ protection.name }</strong>
+							<p>{ protection.detail }</p>
 						</div>
 					) ) }
-				</CardBody>
-			</Card>
+				</div>
+			</section>
 		</div>
 	);
 }
