@@ -181,3 +181,12 @@ it('rejects what is neither a code nor a recovery code', function (): void {
 
     expect($this->verify->verify(7, 'password'))->toBe(SecondFactorOutcome::Rejected);
 });
+
+it('keeps the counter of the codes out of reach of the login form', function (): void {
+    $subjects = new DeriveSubjects(FACTOR_SECRET);
+    $codes = $subjects->forSecondFactor(7);
+
+    foreach (['7', 'second_factor', "second_factor\x007"] as $typed) {
+        expect($codes->equals($subjects->forAccount($typed)))->toBeFalse();
+    }
+});

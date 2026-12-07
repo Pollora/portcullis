@@ -219,7 +219,6 @@ final class PortcullisCommand
             $targets = [
                 Subject::fromHex(SubjectScope::Ip, $value),
                 Subject::fromHex(SubjectScope::Account, $value),
-                Subject::fromHex(SubjectScope::SecondFactor, $value),
             ];
             $label = 'key '.strtolower($value);
         } else {

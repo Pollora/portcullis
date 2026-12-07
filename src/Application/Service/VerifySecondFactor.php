@@ -11,7 +11,6 @@ use Pollora\Portcullis\Domain\Model\RecoveryCode;
 use Pollora\Portcullis\Domain\Model\ScopePolicy;
 use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
 use Pollora\Portcullis\Domain\Model\Subject;
-use Pollora\Portcullis\Domain\Model\SubjectScope;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Domain\Model\Totp;
 use Pollora\Portcullis\Domain\Model\TotpSecret;
@@ -76,10 +75,10 @@ final class VerifySecondFactor
         }
 
         $policy = ThrottlePolicy::defaults();
-        $scope = $policy->forScope(SubjectScope::SecondFactor);
+        $scope = ThrottlePolicy::forSecondFactor();
         $state = $this->attempts->recordFailure($subject, $now, $now + $policy->retriesValidity());
 
-        if ($scope instanceof ScopePolicy && $state->failures() > $scope->maxRetries()) {
+        if ($state->failures() > $scope->maxRetries()) {
             return SecondFactorOutcome::LockedOut;
         }
 
@@ -89,7 +88,7 @@ final class VerifySecondFactor
             return SecondFactorOutcome::Passed;
         }
 
-        if ($scope instanceof ScopePolicy && $state->failures() === $scope->maxRetries()) {
+        if ($state->failures() === $scope->maxRetries()) {
             $this->lockOut($subject, $scope, $state->lockouts(), $now);
         }
 

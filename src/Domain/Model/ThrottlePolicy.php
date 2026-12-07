@@ -116,13 +116,21 @@ final class ThrottlePolicy
         return match ($scope) {
             SubjectScope::Ip => $this->ip,
             SubjectScope::Account => $this->account,
-            // Not configurable: loosening the login thresholds must not loosen these.
-            SubjectScope::SecondFactor => new ScopePolicy(
-                self::SECOND_FACTOR_MAX_RETRIES,
-                self::SECOND_FACTOR_LOCKOUT_DURATION,
-                self::DEFAULT_MAX_LOCKOUTS,
-                self::DEFAULT_LONG_LOCKOUT_DURATION,
-            ),
         };
+    }
+
+    /**
+     * Thresholds of the codes typed after the password.
+     *
+     * Not configurable: loosening the login thresholds must not loosen these.
+     */
+    public static function forSecondFactor(): ScopePolicy
+    {
+        return new ScopePolicy(
+            self::SECOND_FACTOR_MAX_RETRIES,
+            self::SECOND_FACTOR_LOCKOUT_DURATION,
+            self::DEFAULT_MAX_LOCKOUTS,
+            self::DEFAULT_LONG_LOCKOUT_DURATION,
+        );
     }
 }
