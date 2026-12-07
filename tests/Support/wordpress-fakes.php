@@ -77,7 +77,14 @@ if (! class_exists('WP_Error')) {
 if (! class_exists('WP_User')) {
     class WP_User
     {
+        public string $user_pass = '';
+
         public function __construct(public int $ID = 0, public string $user_login = '', public string $user_nicename = '') {}
+
+        public function get(string $key): mixed
+        {
+            return get_object_vars($this)[$key] ?? false;
+        }
     }
 }
 
@@ -435,9 +442,10 @@ if (! function_exists('set_site_transient')) {
 if (! function_exists('delete_site_transient')) {
     function delete_site_transient(string $transient): bool
     {
+        $existed = array_key_exists($transient, Wp::$transients);
         unset(Wp::$transients[$transient]);
 
-        return true;
+        return $existed;
     }
 }
 

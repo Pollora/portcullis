@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Pollora\Portcullis\Tests\Support\Login;
 use Pollora\Portcullis\Tests\Support\UserMeta;
 use Pollora\Portcullis\Tests\Support\Wp;
 
@@ -26,11 +27,13 @@ if (! $portcullisRealWordPress) {
     require_once __DIR__.'/Support/wordpress-fakes.php';
     require_once __DIR__.'/Support/wp-cli-fakes.php';
     require_once __DIR__.'/Support/user-meta-fakes.php';
+    require_once __DIR__.'/Support/login-fakes.php';
 
     uses()->beforeEach(function (): void {
         Wp::reset();
         WP_CLI::reset();
         UserMeta::reset();
+        Login::reset();
     })->in('Unit');
 }
 

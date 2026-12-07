@@ -6,7 +6,11 @@
 
 - Groundwork for two-factor authentication: authenticator keys (RFC 6238),
   encrypted at rest, single-use recovery codes, and a lockout of their own after
-  five wrong codes. Nothing asks for a second factor at login yet.
+  five wrong codes.
+- With `PORTCULLIS_2FA` set to true, an account with a second factor is asked for
+  its code on the login screen, and gets no session before it. The main password
+  is refused over XML-RPC, REST and AJAX for such an account; application
+  passwords keep working. Off by default.
 - `wp portcullis 2fa status <user>` and `wp portcullis 2fa reset <user>`.
 - `wp portcullis unlock` also lifts a second factor lockout.
 

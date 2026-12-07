@@ -300,3 +300,35 @@ it('registers through the hook system it is given', function (): void {
 
     expect($hooks->removedCallback('template_redirect', 'wp_redirect_admin_locations'))->toBeTrue();
 });
+
+it('adds the second step of the sign-on only when two-factor authentication is on', function (?string $switch, bool $expected): void {
+    if ($switch !== null) {
+        $_ENV['PORTCULLIS_2FA'] = $switch;
+    }
+
+    bootWith();
+    unset($_ENV['PORTCULLIS_2FA']);
+
+    expect(isset(Wp::$hooks['send_auth_cookies']))->toBe($expected)
+        ->and(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBe($expected);
+})->with([
+    [null, false],
+    ['false', false],
+    ['true', true],
+]);
+
+it('counts the second factor attempts in its own table by default', function (?object $database, bool $expected): void {
+    $_ENV['PORTCULLIS_2FA'] = 'true';
+
+    if ($database !== null) {
+        $GLOBALS['wpdb'] = $database;
+    }
+
+    bootWith(['store' => null]);
+    unset($_ENV['PORTCULLIS_2FA']);
+
+    expect(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBe($expected);
+})->with([
+    'with a database' => [new wpdb, true],
+    'without one' => [null, false],
+]);

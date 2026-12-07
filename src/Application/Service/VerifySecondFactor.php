@@ -31,7 +31,9 @@ use Pollora\Portcullis\Port\Out\SecretCipherPort;
  * turns out right. Counting afterwards would let any number of simultaneous
  * requests be checked before the first one is recorded.
  *
- * Nothing here fails open: a storage or decryption error reaches the caller.
+ * Nothing here fails open: a storage or decryption error reaches the caller. An
+ * authenticator key that cannot be read is found out before anything is counted,
+ * so that a restored dump does not lock people out for typing correct codes.
  */
 final class VerifySecondFactor
 {
@@ -52,6 +54,7 @@ final class VerifySecondFactor
      */
     public function verify(int $userId, string $code): SecondFactorOutcome
     {
+        $secret = Totp::looksLikeCode($code) ? $this->secret($userId) : null;
         $subject = $this->subjects->forSecondFactor($userId);
         $now = $this->clock->now();
 
@@ -67,7 +70,7 @@ final class VerifySecondFactor
             return SecondFactorOutcome::LockedOut;
         }
 
-        if ($this->matches($userId, $code, $now)) {
+        if ($this->matches($userId, $code, $secret, $now)) {
             $this->attempts->clear([$subject]);
 
             return SecondFactorOutcome::Passed;
@@ -80,6 +83,18 @@ final class VerifySecondFactor
         return SecondFactorOutcome::Rejected;
     }
 
+    /**
+     * Whether the codes of the authenticator app can be checked here.
+     */
+    public function canReadAuthenticator(int $userId): bool
+    {
+        try {
+            return $this->secret($userId) instanceof TotpSecret;
+        } catch (MissingEncryptionKeyException|UndecryptableSecretException) {
+            return false;
+        }
+    }
+
     private function lockOut(Subject $subject, ScopePolicy $scope, int $previousLockouts, int $now): void
     {
         $this->attempts->lock(
@@ -90,25 +105,26 @@ final class VerifySecondFactor
         );
     }
 
-    private function matches(int $userId, string $code, int $now): bool
+    private function matches(int $userId, string $code, ?TotpSecret $secret, int $now): bool
     {
-        return Totp::looksLikeCode($code)
-            ? $this->matchesTotp($userId, $code, $now)
-            : $this->matchesRecoveryCode($userId, $code);
-    }
+        if (! Totp::looksLikeCode($code)) {
+            return $this->matchesRecoveryCode($userId, $code);
+        }
 
-    private function matchesTotp(int $userId, string $code, int $now): bool
-    {
-        $sealed = $this->factors->totpSecret($userId);
-
-        if ($sealed === null) {
+        if (! $secret instanceof TotpSecret) {
             return false;
         }
 
-        $secret = TotpSecret::fromBase32($this->cipher->open($sealed, $userId));
         $step = Totp::matchingStep($secret, $code, $now, $this->factors->lastTotpStep($userId));
 
         return $step !== null && $this->factors->advanceTotpStep($userId, $step);
+    }
+
+    private function secret(int $userId): ?TotpSecret
+    {
+        $sealed = $this->factors->totpSecret($userId);
+
+        return $sealed === null ? null : TotpSecret::fromBase32($this->cipher->open($sealed, $userId));
     }
 
     private function matchesRecoveryCode(int $userId, string $code): bool
