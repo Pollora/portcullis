@@ -12,6 +12,11 @@ final readonly class TwoFactorPolicy
     public const int DEFAULT_GRACE_DAYS = 14;
 
     /**
+     * Longest a browser can be spared the second step.
+     */
+    public const int MAX_TRUSTED_DAYS = 90;
+
+    /**
      * Names under which the ways to pass the second step are configured. The
      * first two are always offered: no setting may leave an account without a
      * way in.
@@ -29,12 +34,14 @@ final readonly class TwoFactorPolicy
      * @param  list<string>  $requiredRoles  Roles whose accounts must set one up.
      * @param  int  $graceDays  Days an account may still sign in without one, from its first sign-in asked for it.
      * @param  bool  $emailCode  Whether accounts may choose codes sent by email.
+     * @param  int  $trustedDays  Days a browser can be spared the second step, 0 for never.
      */
     public function __construct(
         public bool $enabled = false,
         public array $requiredRoles = [],
         public int $graceDays = self::DEFAULT_GRACE_DAYS,
         public bool $emailCode = false,
+        public int $trustedDays = 0,
     ) {}
 
     /**

@@ -176,6 +176,23 @@ export default function App( { strings } ) {
 							<Source setting={ settings.methods } />
 						</div>
 
+						<div className="portcullis-row">
+							<TextControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								className="portcullis-days"
+								type="number"
+								min="0"
+								max={ view.maxTrustedDays }
+								label={ strings.trusted }
+								help={ strings.trustedHelp }
+								value={ form.trusted_devices_days }
+								disabled={ settings.trusted_devices_days.locked }
+								onChange={ ( value ) => set( 'trusted_devices_days', value ) }
+							/>
+							<Source setting={ settings.trusted_devices_days } />
+						</div>
+
 						{ feedback && (
 							<Notice status={ feedback.status } isDismissible={ false }>
 								{ feedback.text }

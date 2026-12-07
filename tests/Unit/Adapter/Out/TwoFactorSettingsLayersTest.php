@@ -8,21 +8,22 @@ use Pollora\Portcullis\Adapter\Out\WordPress\StoredTwoFactorSettings;
 use Pollora\Portcullis\Domain\Model\SettingSource;
 
 afterEach(function (): void {
-    unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'], $_ENV['PORTCULLIS_2FA_GRACE_DAYS'], $_ENV['PORTCULLIS_2FA_METHODS']);
+    unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'], $_ENV['PORTCULLIS_2FA_GRACE_DAYS'], $_ENV['PORTCULLIS_2FA_METHODS'], $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS']);
 });
 
 it('reads the environment as written, nothing when unset', function (): void {
     $layer = new EnvironmentTwoFactorSettings;
 
     expect($layer->source())->toBe(SettingSource::Environment)
-        ->and($layer->section())->toBe(['enabled' => null, 'require_roles' => null, 'grace_days' => null, 'methods' => null]);
+        ->and($layer->section())->toBe(['enabled' => null, 'require_roles' => null, 'grace_days' => null, 'methods' => null, 'trusted_devices_days' => null]);
 
     $_ENV['PORTCULLIS_2FA'] = 'true';
     $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'] = 'administrator';
     $_ENV['PORTCULLIS_2FA_GRACE_DAYS'] = '3';
     $_ENV['PORTCULLIS_2FA_METHODS'] = 'email';
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
 
-    expect($layer->section())->toBe(['enabled' => 'true', 'require_roles' => 'administrator', 'grace_days' => '3', 'methods' => 'email']);
+    expect($layer->section())->toBe(['enabled' => 'true', 'require_roles' => 'administrator', 'grace_days' => '3', 'methods' => 'email', 'trusted_devices_days' => '30']);
 });
 
 it('reads the two_factor section of the configuration file', function (): void {

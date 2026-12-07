@@ -29,6 +29,8 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
 
     public const string METHODS = 'methods';
 
+    public const string TRUSTED_DAYS = 'trusted_devices_days';
+
     /**
      * @param  list<TwoFactorSettingsLayerPort>  $layers  From the strongest to the weakest.
      */
@@ -69,6 +71,7 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
                     self::REQUIRED_ROLES => $this->roles($raw),
                     self::GRACE_DAYS => $this->days($raw),
                     self::METHODS => $this->methods($raw),
+                    self::TRUSTED_DAYS => $this->trustedDays($raw),
                     default => null,
                 };
 
@@ -86,6 +89,7 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
         $days = $values[self::GRACE_DAYS] ?? TwoFactorPolicy::DEFAULT_GRACE_DAYS;
 
         $methods = $values[self::METHODS] ?? [];
+        $trusted = $values[self::TRUSTED_DAYS] ?? 0;
 
         return new ResolvedTwoFactorPolicy(
             new TwoFactorPolicy(
@@ -93,12 +97,14 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
                 is_array($roles) ? $roles : [],
                 is_int($days) ? $days : TwoFactorPolicy::DEFAULT_GRACE_DAYS,
                 is_array($methods) && in_array(TwoFactorPolicy::EMAIL, $methods, true),
+                is_int($trusted) ? $trusted : 0,
             ),
             $sources[self::ENABLED] ?? SettingSource::Default,
             $sources[self::REQUIRED_ROLES] ?? SettingSource::Default,
             $sources[self::GRACE_DAYS] ?? SettingSource::Default,
             $ignored,
             $sources[self::METHODS] ?? SettingSource::Default,
+            $sources[self::TRUSTED_DAYS] ?? SettingSource::Default,
         );
     }
 
@@ -117,6 +123,16 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
             'false', '0', 'off', 'no', 'disabled' => false,
             default => null,
         };
+    }
+
+    /**
+     * A number of days within bounds: too long a trust is not shortened silently.
+     */
+    private function trustedDays(mixed $raw): ?int
+    {
+        $days = $this->days($raw);
+
+        return $days === null || $days > TwoFactorPolicy::MAX_TRUSTED_DAYS ? null : $days;
     }
 
     /**

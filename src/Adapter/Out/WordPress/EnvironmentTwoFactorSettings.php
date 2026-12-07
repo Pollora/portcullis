@@ -26,6 +26,8 @@ final class EnvironmentTwoFactorSettings implements TwoFactorSettingsLayerPort
 
     public const string METHODS = 'PORTCULLIS_2FA_METHODS';
 
+    public const string TRUSTED_DAYS = 'PORTCULLIS_2FA_TRUSTED_DAYS';
+
     public function __construct(private readonly EnvironmentReader $reader = new EnvironmentReader) {}
 
     public function source(): SettingSource
@@ -43,6 +45,7 @@ final class EnvironmentTwoFactorSettings implements TwoFactorSettingsLayerPort
             'require_roles' => $this->reader->raw(self::REQUIRED_ROLES),
             'grace_days' => $this->reader->raw(self::GRACE_DAYS),
             'methods' => $this->reader->raw(self::METHODS),
+            'trusted_devices_days' => $this->reader->raw(self::TRUSTED_DAYS),
         ];
     }
 }

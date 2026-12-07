@@ -74,6 +74,12 @@ msgstr "Autoriser aussi le code par e-mail"
 msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
 msgstr "Moins sûr qu’une application : qui lit la boîte aux lettres peut se connecter. Les comptes qui l’utilisent déjà le gardent."
 
+msgid "Days a browser can be trusted"
+msgstr "Durée de confiance d’un navigateur, en jours"
+
+msgid "Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in."
+msgstr "Permet de ne pas ressaisir le code sur un navigateur que l’on choisit de croire. 0 le demande à chaque connexion."
+
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 

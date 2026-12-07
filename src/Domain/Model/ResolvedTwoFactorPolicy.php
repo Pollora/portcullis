@@ -14,6 +14,7 @@ final readonly class ResolvedTwoFactorPolicy
      * @param  SettingSource  $requiredRoles  Source of {@see TwoFactorPolicy::$requiredRoles}.
      * @param  SettingSource  $graceDays  Source of {@see TwoFactorPolicy::$graceDays}.
      * @param  SettingSource  $methods  Source of {@see TwoFactorPolicy::$emailCode}.
+     * @param  SettingSource  $trustedDays  Source of {@see TwoFactorPolicy::$trustedDays}.
      * @param  list<IgnoredSetting>  $ignored  Settings written somewhere that could not be used.
      */
     public function __construct(
@@ -23,5 +24,6 @@ final readonly class ResolvedTwoFactorPolicy
         public SettingSource $graceDays = SettingSource::Default,
         public array $ignored = [],
         public SettingSource $methods = SettingSource::Default,
+        public SettingSource $trustedDays = SettingSource::Default,
     ) {}
 }

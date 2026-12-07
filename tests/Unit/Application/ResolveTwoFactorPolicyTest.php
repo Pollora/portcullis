@@ -146,3 +146,18 @@ it('ignores a list naming a method that does not exist', function (): void {
         ->and($resolved->methods)->toBe(SettingSource::Database)
         ->and($resolved->ignored)->toEqual([new IgnoredSetting(SettingSource::Environment, 'methods')]);
 });
+
+it('reads how long a browser can be trusted, never by default', function (mixed $written, int $days, bool $ignored): void {
+    $resolved = (new ResolveTwoFactorPolicy([layer(SettingSource::File, ['trusted_devices_days' => $written])]))->resolve();
+
+    expect($resolved->policy->trustedDays)->toBe($days)
+        ->and($resolved->trustedDays)->toBe($ignored || $written === null ? SettingSource::Default : SettingSource::File)
+        ->and($resolved->ignored)->toHaveCount($ignored ? 1 : 0);
+})->with([
+    'not written' => [null, 0, false],
+    'a month' => ['30', 30, false],
+    'the longest' => [90, 90, false],
+    'too long' => [91, 0, true],
+    'negative' => [-1, 0, false],
+    'words' => ['always', 0, true],
+]);

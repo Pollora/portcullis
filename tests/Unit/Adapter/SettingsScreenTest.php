@@ -104,9 +104,11 @@ it('shows the value and the origin of each setting, locked when the deployment d
         'require_roles' => ['value' => [], 'locked' => false, 'from' => 'Default value'],
         'grace_days' => ['value' => 3, 'locked' => false, 'from' => 'Saved from this screen'],
         'methods' => ['value' => ['totp', 'recovery_codes'], 'locked' => false, 'from' => 'Default value'],
+        'trusted_devices_days' => ['value' => 0, 'locked' => false, 'from' => 'Default value'],
     ])
         ->and($data['roles'])->toBe([['slug' => 'administrator', 'name' => 'Administrator'], ['slug' => 'editor', 'name' => 'Editor']])
         ->and($data['maxGraceDays'])->toBe(365)
+        ->and($data['maxTrustedDays'])->toBe(90)
         ->and($data['notices'])->toBe([]);
 });
 
@@ -615,7 +617,7 @@ it('gives the script every word it shows', function (): void {
 it('gives the script every part of the screen', function (): void {
     $data = settingsView(['enabled' => true])->data(account(1));
 
-    expect(array_keys($data))->toBe(['settings', 'roles', 'maxGraceDays', 'notices', 'adoption', 'status', 'me', 'protections'])
+    expect(array_keys($data))->toBe(['settings', 'roles', 'maxGraceDays', 'maxTrustedDays', 'notices', 'adoption', 'status', 'me', 'protections'])
         ->and($data)->toHaveKeys(['settings.enabled.value', 'settings.require_roles.value', 'settings.grace_days.value', 'adoption.total', 'adoption.protected', 'adoption.detail', 'protections.0.name', 'protections.1.detail']);
 });
 

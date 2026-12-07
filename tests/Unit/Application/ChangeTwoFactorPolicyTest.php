@@ -238,3 +238,26 @@ it('does not change methods a file decided', function (): void {
     expect(refusalOf(fn () => $change->change(['methods' => ['email']], [], true, [], fn (): null => null)))
         ->toBe([PolicyRefusal::Locked, 'methods']);
 });
+
+it('asks who is saving before trusting browsers longer', function (int $current, string $next, bool $asks): void {
+    $settings = new RememberingSettings(['enabled' => true, 'trusted_devices_days' => $current]);
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings);
+    $asked = false;
+
+    $change->change(['trusted_devices_days' => $next], [], true, [], function () use (&$asked): null {
+        $asked = true;
+
+        return null;
+    });
+
+    expect($asked)->toBe($asks)->and($settings->saved)->toBe([['trusted_devices_days' => (int) $next]]);
+})->with(['starting' => [0, '30', true], 'longer' => [30, '31', true], 'as long' => [30, '30', false], 'shorter' => [30, '0', false]]);
+
+it('refuses a trust longer than allowed', function (): void {
+    $settings = new RememberingSettings;
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings);
+
+    expect(refusalOf(fn () => $change->change(['trusted_devices_days' => 91], [], true, [], fn (): null => null)))
+        ->toBe([PolicyRefusal::UnusableValue, 'trusted_devices_days'])
+        ->and($settings->saved)->toBe([]);
+});

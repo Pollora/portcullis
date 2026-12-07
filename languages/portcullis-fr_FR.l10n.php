@@ -29,6 +29,8 @@ return [
         'Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down.' => 'Compté à partir de la première connexion qui le demande. Un changement vaut aussi pour les comptes dont le décompte a commencé.',
         'Also allow codes by email' => 'Autoriser aussi le code par e-mail',
         'Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it.' => 'Moins sûr qu’une application : qui lit la boîte aux lettres peut se connecter. Les comptes qui l’utilisent déjà le gardent.',
+        'Days a browser can be trusted' => 'Durée de confiance d’un navigateur, en jours',
+        'Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in.' => 'Permet de ne pas ressaisir le code sur un navigateur que l’on choisit de croire. 0 le demande à chaque connexion.',
         'Save changes' => 'Enregistrer les modifications',
         'Settings saved.' => 'Réglages enregistrés.',
         'The settings could not be reached. Reload the page.' => 'Les réglages sont inaccessibles. Rechargez la page.',

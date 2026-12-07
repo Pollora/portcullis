@@ -72,6 +72,12 @@ msgstr ""
 msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
 msgstr ""
 
+msgid "Days a browser can be trusted"
+msgstr ""
+
+msgid "Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in."
+msgstr ""
+
 msgid "Save changes"
 msgstr ""
 
