@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Port\Out;
 
+use Pollora\Portcullis\Domain\Model\EnrolmentStanding;
+
 /**
  * Hears what happens to the second factor of an account.
  *
@@ -26,4 +28,12 @@ interface SecondFactorEventsPort
     public function recoveryCodeUsed(int $userId, int $remaining): void;
 
     public function lockedOut(int $userId, int $lockedUntil, bool $long): void;
+
+    /**
+     * An administrator asks the account to set a second factor up.
+     *
+     * @param  int  $daysLeft  Days it may still put it off, when it is counting down.
+     * @return bool Whether the reminder left.
+     */
+    public function reminder(int $userId, EnrolmentStanding $standing, int $daysLeft): bool;
 }

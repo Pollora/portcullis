@@ -29,6 +29,8 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
 
     public const string GRACE = '_portcullis_grace_started';
 
+    public const string REMINDED = '_portcullis_reminded_at';
+
     public function totpSecret(int $userId): ?string
     {
         $value = get_user_meta($userId, self::SECRET, true);
@@ -113,8 +115,21 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
         update_user_meta($userId, self::GRACE, (string) $now);
     }
 
+    public function remindedAt(int $userId): ?int
+    {
+        $value = get_user_meta($userId, self::REMINDED, true);
+
+        return is_numeric($value) ? (int) $value : null;
+    }
+
+    public function markReminded(int $userId, int $now): void
+    {
+        update_user_meta($userId, self::REMINDED, (string) $now);
+    }
+
     public function forget(int $userId): void
     {
+        delete_user_meta($userId, self::REMINDED);
         delete_user_meta($userId, self::CANDIDATE);
         delete_user_meta($userId, self::GRACE);
         delete_user_meta($userId, self::SECRET);

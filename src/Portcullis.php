@@ -7,6 +7,7 @@ namespace Pollora\Portcullis;
 use InvalidArgumentException;
 use Pollora\Portcullis\Adapter\In\WordPress\AccountEnumerationGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\AccountIdentifier;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\PendingView;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsPage;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsRoutes;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsView;
@@ -63,6 +64,7 @@ use Pollora\Portcullis\Application\Service\ClearAttempts;
 use Pollora\Portcullis\Application\Service\ConcealAuthorArchive;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
+use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
 use Pollora\Portcullis\Application\Service\MatchHiddenLoginRequest;
@@ -218,11 +220,14 @@ final class Portcullis
         $factors = new UserMetaSecondFactorStore;
         $view = new SettingsView($policy, new WordPressAccountDirectory, $factors, $throttleSettings, $provider);
         $store ??= self::defaultAttemptStore();
+        $clock = new SystemClock;
+        $events = new WordPressSecondFactorEvents($registrar);
         $verify = $store instanceof AttemptStorePort
-            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), new WordPressRecoveryCodeHasher, $store, self::secondFactorSubjects(), new SystemClock, new WordPressSecondFactorEvents($registrar))
+            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), new WordPressRecoveryCodeHasher, $store, self::secondFactorSubjects(), $clock, $events)
             : null;
+        $follow = new FollowUpEnrolments(new WordPressAccountDirectory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
 
-        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar, $verify))->register();
+        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar, new PendingView($follow, $clock), $verify))->register();
         (new SettingsPage($registrar, static function (): never {
             exit;
         }))->register();

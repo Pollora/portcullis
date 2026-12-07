@@ -74,6 +74,13 @@ interface SecondFactorStorePort
     public function startGrace(int $userId, int $now): void;
 
     /**
+     * When the account was last reminded to set a second factor up, `null` if never.
+     */
+    public function remindedAt(int $userId): ?int;
+
+    public function markReminded(int $userId, int $now): void;
+
+    /**
      * Forgets everything about the account.
      */
     public function forget(int $userId): void;

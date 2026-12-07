@@ -23,6 +23,9 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
     /** @var array<int, int> */
     private array $grace = [];
 
+    /** @var array<int, int> */
+    private array $reminded = [];
+
     public function candidate(int $userId): ?string
     {
         return $this->candidates[$userId] ?? null;
@@ -36,6 +39,16 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
     public function dropCandidate(int $userId): void
     {
         unset($this->candidates[$userId]);
+    }
+
+    public function remindedAt(int $userId): ?int
+    {
+        return $this->reminded[$userId] ?? null;
+    }
+
+    public function markReminded(int $userId, int $now): void
+    {
+        $this->reminded[$userId] = $now;
     }
 
     public function graceStartedAt(int $userId): ?int
@@ -95,7 +108,7 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
 
     public function forget(int $userId): void
     {
-        unset($this->candidates[$userId], $this->grace[$userId]);
+        unset($this->candidates[$userId], $this->grace[$userId], $this->reminded[$userId]);
         unset($this->totp[$userId], $this->codes[$userId]);
     }
 }

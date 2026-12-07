@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Adapter\Out\WordPress;
 
 use Closure;
+use Pollora\Portcullis\Domain\Model\EnrolmentStanding;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
 use Throwable;
@@ -97,21 +98,52 @@ final class WordPressSecondFactorEvents implements SecondFactorEventsPort
         });
     }
 
+    public function reminder(int $userId, EnrolmentStanding $standing, int $daysLeft): bool
+    {
+        $sent = false;
+
+        $this->quietly(function () use ($userId, $standing, $daysLeft, &$sent): void {
+            $sent = $this->mail($userId, 'reminder', static function () use ($standing, $daysLeft): array {
+                $when = match ($standing) {
+                    EnrolmentStanding::Optional => __('It is not compulsory for your account, and it is strongly advised.', 'portcullis'),
+                    EnrolmentStanding::NotStarted => __('It will be asked of you at your next sign-in.', 'portcullis'),
+                    /* translators: %d: number of days */
+                    EnrolmentStanding::Counting => sprintf(_n('You have %d day left before it is compulsory.', 'You have %d days left before it is compulsory.', $daysLeft, 'portcullis'), $daysLeft),
+                    EnrolmentStanding::Overdue => __('It is now compulsory: you will have to set it up at your next sign-in.', 'portcullis'),
+                };
+
+                return [
+                    __('Set up your second factor', 'portcullis'),
+                    __('An administrator asks you to protect your account with an authenticator app.', 'portcullis').' '.$when
+                        ."\n\n".__('Sign in as you usually do, then open your profile and choose Account security.', 'portcullis'),
+                ];
+            }, false);
+
+            if ($sent) {
+                $this->hooks->doAction('pollora/portcullis/second_factor_reminder_sent', $userId);
+            }
+        });
+
+        return $sent;
+    }
+
     /**
      * @param  Closure(): array{string, string}  $write  Subject and text, called in the language of the owner.
+     * @param  bool  $alert  Whether the email reports something the owner may not have done.
      */
-    private function mail(int $userId, string $event, Closure $write): void
+    private function mail(int $userId, string $event, Closure $write, bool $alert = true): bool
     {
         $user = get_userdata($userId);
 
         if (! $user instanceof WP_User || $user->user_email === '') {
-            return;
+            return false;
         }
 
         $switched = switch_to_user_locale($userId);
         $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
         [$subject, $text] = $write();
-        $message = $text."\n\n".__('If it was not you, change your password and contact an administrator of the site.', 'portcullis')."\n\n".$site."\n".home_url('/')."\n";
+        $warning = $alert ? "\n\n".__('If it was not you, change your password and contact an administrator of the site.', 'portcullis') : '';
+        $message = $text.$warning."\n\n".$site."\n".home_url('/')."\n";
 
         if ($switched) {
             restore_previous_locale();
@@ -125,9 +157,8 @@ final class WordPressSecondFactorEvents implements SecondFactorEventsPort
         );
 
         // Anything but a complete email, `false` included, sends nothing.
-        if (is_array($email) && is_string($email['to'] ?? null) && is_string($email['subject'] ?? null) && is_string($email['message'] ?? null)) {
-            wp_mail($email['to'], $email['subject'], $email['message']);
-        }
+        return is_array($email) && is_string($email['to'] ?? null) && is_string($email['subject'] ?? null) && is_string($email['message'] ?? null)
+            && wp_mail($email['to'], $email['subject'], $email['message']);
     }
 
     /**

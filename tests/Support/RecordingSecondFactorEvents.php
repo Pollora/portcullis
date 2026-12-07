@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Tests\Support;
 
+use Pollora\Portcullis\Domain\Model\EnrolmentStanding;
 use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
 
 final class RecordingSecondFactorEvents implements SecondFactorEventsPort
 {
     /** @var list<array<int, int|string|bool>> */
     public array $heard = [];
+
+    /** @var list<int> Accounts whose reminder cannot leave. */
+    public array $undeliverable = [];
 
     public function enabled(int $userId): void
     {
@@ -29,6 +33,13 @@ final class RecordingSecondFactorEvents implements SecondFactorEventsPort
     public function recoveryCodeUsed(int $userId, int $remaining): void
     {
         $this->heard[] = ['recoveryCodeUsed', $userId, $remaining];
+    }
+
+    public function reminder(int $userId, EnrolmentStanding $standing, int $daysLeft): bool
+    {
+        $this->heard[] = ['reminder', $userId, $standing->name, $daysLeft];
+
+        return ! in_array($userId, $this->undeliverable, true);
     }
 
     public function lockedOut(int $userId, int $lockedUntil, bool $long): void

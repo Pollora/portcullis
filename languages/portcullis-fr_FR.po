@@ -5,6 +5,36 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Domain: portcullis\n"
 
+msgid "And %d more account."
+msgid_plural "And %d more accounts."
+msgstr[0] "Et %d autre compte."
+msgstr[1] "Et %d autres comptes."
+
+msgid "No reminder was sent: everyone listed was reminded in the last 24 hours, or the email could not leave."
+msgstr "Aucun rappel envoyé : chacun a déjà été relancé ces dernières 24 heures, ou l’e-mail n’a pas pu partir."
+
+msgid "%d reminder sent."
+msgid_plural "%d reminders sent."
+msgstr[0] "%d rappel envoyé."
+msgstr[1] "%d rappels envoyés."
+
+msgid "Not compulsory"
+msgstr "Pas obligatoire"
+
+msgid "Not signed in since it became compulsory"
+msgstr "Pas reconnecté depuis que c’est obligatoire"
+
+msgid "%d day left"
+msgid_plural "%d days left"
+msgstr[0] "%d jour restant"
+msgstr[1] "%d jours restants"
+
+msgid "Must set it up at next sign-in"
+msgstr "Devra le configurer à la prochaine connexion"
+
+msgid "Reminded %s ago"
+msgstr "Relancé il y a %s"
+
 msgid "Secure login"
 msgstr "Connexion sécurisée"
 
@@ -52,6 +82,27 @@ msgstr "Configurer mon second facteur"
 
 msgid "Other protections"
 msgstr "Autres protections"
+
+msgid "See who is missing"
+msgstr "Voir qui reste à protéger"
+
+msgid "Hide the list"
+msgstr "Masquer la liste"
+
+msgid "Accounts without a second factor"
+msgstr "Comptes sans second facteur"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Where it stands"
+msgstr "Situation"
+
+msgid "Send a reminder"
+msgstr "Envoyer un rappel"
+
+msgid "An email, without a link, to those not reminded in the last 24 hours."
+msgstr "Un e-mail, sans lien, aux comptes non relancés depuis 24 heures."
 
 msgid "The second step is on"
 msgstr "La seconde étape est active"
@@ -364,6 +415,29 @@ msgstr "Trop de codes erronés"
 
 msgid "The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session."
 msgstr "La seconde vérification de votre compte a échoué trop de fois. Il est bloqué jusqu'au %s (UTC). La personne qui a essayé connaît déjà votre mot de passe, ou utilise votre session."
+
+msgid "It is not compulsory for your account, and it is strongly advised."
+msgstr "Ce n’est pas obligatoire pour votre compte, mais c’est vivement conseillé."
+
+msgid "It will be asked of you at your next sign-in."
+msgstr "Il vous sera demandé à votre prochaine connexion."
+
+msgid "You have %d day left before it is compulsory."
+msgid_plural "You have %d days left before it is compulsory."
+msgstr[0] "Il vous reste %d jour avant que ce soit obligatoire."
+msgstr[1] "Il vous reste %d jours avant que ce soit obligatoire."
+
+msgid "It is now compulsory: you will have to set it up at your next sign-in."
+msgstr "C’est désormais obligatoire : vous devrez le configurer à votre prochaine connexion."
+
+msgid "Set up your second factor"
+msgstr "Configurez votre second facteur"
+
+msgid "An administrator asks you to protect your account with an authenticator app."
+msgstr "Un administrateur vous demande de protéger votre compte avec une application d’authentification."
+
+msgid "Sign in as you usually do, then open your profile and choose Account security."
+msgstr "Connectez-vous comme d’habitude, puis ouvrez votre profil et choisissez « Sécurité du compte »."
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "Si ce n'était pas vous, changez votre mot de passe et contactez un administrateur du site."

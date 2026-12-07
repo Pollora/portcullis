@@ -81,6 +81,8 @@ if (! class_exists('WP_User')) {
 
         public string $user_email = '';
 
+        public string $display_name = '';
+
         /** @var array<int, string> */
         public array $roles = [];
 

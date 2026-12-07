@@ -36,7 +36,7 @@ if (! class_exists('WP_REST_Request')) {
 
 if (! class_exists('WP_User_Query')) {
     /**
-     * Counts the accounts of {@see Wp::$usersById} holding one of the roles.
+     * Looks through {@see Wp::$usersById}, reading `meta_query` the way WordPress does.
      */
     class WP_User_Query
     {
@@ -48,17 +48,54 @@ if (! class_exists('WP_User_Query')) {
 
         public function get_total(): int
         {
-            return count(array_filter(Wp::$usersById, function (WP_User $user): bool {
-                $roles = $this->query['role__in'];
+            return count($this->matching());
+        }
 
-                if (! is_array($roles) || array_filter($roles, static fn (mixed $role): bool => in_array($role, $user->roles, true)) === []) {
-                    return false;
+        /** @return list<WP_User> */
+        public function get_results(): array
+        {
+            $users = $this->matching();
+            usort($users, static fn (WP_User $a, WP_User $b): int => $a->user_login <=> $b->user_login);
+            $number = $this->query['number'] ?? null;
+
+            return array_slice($users, 0, is_int($number) ? $number : null);
+        }
+
+        /** @return list<WP_User> */
+        private function matching(): array
+        {
+            $roles = $this->query['role__in'];
+            $meta = $this->query['meta_query'] ?? [];
+
+            return array_values(array_filter(Wp::$usersById, fn (WP_User $user): bool => is_array($roles)
+                && array_filter($roles, static fn (mixed $role): bool => in_array($role, $user->roles, true)) !== []
+                && (! is_array($meta) || $this->satisfies($user->ID, $meta))));
+        }
+
+        /** @param array<mixed> $clause */
+        private function satisfies(int $user, array $clause): bool
+        {
+            $key = $clause['key'] ?? null;
+
+            if (is_string($key)) {
+                $value = get_user_meta($user, $key, true);
+
+                return match ($clause['compare'] ?? '=') {
+                    'NOT EXISTS' => $value === '',
+                    '<=' => is_numeric($value) && $value <= $clause['value'],
+                    default => $value === $clause['value'],
+                };
+            }
+
+            $any = ($clause['relation'] ?? 'AND') === 'OR';
+
+            foreach ($clause as $part) {
+                if (is_array($part) && $this->satisfies($user, $part) === $any) {
+                    return $any;
                 }
+            }
 
-                $key = $this->query['meta_key'] ?? null;
-
-                return ! is_string($key) || get_user_meta($user->ID, $key, true) !== '';
-            }));
+            return ! $any;
         }
     }
 }

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\PendingView;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsAccess;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsPage;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsRoutes;
@@ -14,13 +15,18 @@ use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressAccountDirectory;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressSecondFactorEvents;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\InvalidThrottlePolicyException;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Domain\Model\ThrottleSettings;
+use Pollora\Portcullis\Domain\Model\Totp;
+use Pollora\Portcullis\Domain\Model\TotpSecret;
 use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
 use Pollora\Portcullis\Tests\Support\Admin;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
@@ -158,11 +164,13 @@ it('reports the other protections', function (bool $throttled, bool $broken, ?st
     'rejected configuration' => [true, true, 'wp-admin', [[true, 'Active', '4 failures from an address lock it for 20 mins.'], [false, 'Not set up', 'Set with PORTCULLIS_LOGIN_SLUG.']]],
 ]);
 
+const CONFIRM_SECRET = 'a-secret-long-enough-to-seal-the-keys-with';
+
 function confirming(): VerifySecondFactor
 {
     return new VerifySecondFactor(
         new UserMetaSecondFactorStore,
-        SodiumSecretCipher::fromEnvironment(),
+        new SodiumSecretCipher(CONFIRM_SECRET),
         new WordPressRecoveryCodeHasher,
         new InMemoryAttemptStore,
         new DeriveSubjects(str_repeat('s', 32)),
@@ -176,19 +184,33 @@ function confirming(): VerifySecondFactor
  */
 function settingsRoutes(array $file = [], bool $verify = true): SettingsRoutes
 {
-    return new SettingsRoutes(settingsView($file), new ChangeTwoFactorPolicy(resolver($file), new StoredTwoFactorSettings), new WordPressHookRegistrar, $verify ? confirming() : null);
+    return new SettingsRoutes(settingsView($file), new ChangeTwoFactorPolicy(resolver($file), new StoredTwoFactorSettings), new WordPressHookRegistrar, pendingView($file), $verify ? confirming() : null);
 }
 
-it('declares its two routes behind the permission check, out of the index', function (): void {
+/**
+ * @param  array<string, mixed>  $file
+ */
+function pendingView(array $file = [], int $now = 1_000_000): PendingView
+{
+    $factors = new UserMetaSecondFactorStore;
+    $clock = new FrozenClock($now);
+
+    return new PendingView(
+        new FollowUpEnrolments(new WordPressAccountDirectory, $factors, new SecondFactorRequirement(resolver($file), $factors, $clock), new WordPressSecondFactorEvents(new WordPressHookRegistrar), $clock),
+        $clock,
+    );
+}
+
+it('declares its routes behind the permission check, out of the index', function (string $route): void {
     settingsRoutes()->register();
     do_action('rest_api_init');
 
-    $routes = Admin::$routes['portcullis/v1/settings'];
+    $routes = Admin::$routes[$route];
 
     expect(array_column($routes, 'methods'))->toBe(['GET', 'POST'])
         ->and(array_column($routes, 'permission_callback'))->toBe(array_fill(0, 2, [SettingsAccess::class, 'allowed']))
         ->and(array_column($routes, 'show_in_index'))->toBe([false, false]);
-});
+})->with(['portcullis/v1/settings', 'portcullis/v1/pending']);
 
 it('lets administrators in, and only the network ones on a multisite', function (bool $multisite, array $capabilities, bool $allowed): void {
     Wp::$multisite = $multisite;
@@ -353,8 +375,7 @@ it('counts accounts without loading them', function (): void {
         ->and($directory->count(['administrator']))->toBe(2)
         ->and($directory->count(['administrator'], true))->toBe(1)
         ->and(Admin::$userQueries[0])->toBe(['role__in' => ['administrator'], 'fields' => 'ID', 'number' => 1, 'count_total' => true])
-        ->and(Admin::$userQueries[1]['meta_key'])->toBe('_portcullis_totp_secret')
-        ->and(Admin::$userQueries[1]['meta_compare'])->toBe('EXISTS');
+        ->and(Admin::$userQueries[2]['meta_query'])->toBe(['relation' => 'AND', ['key' => '_portcullis_totp_secret', 'compare' => 'NOT EXISTS']]);
 });
 
 it('says whether the second step is on when there is nobody to count', function (bool $enabled, string $title): void {
@@ -418,4 +439,155 @@ it('accepts nothing when wrong answers cannot be counted', function (): void {
     $answer = settingsRoutes(verify: false)->save(posting(['enabled' => false, 'confirmation' => 'x']));
 
     expect($answer)->toBeInstanceOf(WP_Error::class)->and(get_option('portcullis_two_factor'))->toBe(['enabled' => true]);
+});
+
+/**
+ * An administrator, an editor and a protected account, all with an email.
+ */
+function team(): void
+{
+    foreach ([1 => ['zoe', 'administrator'], 2 => ['abel', 'editor'], 3 => ['mia', 'administrator']] as $id => [$login, $role]) {
+        $user = account($id, $role, $id === 3);
+        $user->user_login = $login;
+        $user->display_name = ucfirst($login);
+        $user->user_email = $login.'@example.test';
+    }
+}
+
+it('lists who has no second factor and where each stands', function (array $file, ?int $started, string $status, bool $overdue): void {
+    team();
+
+    if ($started !== null) {
+        update_user_meta(1, UserMetaSecondFactorStore::GRACE, (string) $started);
+    }
+
+    Login::$currentUser = 1;
+    $list = settingsRoutes($file)->pending();
+
+    expect($list)->toBe([
+        'rows' => [['name' => 'Zoe', 'login' => 'zoe', 'status' => $status, 'overdue' => $overdue, 'reminded' => null]],
+        'more' => null,
+    ]);
+})->with([
+    'nobody has to' => [['enabled' => true], null, 'Not compulsory', false],
+    'not signed in yet' => [['enabled' => true, 'require_roles' => ['administrator']], null, 'Not signed in since it became compulsory', false],
+    'counting down' => [['enabled' => true, 'require_roles' => ['administrator'], 'grace_days' => 3], 1_000_000 - 86400, '2 days left', false],
+    'last second' => [['enabled' => true, 'require_roles' => ['administrator'], 'grace_days' => 1], 1_000_000 - 86399, '1 day left', false],
+    'deadline reached' => [['enabled' => true, 'require_roles' => ['administrator'], 'grace_days' => 1], 1_000_000 - 86400, 'Must set it up at next sign-in', true],
+]);
+
+it('lists by login, and nobody while the second step is off', function (): void {
+    team();
+
+    $on = pendingView(['enabled' => true, 'require_roles' => ['administrator', 'editor']])->data(['administrator', 'editor'], 2);
+
+    expect(array_column($on['rows'], 'login'))->toBe(['abel', 'zoe'])
+        ->and(settingsRoutes(['enabled' => false])->pending())->toBe(['rows' => [], 'more' => null])
+        ->and(settingsView(['enabled' => false])->concernedRoles())->toBe([]);
+});
+
+it('says how many accounts the list leaves out', function (int $total, ?string $more): void {
+    team();
+
+    expect(pendingView(['enabled' => true])->data(['administrator'], $total)['more'])->toBe($more);
+})->with([[1, null], [2, 'And 1 more account.'], [4, 'And 3 more accounts.']]);
+
+it('shows at most fifty accounts at a time', function (): void {
+    foreach (range(1, 51) as $id) {
+        account($id);
+    }
+
+    Login::$currentUser = 1;
+    $list = settingsRoutes(['enabled' => true])->pending();
+
+    expect($list['rows'])->toHaveCount(50)->and($list['more'])->toBe('And 1 more account.');
+});
+
+it('reminds once a day those who have no second factor, and nobody else', function (): void {
+    team();
+    $file = ['enabled' => true, 'require_roles' => ['administrator']];
+    Login::$currentUser = 1;
+
+    $first = settingsRoutes($file)->remind();
+
+    expect($first['message'])->toBe('1 reminder sent.')
+        ->and($first)->toHaveKey('rows.0.reminded', 'Reminded 0 mins ago')
+        ->and(array_column(Login::$mails, 'to'))->toBe(['zoe@example.test'])
+        ->and(Login::$mails[0]['subject'])->toContain('Set up your second factor')
+        ->and(Login::$mails[0]['message'])->toContain('at your next sign-in', 'Account security')
+        ->and(preg_match('/If it was not you|wp-admin|wp-login/', Login::$mails[0]['message']))->toBe(0)
+        ->and(did_action('pollora/portcullis/second_factor_reminder_sent'))->toBe(1);
+
+    expect(settingsRoutes($file)->remind()['message'])->toStartWith('No reminder was sent')
+        ->and(pendingView($file, 1_000_000 + 86399)->remind(['administrator']))->toStartWith('No reminder was sent')
+        ->and(pendingView($file, 1_000_000 + 86400)->remind(['administrator']))->toBe('1 reminder sent.')
+        ->and(Login::$mails)->toHaveCount(2);
+});
+
+it('says in the reminder how long is left', function (array $file, ?int $started, string $sentence): void {
+    team();
+
+    if ($started !== null) {
+        update_user_meta(1, UserMetaSecondFactorStore::GRACE, (string) $started);
+    }
+
+    pendingView($file)->remind(['administrator']);
+
+    expect(Login::$mails[0]['message'])->toContain($sentence);
+})->with([
+    [['enabled' => true], null, 'not compulsory'],
+    [['enabled' => true, 'require_roles' => ['administrator'], 'grace_days' => 3], 1_000_000, 'You have 3 days left'],
+    [['enabled' => true, 'require_roles' => ['administrator'], 'grace_days' => 1], 1_000_000, 'You have 1 day left'],
+    [['enabled' => true, 'require_roles' => ['administrator'], 'grace_days' => 0], 1_000_000, 'now compulsory'],
+]);
+
+it('does not mark as reminded who received nothing', function (): void {
+    team();
+    Wp::$usersById[1]->user_email = '';
+
+    expect(pendingView(['enabled' => true])->remind(['administrator']))->toStartWith('No reminder was sent')
+        ->and(get_user_meta(1, UserMetaSecondFactorStore::REMINDED, true))->toBe('')
+        ->and(did_action('pollora/portcullis/second_factor_reminder_sent'))->toBe(0);
+});
+
+it('forgets the reminder with the rest', function (): void {
+    $store = new UserMetaSecondFactorStore;
+    $store->markReminded(1, 42);
+
+    expect($store->remindedAt(1))->toBe(42);
+
+    $store->forget(1);
+
+    expect($store->remindedAt(1))->toBeNull();
+});
+
+it('counts the accounts protected by the Two Factor plugin as protected, when it is there', function (): void {
+    team();
+    update_user_meta(1, '_two_factor_enabled_providers', serialize(['Two_Factor_Totp']));
+    account(4);
+    update_user_meta(4, '_two_factor_enabled_providers', 'a:0:{}');
+    $with = new WordPressAccountDirectory(true);
+
+    expect($with->count(['administrator'], true))->toBe(2)
+        ->and(array_column($with->unprotected(['administrator'], 10), 'id'))->toBe([4])
+        ->and((new WordPressAccountDirectory)->count(['administrator'], true))->toBe(1)
+        ->and($with->unprotected([], 10))->toBe([]);
+});
+
+it('accepts the code of the authenticator app, once', function (): void {
+    $user = account(1);
+    $secret = TotpSecret::fromBytes('12345678901234567890');
+    (new UserMetaSecondFactorStore)->saveTotp(1, (new SodiumSecretCipher(CONFIRM_SECRET))->seal($secret->toBase32(), 1), intdiv(1_000_000, 30) - 5);
+    Login::$currentUser = $user->ID;
+    update_option('portcullis_two_factor', ['enabled' => true]);
+    $code = Totp::codeAt($secret, intdiv(1_000_000, 30));
+    $routes = settingsRoutes();
+
+    $routes->save(posting(['enabled' => false, 'confirmation' => $code]));
+
+    expect(get_option('portcullis_two_factor'))->toBe(['enabled' => false]);
+
+    update_option('portcullis_two_factor', ['enabled' => true]);
+
+    expect($routes->save(posting(['enabled' => false, 'confirmation' => $code])))->toBeInstanceOf(WP_Error::class);
 });

@@ -3,6 +3,36 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: portcullis\n"
 
+msgid "And %d more account."
+msgid_plural "And %d more accounts."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No reminder was sent: everyone listed was reminded in the last 24 hours, or the email could not leave."
+msgstr ""
+
+msgid "%d reminder sent."
+msgid_plural "%d reminders sent."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Not compulsory"
+msgstr ""
+
+msgid "Not signed in since it became compulsory"
+msgstr ""
+
+msgid "%d day left"
+msgid_plural "%d days left"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Must set it up at next sign-in"
+msgstr ""
+
+msgid "Reminded %s ago"
+msgstr ""
+
 msgid "Secure login"
 msgstr ""
 
@@ -49,6 +79,27 @@ msgid "Set up my second factor"
 msgstr ""
 
 msgid "Other protections"
+msgstr ""
+
+msgid "See who is missing"
+msgstr ""
+
+msgid "Hide the list"
+msgstr ""
+
+msgid "Accounts without a second factor"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Where it stands"
+msgstr ""
+
+msgid "Send a reminder"
+msgstr ""
+
+msgid "An email, without a link, to those not reminded in the last 24 hours."
 msgstr ""
 
 msgid "The second step is on"
@@ -361,6 +412,29 @@ msgid "Too many wrong codes"
 msgstr ""
 
 msgid "The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session."
+msgstr ""
+
+msgid "It is not compulsory for your account, and it is strongly advised."
+msgstr ""
+
+msgid "It will be asked of you at your next sign-in."
+msgstr ""
+
+msgid "You have %d day left before it is compulsory."
+msgid_plural "You have %d days left before it is compulsory."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "It is now compulsory: you will have to set it up at your next sign-in."
+msgstr ""
+
+msgid "Set up your second factor"
+msgstr ""
+
+msgid "An administrator asks you to protect your account with an authenticator app."
+msgstr ""
+
+msgid "Sign in as you usually do, then open your profile and choose Account security."
 msgstr ""
 
 msgid "If it was not you, change your password and contact an administrator of the site."

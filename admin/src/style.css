@@ -307,3 +307,39 @@
 #portcullis-settings {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 }
+
+/* Who is missing */
+#portcullis-settings .portcullis-hero .portcullis-who {
+	margin-top: 12px;
+	color: #fff;
+	font-weight: 600;
+}
+
+.portcullis-accounts {
+	width: 100%;
+	margin: 0 0 16px;
+	border-collapse: collapse;
+	text-align: start;
+}
+
+.portcullis-accounts th,
+.portcullis-accounts td {
+	padding: 10px 12px 10px 0;
+	border-bottom: 1px solid var(--pc-rule);
+	text-align: start;
+	vertical-align: top;
+}
+
+.portcullis-accounts th {
+	color: var(--pc-ink-2);
+	font-weight: 600;
+}
+
+.portcullis-accounts span {
+	display: block;
+	color: var(--pc-ink-2);
+}
+
+.portcullis-accounts .portcullis-overdue {
+	font-weight: 700;
+}

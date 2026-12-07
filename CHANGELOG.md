@@ -34,6 +34,8 @@
   from, adoption among the accounts concerned, and the state of the other
   protections.
   Lowering the protection there asks for a code, or the password.
+- The same screen lists the accounts still without a second factor and emails
+  them a reminder, at most once a day each.
   The font it uses, Space Grotesk (SIL Open Font License), is embedded.
 
 ### Changed

@@ -3,6 +3,7 @@ import { Button, CheckboxControl, Notice, Spinner, TextControl, ToggleControl } 
 import { useEffect, useState } from '@wordpress/element';
 import { changes, formFrom, toggle } from './form';
 import Mark from './Mark';
+import Pending from './Pending';
 import Ring from './Ring';
 
 const PATH = '/portcullis/v1/settings';
@@ -23,6 +24,7 @@ export default function App( { strings } ) {
 	const [ saving, setSaving ] = useState( false );
 	const [ feedback, setFeedback ] = useState( null );
 	const [ proof, setProof ] = useState( null );
+	const [ listed, setListed ] = useState( false );
 
 	const show = ( answer ) => {
 		setView( answer );
@@ -94,8 +96,18 @@ export default function App( { strings } ) {
 					<p className="portcullis-eyebrow">{ strings.twoFactor }</p>
 					<h2 className="portcullis-headline">{ adoption ? adoption.title : status.title }</h2>
 					<p>{ adoption ? adoption.detail : status.detail }</p>
+					{ adoption && adoption.protected < adoption.total && (
+						<Button variant="link" className="portcullis-who" aria-expanded={ listed } onClick={ () => setListed( ! listed ) }>
+							{ listed ? strings.hide : strings.who }
+						</Button>
+					) }
 				</div>
 			</section>
+
+			{ listed && adoption && adoption.protected < adoption.total && (
+				// Read again when a save changes who is concerned.
+				<Pending key={ adoption.title } strings={ strings } />
+			) }
 
 			<section className="portcullis-panel">
 				<h2>{ strings.settings }</h2>

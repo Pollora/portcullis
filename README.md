@@ -175,6 +175,15 @@ limit of wrong answers as the sign-in. This covers the screen: code and plugins
 that write the option are not stopped. Settings written in the environment or the
 file cannot be changed from the screen at all.
 
+**See who is missing** lists, fifty at a time, the accounts of the required roles
+(the administrators while none is) that have no second factor, and where each
+stands: days left, or compulsory at the next sign-in. **Send a reminder** emails
+those not reminded in the last 24 hours, at most fifty per click. The email says
+what to do and holds no sign-in link; it goes through the
+`pollora/portcullis/second_factor_email` filter as `reminder`. An account
+protected by the Two Factor plugin counts as protected. On a multisite the screen
+only sees the accounts of the main site.
+
 #### Where the policy is written
 
 The three settings above (not the secret) can also be written in a file. On
@@ -432,6 +441,7 @@ apart (`scope=second_factor user=12`).
 | `pollora/portcullis/second_factor_recovery_code_used` | action | Receives the user ID and the number of codes left. |
 | `pollora/portcullis/second_factor_recovery_codes_renewed` | action | Receives the user ID. |
 | `pollora/portcullis/second_factor_locked_out` | action | Too many wrong codes. Receives the user ID, the timestamp the hold ends at and whether it is the long one. |
+| `pollora/portcullis/second_factor_reminder_sent` | action | An administrator reminded an account to set one up. Receives the user ID. |
 | `pollora/portcullis/second_factor_email` | filter | The email about to be sent (`to`, `subject`, `message`), with the event name and the user ID. Return `false` to send nothing. |
 
 Every adapter can be replaced through `Portcullis::boot()`: `SlugProviderPort`,

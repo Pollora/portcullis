@@ -18,7 +18,7 @@ use WP_REST_Request;
 use WP_User;
 
 /**
- * `portcullis/v1/settings`: what the screen reads and saves.
+ * `portcullis/v1`: what the screen reads, saves and sends.
  *
  * The session is authenticated by the REST API itself, which asks for its nonce.
  */
@@ -30,6 +30,7 @@ final class SettingsRoutes
         private readonly SettingsView $view,
         private readonly ChangeTwoFactorPolicy $change,
         private readonly HookRegistrarPort $hooks,
+        private readonly PendingView $pending,
         private readonly ?VerifySecondFactor $verify = null,
     ) {}
 
@@ -47,6 +48,30 @@ final class SettingsRoutes
             ['methods' => 'GET', 'callback' => [$this, 'read'], 'permission_callback' => [SettingsAccess::class, 'allowed'], 'show_in_index' => false],
             ['methods' => 'POST', 'callback' => [$this, 'save'], 'permission_callback' => [SettingsAccess::class, 'allowed'], 'show_in_index' => false],
         ]);
+        register_rest_route(self::NAMESPACE, '/pending', [
+            ['methods' => 'GET', 'callback' => [$this, 'pending'], 'permission_callback' => [SettingsAccess::class, 'allowed'], 'show_in_index' => false],
+            ['methods' => 'POST', 'callback' => [$this, 'remind'], 'permission_callback' => [SettingsAccess::class, 'allowed'], 'show_in_index' => false],
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function pending(): array
+    {
+        return $this->pending->data($this->view->concernedRoles(), $this->view->missing());
+    }
+
+    /**
+     * Takes nothing from the request: who gets a reminder is not up to it.
+     *
+     * @return array<string, mixed>
+     */
+    public function remind(): array
+    {
+        $message = $this->pending->remind($this->view->concernedRoles());
+
+        return ['message' => $message] + $this->pending();
     }
 
     /**

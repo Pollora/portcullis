@@ -21,6 +21,7 @@ use Pollora\Portcullis\Domain\Model\ScopePolicy;
 use Pollora\Portcullis\Domain\Model\SettingSource;
 use Pollora\Portcullis\Domain\Model\SubjectScope;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
+use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
 use Pollora\Portcullis\Port\Out\AccountDirectoryPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use Pollora\Portcullis\Port\Out\SlugProviderPort;
@@ -64,6 +65,13 @@ final class SettingsView
             'failed' => __('The settings could not be reached. Reload the page.', 'portcullis'),
             'setUpMine' => __('Set up my second factor', 'portcullis'),
             'others' => __('Other protections', 'portcullis'),
+            'who' => __('See who is missing', 'portcullis'),
+            'hide' => __('Hide the list', 'portcullis'),
+            'pending' => __('Accounts without a second factor', 'portcullis'),
+            'account' => __('Account', 'portcullis'),
+            'standing' => __('Where it stands', 'portcullis'),
+            'remind' => __('Send a reminder', 'portcullis'),
+            'remindHelp' => __('An email, without a link, to those not reminded in the last 24 hours.', 'portcullis'),
         ];
     }
 
@@ -115,7 +123,7 @@ final class SettingsView
             'roles' => array_map(static fn (string $slug, string $name): array => ['slug' => $slug, 'name' => $name], array_keys($roles), $roles),
             'maxGraceDays' => ChangeTwoFactorPolicy::MAX_GRACE_DAYS,
             'notices' => $this->notices($resolved, $roles),
-            'adoption' => $policy->enabled ? $this->adoption(array_values(array_intersect($policy->requiredRoles, array_keys($roles)))) : null,
+            'adoption' => $policy->enabled ? $this->adoption($this->required($policy, $roles)) : null,
             'status' => $policy->enabled
                 ? ['title' => __('The second step is on', 'portcullis'), 'detail' => __('Accounts that set a second factor up are asked for its code.', 'portcullis')]
                 : ['title' => __('The second step is off', 'portcullis'), 'detail' => __('A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one.', 'portcullis')],
@@ -132,6 +140,35 @@ final class SettingsView
         ];
     }
 
+    /**
+     * The accounts the screen is about: those of the required roles, or the
+     * administrators while none is. Nobody while the second step is off.
+     *
+     * @return list<string>
+     */
+    public function concernedRoles(): array
+    {
+        $policy = $this->policy->resolve()->policy;
+
+        if (! $policy->enabled) {
+            return [];
+        }
+
+        $required = $this->required($policy, $this->roles());
+
+        return $required === [] ? ['administrator'] : $required;
+    }
+
+    /**
+     * How many of them have no second factor.
+     */
+    public function missing(): int
+    {
+        $roles = $this->concernedRoles();
+
+        return $this->accounts->count($roles) - $this->accounts->count($roles, true);
+    }
+
     public function explain(RefusedPolicyChangeException $refusal): string
     {
         return match ($refusal->reason) {
@@ -144,6 +181,15 @@ final class SettingsView
             PolicyRefusal::UnknownRole => sprintf(__('There is no role named %s.', 'portcullis'), $refusal->setting),
             PolicyRefusal::WouldRequireYouFirst => __('Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role.', 'portcullis'),
         };
+    }
+
+    /**
+     * @param  array<string, string>  $roles
+     * @return list<string> Required roles that exist.
+     */
+    private function required(TwoFactorPolicy $policy, array $roles): array
+    {
+        return array_values(array_intersect($policy->requiredRoles, array_keys($roles)));
     }
 
     /**
