@@ -68,6 +68,7 @@ use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
+use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
@@ -223,14 +224,14 @@ final class Portcullis
         HookRegistrarPort $registrar,
     ): void {
         $factors = new UserMetaSecondFactorStore;
-        $view = new SettingsView($policy, new WordPressAccountDirectory, $factors, $throttleSettings, $provider);
+        $view = new SettingsView($policy, new WordPressAccountDirectory, $factors, $throttleSettings, $provider, new FilteredSecondFactorMethods($registrar));
         $store ??= self::defaultAttemptStore();
         $clock = new SystemClock;
         $events = new WordPressSecondFactorEvents($registrar);
         $hasher = new WordPressRecoveryCodeHasher;
         $emails = new EmailCodes($factors, new KeyedCodeHasher(self::secondFactorSecret()), $events, $clock);
         $verify = $store instanceof AttemptStorePort
-            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails, new FilteredSecondFactorMethods)
+            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails, new FilteredSecondFactorMethods($registrar))
             : null;
         $follow = new FollowUpEnrolments(new WordPressAccountDirectory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
 
@@ -287,18 +288,19 @@ final class Portcullis
         $requirement = new SecondFactorRequirement($policy, $factors, $clock);
         $events = new WordPressSecondFactorEvents($registrar);
         $emails = new EmailCodes($factors, new KeyedCodeHasher(self::secondFactorSecret()), $events, $clock);
-        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails, new FilteredSecondFactorMethods);
+        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails, new FilteredSecondFactorMethods($registrar));
         $enrol = new EnrolAuthenticator($factors, $cipher, new ActivateTotp($factors, $cipher, $clock), $codes, $events);
         $step = new CookieLoginStep;
         $page = new LoginPage($step);
         $forms = new EnrolmentForms;
         $session = new SessionGrant($pending, $step, $page, $registrar);
+        $enrolMethod = new EnrolMethod($factors, new FilteredSecondFactorMethods($registrar), $codes, $events);
         $enrolEmail = new EnrolEmail($factors, $emails, $codes, $events);
         $browsers = new TrustedBrowsers($factors, $policy, $clock);
 
         (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers))->register();
-        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods))->register();
-        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers))->register();
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod))->register();
     }
 
     /**
@@ -485,6 +487,7 @@ final class Portcullis
             $store,
             self::secondFactorSubjects(),
             new WordPressSecondFactorEvents($registrar),
+            new FilteredSecondFactorMethods($registrar),
         ));
     }
 

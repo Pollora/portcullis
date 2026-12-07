@@ -23,6 +23,8 @@ use Pollora\Portcullis\Domain\Model\SubjectScope;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
 use Pollora\Portcullis\Port\Out\AccountDirectoryPort;
+use Pollora\Portcullis\Port\Out\SecondFactorMethod;
+use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use Pollora\Portcullis\Port\Out\SlugProviderPort;
 use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
@@ -42,6 +44,7 @@ final class SettingsView
         private readonly SecondFactorStorePort $factors,
         private readonly ThrottleSettingsPort $throttle,
         private readonly SlugProviderPort $slug,
+        private readonly ?SecondFactorMethodsPort $methods = null,
     ) {}
 
     /**
@@ -114,6 +117,16 @@ final class SettingsView
     public function usesEmail(WP_User $user): bool
     {
         return $this->factors->usesEmail($user->ID);
+    }
+
+    /**
+     * The added method of this account, `null` when it has none or it is not registered.
+     */
+    public function addedMethod(WP_User $user): ?SecondFactorMethod
+    {
+        $id = $this->factors->method($user->ID);
+
+        return $id === null ? null : $this->methods?->find($id);
     }
 
     /**
@@ -207,10 +220,16 @@ final class SettingsView
             return ['label' => __('Your password', 'portcullis'), 'secret' => true];
         }
 
+        $method = $this->addedMethod($user);
+
         return [
-            'label' => $this->usesEmail($user)
-                ? __('Code just sent to you by email, or a recovery code', 'portcullis')
-                : __('Code of your authenticator app, or a recovery code', 'portcullis'),
+            'label' => match (true) {
+                /* translators: %s: name of a second factor method */
+                $method instanceof SecondFactorMethod => sprintf(__('%s, or a recovery code', 'portcullis'), $method->label()),
+                $this->usesEmail($user) => __('Code just sent to you by email, or a recovery code', 'portcullis'),
+                $this->factors->method($user->ID) !== null => __('A recovery code', 'portcullis'),
+                default => __('Code of your authenticator app, or a recovery code', 'portcullis'),
+            },
             'secret' => false,
         ];
     }

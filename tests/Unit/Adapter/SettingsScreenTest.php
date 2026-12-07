@@ -31,6 +31,7 @@ use Pollora\Portcullis\Domain\Model\Totp;
 use Pollora\Portcullis\Domain\Model\TotpSecret;
 use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
 use Pollora\Portcullis\Tests\Support\Admin;
+use Pollora\Portcullis\Tests\Support\FakeSecondFactorMethod;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySlugProvider;
@@ -79,7 +80,7 @@ function resolver(array $file = []): ResolveTwoFactorPolicy
  */
 function settingsView(array $file = [], ?ThrottleSettingsPort $throttle = null, ?string $slug = null): SettingsView
 {
-    return new SettingsView(resolver($file), new WordPressAccountDirectory, new UserMetaSecondFactorStore, $throttle ?? throttleShown(), new InMemorySlugProvider($slug));
+    return new SettingsView(resolver($file), new WordPressAccountDirectory, new UserMetaSecondFactorStore, $throttle ?? throttleShown(), new InMemorySlugProvider($slug), new FilteredSecondFactorMethods(new WordPressHookRegistrar));
 }
 
 function account(int $id, string $role = 'administrator', bool $protected = false): WP_User
@@ -183,7 +184,7 @@ function confirming(): VerifySecondFactor
         new FrozenClock(1_000_000),
         new RecordingSecondFactorEvents,
         new EmailCodes(new UserMetaSecondFactorStore, new WordPressRecoveryCodeHasher, new RecordingMailbox, new FrozenClock(1_000_000)),
-        new FilteredSecondFactorMethods,
+        new FilteredSecondFactorMethods(new WordPressHookRegistrar),
     );
 }
 
@@ -665,7 +666,7 @@ it('emails the code that confirms lowering the protection to who receives codes 
     $store = new UserMetaSecondFactorStore;
     $mailbox = new RecordingMailbox;
     $emails = new EmailCodes($store, new WordPressRecoveryCodeHasher, $mailbox, new FrozenClock(1_000_000));
-    $verify = new VerifySecondFactor($store, new SodiumSecretCipher(CONFIRM_SECRET), new WordPressRecoveryCodeHasher, new InMemoryAttemptStore, new DeriveSubjects(str_repeat('s', 32)), new FrozenClock(1_000_000), new RecordingSecondFactorEvents, $emails, new FilteredSecondFactorMethods);
+    $verify = new VerifySecondFactor($store, new SodiumSecretCipher(CONFIRM_SECRET), new WordPressRecoveryCodeHasher, new InMemoryAttemptStore, new DeriveSubjects(str_repeat('s', 32)), new FrozenClock(1_000_000), new RecordingSecondFactorEvents, $emails, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
     $routes = new SettingsRoutes(settingsView(), new ChangeTwoFactorPolicy(resolver([]), new StoredTwoFactorSettings), new WordPressHookRegistrar, pendingView([]), $verify, $emails);
 
     $asked = $routes->save(posting(['enabled' => false]));
@@ -679,4 +680,28 @@ it('emails the code that confirms lowering the protection to who receives codes 
     expect($saved)->toBeArray()
         ->and($mailbox->received)->toHaveCount(1)
         ->and(get_site_option('portcullis_two_factor'))->toBe(['enabled' => false]);
+});
+
+it('asks the added method of who lowers the protection', function (): void {
+    update_option('portcullis_two_factor', ['enabled' => true]);
+    $user = account(1);
+    (new UserMetaSecondFactorStore)->enableMethod(1, 'sms');
+    Login::$currentUser = 1;
+    $method = new FakeSecondFactorMethod;
+    add_filter('pollora/portcullis/second_factor_methods', fn (): array => [$method]);
+    $routes = settingsRoutes();
+
+    expect($routes->save(posting(['enabled' => false])))->toBeInstanceOf(WP_Error::class)
+        ->and($method->heard)->toBe([['prompt', 1, false]])
+        ->and(settingsView()->data($user)['me'])->toMatchArray(['proof' => ['label' => 'Text message, or a recovery code', 'secret' => false]]);
+
+    expect($routes->save(posting(['enabled' => false, 'confirmation' => 'open sesame'])))->toBeArray()
+        ->and(get_site_option('portcullis_two_factor'))->toBe(['enabled' => false]);
+});
+
+it('only offers a recovery code to who lost the method of their account', function (): void {
+    $user = account(1);
+    (new UserMetaSecondFactorStore)->enableMethod(1, 'gone');
+
+    expect(settingsView()->data($user)['me'])->toMatchArray(['proof' => ['label' => 'A recovery code', 'secret' => false]]);
 });

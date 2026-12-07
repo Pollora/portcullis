@@ -7,6 +7,7 @@ namespace Pollora\Portcullis\Adapter\In\WordPress;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
+use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
@@ -18,6 +19,8 @@ use Pollora\Portcullis\Domain\Model\OtpauthUri;
 use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\LoginStepPort;
+use Pollora\Portcullis\Port\Out\SecondFactorMethod;
+use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use WP_Error;
 use WP_User;
@@ -49,6 +52,8 @@ final class SecurityScreen
         private readonly EmailCodes $emails,
         private readonly EnrolEmail $enrolEmail,
         private readonly TrustedBrowsers $browsers,
+        private readonly SecondFactorMethodsPort $methods,
+        private readonly EnrolMethod $enrolMethod,
     ) {}
 
     public function register(): void
@@ -101,6 +106,10 @@ final class SecurityScreen
                 $this->setUpEmail($user, $asked);
             }
 
+            if ($marked && str_starts_with($asked, 'method_')) {
+                $this->setUpMethod($user, $asked);
+            }
+
             $this->setUp($user, $asked);
         }
 
@@ -118,17 +127,31 @@ final class SecurityScreen
 
         $email = $this->requirement->offersEmail();
 
-        if ($asked === 'start' || ($asked === 'start_email' && $email)) {
+        $offered = $this->enrolMethod->offeredTo($user->ID);
+        $chosen = str_starts_with($asked, 'start_method:') ? substr($asked, strlen('start_method:')) : null;
+
+        if ($asked === 'start' || ($asked === 'start_email' && $email) || ($chosen !== null && isset($offered[$chosen]))) {
             // Not unslashed: WordPress compares passwords as they were posted.
             $password = $_POST['portcullis_password'] ?? null;
             $password = is_string($password) ? trim($password) : '';
             $outcome = $this->verify->counted($user->ID, static fn (): bool => $password !== '' && wp_check_password($password, Account::passwordHash($user), $user->ID));
 
             if ($outcome === SecondFactorOutcome::Passed) {
-                $asked === 'start' ? $this->scan($user, $errors) : $this->setUpEmail($user, $asked);
+                match (true) {
+                    $asked === 'start' => $this->scan($user, $errors),
+                    $chosen !== null => $this->setUpMethod($user, 'method:'.$chosen),
+                    default => $this->setUpEmail($user, $asked),
+                };
             }
 
             $this->refuse($outcome, __('That password is not right.', 'portcullis'), $errors);
+        }
+
+        $added = '';
+
+        foreach ($offered as $id => $method) {
+            /* translators: %s: name of a second factor method */
+            $added .= $this->button('start_method:'.$id, sprintf(__('Use %s instead', 'portcullis'), $method->label()), false);
         }
 
         $this->draw($this->form(
@@ -139,8 +162,41 @@ final class SecurityScreen
             .($email
                 ? $this->button('start_email', __('Receive codes by email instead', 'portcullis'), false)
                     .'<p style="margin-top:4px;color:#646970">'.esc_html__('Weaker protection: whoever can read your mailbox can sign in.', 'portcullis').'</p>'
-                : ''),
+                : '')
+            .$added,
         ).$this->backLink($user), $errors);
+    }
+
+    private function setUpMethod(WP_User $user, string $asked): never
+    {
+        $errors = new WP_Error;
+        [$step, $id] = explode(':', $asked, 2) + [1 => ''];
+        $method = $this->enrolMethod->offeredTo($user->ID)[$id] ?? null;
+
+        if (! $method instanceof SecondFactorMethod) {
+            $this->setUp($user, '');
+        }
+
+        if ($step === 'method_confirm') {
+            $answer = $this->postedCode();
+            $codes = null;
+            $outcome = $this->verify->counted($user->ID, function () use ($user, $method, $answer, &$codes): bool {
+                $codes = $this->enrolMethod->confirm($user->ID, $method, $answer);
+
+                return $codes !== null;
+            });
+
+            if ($codes !== null) {
+                wp_destroy_other_sessions();
+                $this->draw($this->forms->codes(self::url(), '', $codes, $this->back($user), false, $method->label()));
+            }
+
+            $this->refuse($outcome, __('That code is not valid.', 'portcullis'), $errors);
+        }
+
+        $prompt = $this->verify->isLockedOut($user->ID) ? '' : $method->prompt($user->ID, $step === 'method_resend');
+
+        $this->draw($this->forms->method(self::url(), $this->hidden($user), $method->id(), $method->label(), $prompt, $method->canResend()), $errors);
     }
 
     private function setUpEmail(WP_User $user, string $asked): never
@@ -171,9 +227,14 @@ final class SecurityScreen
     private function confirmApp(WP_User $user): never
     {
         $errors = new WP_Error;
+        $replaced = $this->factors->method($user->ID);
         $codes = $this->enrol->confirm($user->ID, $this->postedCode());
 
         if ($codes !== null) {
+            if ($replaced !== null) {
+                $this->methods->find($replaced)?->forget($user->ID);
+            }
+
             wp_destroy_other_sessions();
             $this->draw($this->forms->codes(self::url(), '', $codes, $this->back($user)));
         }
@@ -222,6 +283,10 @@ final class SecurityScreen
         $errors = new WP_Error;
         $required = $this->requirement->isRequiredFor(Account::roles($user));
         $byEmail = $this->factors->usesEmail($user->ID);
+        $added = $this->factors->method($user->ID);
+        $method = $added === null ? null : $this->methods->find($added);
+        $label = $method?->label();
+        $sends = $byEmail || $method?->canResend() === true;
 
         // The nonce is enough: it only asks for more.
         if ($asked === 'forget_browsers') {
@@ -233,7 +298,11 @@ final class SecurityScreen
             $this->sendCode($user, true, $errors);
         }
 
-        if ($asked === 'codes' || ($asked === 'disable' && ! $required) || ($asked === 'app' && $byEmail)) {
+        if ($method instanceof SecondFactorMethod && $asked === 'send' && ! $this->verify->isLockedOut($user->ID)) {
+            $errors->add('portcullis_sent', esc_html($method->prompt($user->ID, true)), 'message');
+        }
+
+        if ($asked === 'codes' || ($asked === 'disable' && ! $required) || ($asked === 'app' && ($byEmail || $added !== null))) {
             try {
                 $outcome = $this->verify->verify($user->ID, $this->postedCode());
             } catch (MissingEncryptionKeyException|UndecryptableSecretException) {
@@ -242,7 +311,7 @@ final class SecurityScreen
 
             if ($outcome === SecondFactorOutcome::Passed) {
                 if ($asked === 'codes') {
-                    $this->draw($this->forms->codes(self::url(), '', $this->codes->renew($user->ID), $this->back($user), $byEmail));
+                    $this->draw($this->forms->codes(self::url(), '', $this->codes->renew($user->ID), $this->back($user), $byEmail, $label));
                 }
 
                 if ($asked === 'app') {
@@ -257,11 +326,15 @@ final class SecurityScreen
         }
 
         $left = count($this->factors->recoveryCodeHashes($user->ID));
-        $status = ($byEmail
-            ? __('Codes sent by email protect your account.', 'portcullis')
-            : __('An authenticator app protects your account.', 'portcullis'))
-            /* translators: %d: number of recovery codes */
-            .' '.sprintf(_n('%d recovery code left.', '%d recovery codes left.', $left, 'portcullis'), $left);
+        $status = match (true) {
+            /* translators: %s: name of a second factor method */
+            $label !== null => sprintf(__('%s protects your account.', 'portcullis'), $label),
+            $added !== null => __('Your second factor is not available on this site at the moment.', 'portcullis'),
+            $byEmail => __('Codes sent by email protect your account.', 'portcullis'),
+            default => __('An authenticator app protects your account.', 'portcullis'),
+        }
+        /* translators: %d: number of recovery codes */
+        .' '.sprintf(_n('%d recovery code left.', '%d recovery codes left.', $left, 'portcullis'), $left);
 
         if ($left <= 3) {
             $status .= ' '.__('Create new ones before you run out.', 'portcullis');
@@ -278,17 +351,19 @@ final class SecurityScreen
 
         $this->draw($this->form(
             '<p style="margin-bottom:16px">'.esc_html($status).'</p>'
-            .'<p><label for="portcullis_code">'.esc_html($byEmail
-                ? __('To change something, type a code received by email or a recovery code.', 'portcullis')
-                : __('To change something, type a code from your app or a recovery code.', 'portcullis')).'</label>'
+            .'<p><label for="portcullis_code">'.esc_html(match (true) {
+                $added !== null => __('To change something, confirm with your second factor or a recovery code.', 'portcullis'),
+                $byEmail => __('To change something, type a code received by email or a recovery code.', 'portcullis'),
+                default => __('To change something, type a code from your app or a recovery code.', 'portcullis'),
+            }).'</label>'
             .'<input type="text" name="portcullis_code" id="portcullis_code" class="input" required autocomplete="one-time-code"></p>'
             // Enter submits the first button of a form: not the one asking for a code.
-            .($byEmail
+            .($sends
                 ? '<button type="submit" name="portcullis_do" value="codes" hidden></button>'
                     .'<p style="margin:-8px 0 16px"><button type="submit" name="portcullis_do" value="send" class="button-link" formnovalidate>'.esc_html__('Email me a code', 'portcullis').'</button></p>'
                 : '')
             .$this->button('codes', __('New recovery codes', 'portcullis'), true)
-            .($byEmail
+            .($byEmail || $added !== null
                 ? $this->button('app', __('Use an authenticator app instead', 'portcullis'), false)
                 : '')
             .($required

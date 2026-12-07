@@ -11,6 +11,8 @@ use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
 use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
+use Pollora\Portcullis\Port\Out\SecondFactorMethod;
+use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use Pollora\Portcullis\Port\Out\SecretCipherPort;
 use RuntimeException;
@@ -31,6 +33,7 @@ final class TwoFactorCommand
         private readonly AttemptStorePort $attempts,
         private readonly DeriveSubjects $subjects,
         private readonly SecondFactorEventsPort $events,
+        private readonly SecondFactorMethodsPort $methods,
     ) {}
 
     /**
@@ -70,6 +73,12 @@ final class TwoFactorCommand
 
         if ($this->factors->usesEmail($user->ID)) {
             WP_CLI::line('Codes by email:    set up.');
+        }
+
+        $method = $this->factors->method($user->ID);
+
+        if ($method !== null) {
+            WP_CLI::line('Added method:      '.$method.($this->methods->find($method) instanceof SecondFactorMethod ? '.' : ', not registered.'));
         }
 
         WP_CLI::line(sprintf('Recovery codes:    %d left.', count($this->factors->recoveryCodeHashes($user->ID))));
@@ -137,7 +146,7 @@ final class TwoFactorCommand
     {
         $user = $this->user($args[0] ?? '');
 
-        (new RemoveSecondFactor($this->factors, $this->events))->remove($user->ID, byOperator: true);
+        (new RemoveSecondFactor($this->factors, $this->events, $this->methods))->remove($user->ID, byOperator: true);
 
         try {
             $this->clearAttempts($user->ID);

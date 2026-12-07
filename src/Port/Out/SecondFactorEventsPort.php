@@ -19,7 +19,7 @@ interface SecondFactorEventsPort
     /**
      * @param  bool  $byEmail  Codes by email rather than an authenticator app.
      */
-    public function enabled(int $userId, bool $byEmail = false): void;
+    public function enabled(int $userId, bool $byEmail = false, ?string $method = null): void;
 
     /**
      * @param  bool  $byOperator  Removed from the command line rather than by the account itself.

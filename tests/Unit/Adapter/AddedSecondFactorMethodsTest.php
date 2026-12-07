@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Tests\Support\FakeSecondFactorMethod;
 use Pollora\Portcullis\Tests\Support\Wp;
 
@@ -26,8 +27,8 @@ function registerMethods(array $methods): void
 }
 
 it('knows no added method until one is registered', function (): void {
-    expect((new FilteredSecondFactorMethods)->all())->toBe([])
-        ->and((new FilteredSecondFactorMethods)->find('sms'))->toBeNull();
+    expect((new FilteredSecondFactorMethods(new WordPressHookRegistrar))->all())->toBe([])
+        ->and((new FilteredSecondFactorMethods(new WordPressHookRegistrar))->find('sms'))->toBeNull();
 });
 
 it('lists the registered methods by their identifier, the first one winning', function (): void {
@@ -36,7 +37,7 @@ it('lists the registered methods by their identifier, the first one winning', fu
     $token = new FakeSecondFactorMethod('hardware_key-2');
     registerMethods(['not a method', $first, $second, $token]);
 
-    $methods = (new FilteredSecondFactorMethods)->all();
+    $methods = (new FilteredSecondFactorMethods(new WordPressHookRegistrar))->all();
     $methods['sms']->verify(7, 'x');
 
     expect(array_keys($methods))->toBe(['sms', 'hardware_key-2'])
@@ -48,20 +49,20 @@ it('lists the registered methods by their identifier, the first one winning', fu
 it('refuses an identifier that is taken or malformed', function (string $id): void {
     registerMethods([new FakeSecondFactorMethod($id)]);
 
-    expect((new FilteredSecondFactorMethods)->all())->toBe([])
+    expect((new FilteredSecondFactorMethods(new WordPressHookRegistrar))->all())->toBe([])
         ->and((string) file_get_contents($this->log))->toContain('second factor method ignored: its identifier is invalid or taken');
 })->with(['', 'totp', 'email', 'recovery_codes', 'SMS', 'with space', "sms\n", str_repeat('a', 33)]);
 
 it('ignores what is not a list', function (): void {
     add_filter('pollora/portcullis/second_factor_methods', fn (): string => 'oops');
 
-    expect((new FilteredSecondFactorMethods)->all())->toBe([]);
+    expect((new FilteredSecondFactorMethods(new WordPressHookRegistrar))->all())->toBe([]);
 });
 
 it('passes on what a method answers', function (): void {
     $method = new FakeSecondFactorMethod;
     registerMethods([$method]);
-    $found = (new FilteredSecondFactorMethods)->find('sms');
+    $found = (new FilteredSecondFactorMethods(new WordPressHookRegistrar))->find('sms');
     assert($found !== null);
 
     expect($found->label())->toBe('Text message')
@@ -79,7 +80,7 @@ it('turns the failure of a method into a refusal, without logging what it said',
     $method = new FakeSecondFactorMethod;
     $method->broken = true;
     registerMethods([$method]);
-    $found = (new FilteredSecondFactorMethods)->find('sms');
+    $found = (new FilteredSecondFactorMethods(new WordPressHookRegistrar))->find('sms');
     assert($found !== null);
 
     expect($found->label())->toBe('sms')

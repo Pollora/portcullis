@@ -31,8 +31,9 @@ final class EnrolmentForms
      *
      * @param  int|null  $daysLeft  Days it can still be put off, `null` when it cannot.
      * @param  bool  $email  Whether codes by email can be chosen instead of an app.
+     * @param  array<string, string>  $methods  Added methods that can be chosen, label by identifier.
      */
-    public function intro(string $action, string $hidden, ?int $daysLeft, bool $email = false): string
+    public function intro(string $action, string $hidden, ?int $daysLeft, bool $email = false, array $methods = []): string
     {
         $text = __('Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…).', 'portcullis');
 
@@ -48,11 +49,19 @@ final class EnrolmentForms
                 .'<p style="margin:4px 0 8px;color:#646970">'.esc_html__('Weaker protection: whoever can read your mailbox can sign in.', 'portcullis').'</p>'
             : '';
 
+        $added = '';
+
+        foreach ($methods as $id => $label) {
+            /* translators: %s: name of a second factor method */
+            $added .= '<button type="submit" name="portcullis_do" value="method:'.esc_attr($id).'" class="button button-large"'.self::WIDE.'>'.esc_html(sprintf(__('Use %s instead', 'portcullis'), $label)).'</button>';
+        }
+
         return $this->form($action, $hidden, $this->progress(1)
             .self::HEADING.esc_html__('Protect your account', 'portcullis').'</h2>'
             .'<p style="margin-bottom:16px">'.esc_html($text).'</p>'
             .'<button type="submit" name="portcullis_do" value="start" class="button button-primary button-large"'.self::WIDE.'>'.esc_html__('Continue', 'portcullis').'</button>'
             .$byEmail
+            .$added
             .$later);
     }
 
@@ -95,13 +104,32 @@ final class EnrolmentForms
     }
 
     /**
+     * Step 2 for an added method: prove it works.
+     *
+     * @param  string  $prompt  What the method asks to do.
+     * @param  bool  $resends  Whether it can send again.
+     */
+    public function method(string $action, string $hidden, string $id, string $label, string $prompt, bool $resends): string
+    {
+        return $this->form($action, $hidden, $this->progress(2)
+            .self::HEADING.esc_html($label).'</h2>'
+            .'<p><label for="portcullis_code">'.esc_html($prompt).'</label>'
+            .'<input type="text" name="portcullis_code" id="portcullis_code" class="input" size="20" required autocomplete="one-time-code" autocapitalize="off" spellcheck="false" style="font-family:monospace;text-align:center"></p>'
+            .'<button type="submit" name="portcullis_do" value="method_confirm:'.esc_attr($id).'" class="button button-primary button-large"'.self::WIDE.'>'.esc_html__('Verify and continue', 'portcullis').'</button>'
+            .($resends
+                ? '<button type="submit" name="portcullis_do" value="method_resend:'.esc_attr($id).'" class="button button-large"'.self::WIDE.' formnovalidate>'.esc_html__('Send a new code', 'portcullis').'</button>'
+                : ''));
+    }
+
+    /**
      * Step 3: the recovery codes, shown this once.
      *
      * @param  list<string>  $codes
      * @param  string|null  $backUrl  Where "Done" leads; `null` to finish a sign-on instead.
      * @param  bool  $byEmail  Whether they stand in for emailed codes rather than for a phone.
+     * @param  string|null  $method  Name of the added method they stand in for.
      */
-    public function codes(string $action, string $hidden, array $codes, ?string $backUrl = null, bool $byEmail = false): string
+    public function codes(string $action, string $hidden, array $codes, ?string $backUrl = null, bool $byEmail = false, ?string $method = null): string
     {
         $list = '';
 
@@ -118,9 +146,12 @@ final class EnrolmentForms
 
         return $this->form($action, $hidden, $this->progress(3)
             .self::HEADING.esc_html__('Keep these recovery codes', 'portcullis').'</h2>'
-            .'<p>'.esc_html($byEmail
-                ? __('They sign you in when an email does not arrive. Each one works once. They will not be shown again.', 'portcullis')
-                : __('They sign you in if you lose your phone. Each one works once. They will not be shown again.', 'portcullis')).'</p>'
+            .'<p>'.esc_html(match (true) {
+                /* translators: %s: name of a second factor method */
+                $method !== null => sprintf(__('They sign you in when %s is not at hand. Each one works once. They will not be shown again.', 'portcullis'), $method),
+                $byEmail => __('They sign you in when an email does not arrive. Each one works once. They will not be shown again.', 'portcullis'),
+                default => __('They sign you in if you lose your phone. Each one works once. They will not be shown again.', 'portcullis'),
+            }).'</p>'
             .'<ul id="portcullis_codes" data-codes="'.esc_attr($text).'" style="list-style:none;margin:12px 0;text-align:center;line-height:1.8">'.$list.'</ul>'
             .'<p style="margin-bottom:16px"><button type="button" id="portcullis_copy" class="button" hidden>'.esc_html__('Copy', 'portcullis').'</button> '
             // Not esc_url(), which drops data: addresses; the content is encoded.

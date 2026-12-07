@@ -395,6 +395,74 @@ as the setting goes back to 0; shortening it shortens the trust already given.
 The browser keeps a random token in an `HttpOnly` cookie, the database only its
 hash; an account holds ten at most.
 
+#### Adding a method
+
+A plugin or a theme can add a second factor proven by something typed into one
+field: a code by SMS, a hardware token that types one. Implement
+`Pollora\Portcullis\Port\Out\SecondFactorMethod` and register it:
+
+```php
+use Pollora\Portcullis\Port\Out\SecondFactorMethod;
+
+add_filter('pollora/portcullis/second_factor_methods', function (array $methods): array {
+    $methods[] = new class implements SecondFactorMethod
+    {
+        public function id(): string
+        {
+            return 'sms';
+        }
+
+        public function label(): string
+        {
+            return 'Text message';
+        }
+
+        public function isAvailableFor(int $userId): bool
+        {
+            return get_user_meta($userId, 'phone', true) !== '';
+        }
+
+        public function prompt(int $userId, bool $again): string
+        {
+            // Called whenever the field is shown: keep the code already sent.
+            if ($again || get_transient('sms_code_'.$userId) === false) {
+                $code = (string) random_int(100000, 999999);
+                set_transient('sms_code_'.$userId, wp_hash($code), 600);
+                my_send_sms(get_user_meta($userId, 'phone', true), $code); // limit how often
+            }
+
+            return 'Type the code sent to your phone.';
+        }
+
+        public function canResend(): bool
+        {
+            return true;
+        }
+
+        public function verify(int $userId, string $answer): bool
+        {
+            $hash = get_transient('sms_code_'.$userId);
+
+            // Deleting says whether this request is the one that used the code up.
+            return is_string($hash) && hash_equals($hash, wp_hash($answer)) && delete_transient('sms_code_'.$userId);
+        }
+
+        public function forget(int $userId): void
+        {
+            delete_transient('sms_code_'.$userId);
+        }
+    };
+
+    return $methods;
+});
+```
+
+Registered methods are offered at setup next to the authenticator app, to the
+accounts `isAvailableFor()` accepts. Portcullis keeps which method an account
+uses, counts the wrong answers and hands out the recovery codes. Remove the code
+that registers a method and its accounts are still asked for a second step: they
+get in with a recovery code, or after `wp portcullis 2fa reset`.
+
 #### Codes by email
 
 Off by default, and **weaker than an app**: whoever reads the mailbox can sign in,
@@ -475,6 +543,7 @@ apart (`scope=second_factor user=12`).
 | `pollora/portcullis/second_factor_recovery_codes_renewed` | action | Receives the user ID. |
 | `pollora/portcullis/second_factor_locked_out` | action | Too many wrong codes. Receives the user ID, the timestamp the hold ends at and whether it is the long one. |
 | `pollora/portcullis/second_factor_reminder_sent` | action | An administrator reminded an account to set one up. Receives the user ID. |
+| `pollora/portcullis/second_factor_methods` | filter | Methods added to the second factor, see [Adding a method](#adding-a-method). Empty by default. |
 | `pollora/portcullis/second_factor_email` | filter | The email about to be sent (`to`, `subject`, `message`), with the event name and the user ID. Return `false` to send nothing. |
 
 Every adapter can be replaced through `Portcullis::boot()`: `SlugProviderPort`,

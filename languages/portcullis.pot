@@ -153,7 +153,13 @@ msgstr ""
 msgid "Your password"
 msgstr ""
 
+msgid "%s, or a recovery code"
+msgstr ""
+
 msgid "Code just sent to you by email, or a recovery code"
+msgstr ""
+
+msgid "A recovery code"
 msgstr ""
 
 msgid "Code of your authenticator app, or a recovery code"
@@ -250,6 +256,9 @@ msgstr ""
 msgid "Weaker protection: whoever can read your mailbox can sign in."
 msgstr ""
 
+msgid "Use %s instead"
+msgstr ""
+
 msgid "Protect your account"
 msgstr ""
 
@@ -293,6 +302,9 @@ msgid "Done"
 msgstr ""
 
 msgid "Keep these recovery codes"
+msgstr ""
+
+msgid "They sign you in when %s is not at hand. Each one works once. They will not be shown again."
 msgstr ""
 
 msgid "They sign you in when an email does not arrive. Each one works once. They will not be shown again."
@@ -411,6 +423,12 @@ msgstr ""
 msgid "Two-factor authentication is now off for your account."
 msgstr ""
 
+msgid "%s protects your account."
+msgstr ""
+
+msgid "Your second factor is not available on this site at the moment."
+msgstr ""
+
 msgid "Codes sent by email protect your account."
 msgstr ""
 
@@ -431,6 +449,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Ask for a code everywhere again"
+msgstr ""
+
+msgid "To change something, confirm with your second factor or a recovery code."
 msgstr ""
 
 msgid "To change something, type a code received by email or a recovery code."
@@ -484,6 +505,9 @@ msgid "If you are not signing in, someone knows your password: change it."
 msgstr ""
 
 msgid "Two-factor authentication is on"
+msgstr ""
+
+msgid "%s now protects your account."
 msgstr ""
 
 msgid "Codes sent by email now protect your account."

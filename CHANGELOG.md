@@ -4,6 +4,10 @@
 
 ### Added
 
+- Other second factors can be added with the
+  `pollora/portcullis/second_factor_methods` filter, by implementing
+  `SecondFactorMethod`. An account keeps being asked for a second step when its
+  method is no longer registered.
 - Groundwork for two-factor authentication: authenticator keys (RFC 6238),
   encrypted at rest, single-use recovery codes, and a lockout of their own after
   five wrong codes.

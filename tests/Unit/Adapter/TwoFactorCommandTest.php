@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\PortcullisCommand;
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\TwoFactorCommand;
+use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
 use Pollora\Portcullis\Tests\Support\CliHalt;
 use Pollora\Portcullis\Tests\Support\ExplodingAttemptStore;
+use Pollora\Portcullis\Tests\Support\FakeSecondFactorMethod;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
@@ -35,7 +38,7 @@ beforeEach(function (): void {
 
 function twoFactorCommand(InMemorySecondFactorStore $factors, SodiumSecretCipher $cipher, AttemptStorePort $attempts = new InMemoryAttemptStore, RecordingSecondFactorEvents $events = new RecordingSecondFactorEvents): TwoFactorCommand
 {
-    return new TwoFactorCommand($factors, $cipher, $attempts, new DeriveSubjects(TWO_FACTOR_CLI_SECRET), $events);
+    return new TwoFactorCommand($factors, $cipher, $attempts, new DeriveSubjects(TWO_FACTOR_CLI_SECRET), $events, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
 }
 
 it('says what an account has set up, found by ID, login or email', function (string $user): void {
@@ -99,6 +102,7 @@ it('registers under wp portcullis 2fa, and only under WP-CLI', function (): void
             new Pollora\Portcullis\Tests\Support\InMemoryAttemptStore,
             new Pollora\Portcullis\Application\Service\DeriveSubjects(str_repeat('a', 32)),
             new Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents,
+            new Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods(new Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar),
         );
         $command::register($command);
         echo count(WP_CLI::$commands), ' ';
@@ -160,4 +164,21 @@ it('lifts a lockout and keeps the second factor', function (): void {
 it('fails when the lockout cannot be lifted', function (): void {
     expect(fn () => twoFactorCommand($this->factors, $this->cipher, new ExplodingAttemptStore)->unlock(['camille']))
         ->toThrow(CliHalt::class, 'The attempt counter could not be cleared: ');
+});
+
+it('names the added method of an account, and says when it is not registered', function (): void {
+    $this->factors->enableMethod(7, 'sms');
+    twoFactorCommand($this->factors, $this->cipher)->status(['camille']);
+
+    expect(WP_CLI::$lines)->toContain('Added method:      sms, not registered.');
+
+    $method = new FakeSecondFactorMethod;
+    add_filter('pollora/portcullis/second_factor_methods', fn (): array => [$method]);
+    twoFactorCommand($this->factors, $this->cipher)->status(['camille']);
+
+    expect(WP_CLI::$lines)->toContain('Added method:      sms.');
+
+    twoFactorCommand($this->factors, $this->cipher)->reset(['camille']);
+
+    expect($method->heard)->toBe([['forget', 7, '']]);
 });

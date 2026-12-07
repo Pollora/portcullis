@@ -19,6 +19,7 @@ use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
+use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
@@ -82,10 +83,10 @@ beforeEach(function (): void {
 
     $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers): SecondFactorScreen {
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
-        $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails, new FilteredSecondFactorMethods);
-        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers))->register();
+        $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events)))->register();
 
-        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods);
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events));
     };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
@@ -1322,4 +1323,165 @@ it('lets nobody in when the added method fails', function (): void {
     ini_set('error_log', $previous);
 
     expect(Login::$cookies)->toBe([]);
+});
+
+/**
+ * An account that must set a second factor up, on a site with an added method.
+ */
+function offersAddedMethod(WP_User $user, InMemorySecondFactorStore $factors): FakeSecondFactorMethod
+{
+    mustEnrol($user, $factors);
+    $method = new FakeSecondFactorMethod;
+    add_filter('pollora/portcullis/second_factor_methods', fn (): array => [$method]);
+
+    return $method;
+}
+
+/**
+ * A button of the sign-on setup, with what is typed in the field.
+ */
+function pressDuringSignOn(?string $token, string $button, string $code = ''): string
+{
+    $_POST = ['portcullis_do' => $button, 'portcullis_code' => $code, 'portcullis_proof' => hash_hmac('sha256', 'second-factor', (string) $token)];
+    unset(Wp::$hooks['send_auth_cookies'], Wp::$hooks['set_auth_cookie'], Wp::$hooks['wp_login'][2]);
+    ob_start();
+
+    try {
+        do_action('login_form_portcullis_2fa');
+    } catch (ResponseSent) {
+    }
+
+    return (string) ob_get_clean();
+}
+
+it('offers an added method only to the accounts it is available for', function (): void {
+    $method = offersAddedMethod($this->user, $this->factors);
+    signOn($this->user);
+
+    expect(codeScreen())->toContain('value="method:sms"')->toContain('Use Text message instead');
+
+    $method->available = false;
+
+    expect(str_contains(codeScreen(), 'value="method:sms"'))->toBeFalse()
+        ->and(pressDuringSignOn($this->step->cookie, 'method_confirm:sms', 'open sesame'))->toContain('Protect your account')
+        ->and($this->factors->method(7))->toBeNull();
+});
+
+it('turns an added method on once it works, before opening the session', function (): void {
+    $method = offersAddedMethod($this->user, $this->factors);
+    signOn($this->user);
+    $token = $this->step->cookie;
+
+    expect(pressDuringSignOn($token, 'method:sms'))
+        ->toContain('Type the code sent to your phone.')
+        ->toContain('value="method_confirm:sms"')
+        ->toContain('value="method_resend:sms"')
+        ->and($method->heard)->toBe([['prompt', 7, false]]);
+
+    pressDuringSignOn($token, 'method_resend:sms');
+
+    expect($method->heard[1])->toBe(['prompt', 7, true]);
+
+    pressDuringSignOn($token, 'method_confirm:sms', 'wrong');
+
+    expect($this->factors->method(7))->toBeNull()->and(Login::$cookies)->toBe([]);
+
+    $codes = pressDuringSignOn($token, 'method_confirm:sms', 'open sesame');
+
+    expect($codes)->toContain('Keep these recovery codes')->toContain('when Text message is not at hand')
+        ->and($this->factors->method(7))->toBe('sms')
+        ->and($this->factors->recoveryCodeHashes(7))->toHaveCount(10)
+        ->and($this->events->heard)->toBe([['enabled with Text message', 7]])
+        ->and(Login::$cookies)->toBe([]);
+
+    pressDuringSignOn($token, 'finish');
+
+    expect(Login::$cookies)->toBe([[7, false]]);
+});
+
+it('locks the setup of an added method after too many wrong answers', function (): void {
+    $method = offersAddedMethod($this->user, $this->factors);
+    signOn($this->user);
+    $token = $this->step->cookie;
+
+    foreach (range(1, 6) as $ignored) {
+        pressDuringSignOn($token, 'method_confirm:sms', 'wrong');
+    }
+
+    $method->heard = [];
+    pressDuringSignOn($token, 'method_confirm:sms', 'open sesame');
+
+    expect($method->heard)->toBe([])
+        ->and($this->factors->method(7))->toBeNull()
+        ->and(Login::$screens[count(Login::$screens) - 1][2])->toContain('portcullis_locked_out');
+});
+
+it('sets an added method up from the account screen, behind the password', function (): void {
+    $method = offersAddedMethod($this->user, $this->factors);
+    signedIn($this->user);
+
+    expect(security())->toContain('value="start_method:sms"');
+
+    security(['portcullis_do' => 'start_method:sms', 'portcullis_password' => 'wrong']);
+    security(['portcullis_do' => 'method_confirm:sms', 'portcullis_code' => 'open sesame']);
+
+    expect($this->factors->method(7))->toBeNull()->and($method->heard)->toBe([]);
+
+    $page = security(['portcullis_do' => 'start_method:sms', 'portcullis_password' => 's3cret']);
+    $mark = markOf($page);
+
+    expect($page)->toContain('Type the code sent to your phone.');
+
+    security(['portcullis_do' => 'method_confirm:sms', 'portcullis_mark' => $mark, 'portcullis_code' => 'wrong']);
+
+    expect(lastErrors())->toBe(['portcullis_rejected']);
+
+    expect(security(['portcullis_do' => 'method_confirm:gone', 'portcullis_mark' => $mark]))->toContain('portcullis_password');
+
+    $codes = security(['portcullis_do' => 'method_confirm:sms', 'portcullis_mark' => $mark, 'portcullis_code' => 'open sesame']);
+
+    expect($codes)->toContain('portcullis_codes')->and($this->factors->method(7))->toBe('sms');
+});
+
+it('manages an account using an added method', function (): void {
+    signedIn($this->user);
+    $method = usesAddedMethod($this->user, $this->factors);
+
+    expect(security())->toContain('Text message protects your account.')->toContain('value="send"')->toContain('value="app"')
+        ->and($method->heard)->toBe([]);
+
+    security(['portcullis_do' => 'send']);
+
+    expect($method->heard)->toBe([['prompt', 7, true]])->and(lastErrors())->toBe(['portcullis_sent']);
+
+    expect(security(['portcullis_do' => 'codes', 'portcullis_code' => 'open sesame']))->toContain('when Text message is not at hand');
+
+    security(['portcullis_do' => 'disable', 'portcullis_code' => 'open sesame']);
+
+    expect($this->factors->hasSecondFactor(7))->toBeFalse()
+        ->and($method->heard[count($method->heard) - 1])->toBe(['forget', 7, '']);
+});
+
+it('tells a method to forget an account that moves to an authenticator app', function (): void {
+    signedIn($this->user);
+    $method = usesAddedMethod($this->user, $this->factors);
+
+    $mark = markOf(security(['portcullis_do' => 'app', 'portcullis_code' => 'open sesame']));
+    $secret = TotpSecret::fromBase32((new SodiumSecretCipher(LOGIN_SECRET))->open((string) $this->factors->candidate(7), 7));
+    security(['portcullis_do' => 'confirm', 'portcullis_mark' => $mark, 'portcullis_code' => Totp::codeAt($secret, intdiv($this->clock->now(), 30))]);
+
+    expect($this->factors->method(7))->toBeNull()
+        ->and($this->factors->totpSecret(7))->not->toBeNull()
+        ->and($method->heard[count($method->heard) - 1])->toBe(['forget', 7, '']);
+});
+
+it('says so when the method of the account is no longer there', function (): void {
+    signedIn($this->user);
+    $this->factors->enableMethod(7, 'gone');
+
+    $html = security();
+
+    expect($html)->toContain('Your second factor is not available on this site at the moment.')
+        ->toContain('value="app"')
+        ->and(str_contains($html, 'value="send"'))->toBeFalse();
 });

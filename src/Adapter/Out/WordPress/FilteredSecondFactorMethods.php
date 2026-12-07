@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Adapter\Out\WordPress;
 
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
+use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\SecondFactorMethod;
 use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Throwable;
@@ -18,9 +19,11 @@ final class FilteredSecondFactorMethods implements SecondFactorMethodsPort
 {
     public const string FILTER = 'pollora/portcullis/second_factor_methods';
 
+    public function __construct(private readonly HookRegistrarPort $hooks) {}
+
     public function all(): array
     {
-        $registered = apply_filters(self::FILTER, []);
+        $registered = $this->hooks->applyFilters(self::FILTER, []);
         $methods = [];
 
         foreach (is_array($registered) ? $registered : [] as $method) {

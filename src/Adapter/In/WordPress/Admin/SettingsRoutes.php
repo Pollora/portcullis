@@ -133,6 +133,10 @@ final class SettingsRoutes
             $this->emails?->send($user->ID);
         }
 
+        if (! $this->verify->isLockedOut($user->ID)) {
+            $this->view->addedMethod($user)?->prompt($user->ID, false);
+        }
+
         if ($proof === '') {
             return PolicyRefusal::ConfirmationNeeded;
         }

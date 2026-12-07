@@ -155,8 +155,14 @@ msgstr "Configurez votre propre second facteur avant de l’imposer à votre rô
 msgid "Your password"
 msgstr "Votre mot de passe"
 
+msgid "%s, or a recovery code"
+msgstr "%s, ou un code de secours"
+
 msgid "Code just sent to you by email, or a recovery code"
 msgstr "Code qui vient de vous être envoyé par e-mail, ou code de secours"
+
+msgid "A recovery code"
+msgstr "Un code de secours"
 
 msgid "Code of your authenticator app, or a recovery code"
 msgstr "Code de votre application d’authentification, ou code de secours"
@@ -252,6 +258,9 @@ msgstr "Plutôt recevoir les codes par e-mail"
 msgid "Weaker protection: whoever can read your mailbox can sign in."
 msgstr "Protection plus faible : qui peut lire votre boîte aux lettres peut se connecter."
 
+msgid "Use %s instead"
+msgstr "Utiliser plutôt %s"
+
 msgid "Protect your account"
 msgstr "Protégez votre compte"
 
@@ -296,6 +305,9 @@ msgstr "Terminé"
 
 msgid "Keep these recovery codes"
 msgstr "Gardez ces codes de secours"
+
+msgid "They sign you in when %s is not at hand. Each one works once. They will not be shown again."
+msgstr "Ils vous connectent quand %s n’est pas sous la main. Chacun ne sert qu’une fois. Ils ne seront plus affichés."
 
 msgid "They sign you in when an email does not arrive. Each one works once. They will not be shown again."
 msgstr "Ils vous permettent d’entrer quand un e-mail n’arrive pas. Chacun ne sert qu’une fois. Ils ne seront plus affichés."
@@ -413,6 +425,12 @@ msgstr "Un code sera de nouveau demandé sur chaque navigateur."
 msgid "Two-factor authentication is now off for your account."
 msgstr "La double authentification est maintenant désactivée pour votre compte."
 
+msgid "%s protects your account."
+msgstr "%s protège votre compte."
+
+msgid "Your second factor is not available on this site at the moment."
+msgstr "Votre second facteur est indisponible sur ce site pour le moment."
+
 msgid "Codes sent by email protect your account."
 msgstr "Des codes envoyés par e-mail protègent votre compte."
 
@@ -434,6 +452,9 @@ msgstr[1] "%d navigateurs de confiance."
 
 msgid "Ask for a code everywhere again"
 msgstr "Redemander un code partout"
+
+msgid "To change something, confirm with your second factor or a recovery code."
+msgstr "Pour modifier quelque chose, confirmez avec votre second facteur ou un code de secours."
 
 msgid "To change something, type a code received by email or a recovery code."
 msgstr "Pour modifier quelque chose, saisissez un code reçu par e-mail ou un code de secours."
@@ -487,6 +508,9 @@ msgstr "Si vous n’êtes pas en train de vous connecter, quelqu’un connaît v
 
 msgid "Two-factor authentication is on"
 msgstr "La double authentification est activée"
+
+msgid "%s now protects your account."
+msgstr "%s protège désormais votre compte."
 
 msgid "Codes sent by email now protect your account."
 msgstr "Des codes envoyés par e-mail protègent désormais votre compte."

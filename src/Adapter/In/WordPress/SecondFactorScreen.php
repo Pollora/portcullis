@@ -7,6 +7,7 @@ namespace Pollora\Portcullis\Adapter\In\WordPress;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
+use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
@@ -51,6 +52,7 @@ final class SecondFactorScreen
         private readonly EnrolEmail $enrolEmail,
         private readonly TrustedBrowsers $browsers,
         private readonly SecondFactorMethodsPort $methods,
+        private readonly EnrolMethod $enrolMethod,
     ) {}
 
     public function register(): void
@@ -219,6 +221,13 @@ final class SecondFactorScreen
             $this->enrolByEmail($user, $login, $token, $hidden, $asked);
         }
 
+        $offered = $this->enrolMethod->offeredTo($user->ID);
+        [$step, $id] = explode(':', $asked, 2) + [1 => ''];
+
+        if (str_starts_with($step, 'method') && isset($offered[$id])) {
+            $this->enrolWithMethod($user, $login, $token, $hidden, $step, $offered[$id]);
+        }
+
         if ($asked === 'confirm') {
             $code = $_POST['portcullis_code'] ?? null;
             $codes = $this->enrol->confirm($user->ID, is_string($code) ? trim(wp_unslash($code)) : '');
@@ -242,7 +251,41 @@ final class SecondFactorScreen
             }
         }
 
-        $this->draw($this->enrolment->intro($this->url(), $hidden, $postponable ? $this->requirement->daysLeft($user->ID) : null, $this->requirement->offersEmail()), $errors, $login);
+        $this->draw($this->enrolment->intro($this->url(), $hidden, $postponable ? $this->requirement->daysLeft($user->ID) : null, $this->requirement->offersEmail(), array_map(static fn (SecondFactorMethod $method): string => $method->label(), $offered)), $errors, $login);
+    }
+
+    private function enrolWithMethod(WP_User $user, PendingLogin $login, string $token, string $hidden, string $step, SecondFactorMethod $method): never
+    {
+        $errors = new WP_Error;
+
+        if ($step === 'method_confirm') {
+            $answer = $_POST['portcullis_code'] ?? null;
+            $answer = is_string($answer) ? trim(wp_unslash($answer)) : '';
+            $codes = null;
+            $outcome = $this->verify->counted($user->ID, function () use ($user, $method, $answer, &$codes): bool {
+                $codes = $this->enrolMethod->confirm($user->ID, $method, $answer);
+
+                return $codes !== null;
+            });
+
+            if ($codes !== null) {
+                // Sessions opened with the password alone end here.
+                WP_Session_Tokens::get_instance($user->ID)->destroy_all();
+                $this->pending->markEnrolled($token, $login);
+                $this->draw($this->enrolment->codes($this->url(), $hidden, $codes, null, false, $method->label()), $errors, $login);
+            }
+
+            if ($outcome === SecondFactorOutcome::LockedOut) {
+                status_header(429);
+                $errors->add('portcullis_locked_out', __('Too many wrong codes. Wait 15 minutes before trying again.', 'portcullis'));
+            } else {
+                $errors->add('portcullis_rejected', __('That code is not valid.', 'portcullis'));
+            }
+        }
+
+        $prompt = $this->verify->isLockedOut($user->ID) ? '' : $method->prompt($user->ID, $step === 'method_resend');
+
+        $this->draw($this->enrolment->method($this->url(), $hidden, $method->id(), $method->label(), $prompt, $method->canResend()), $errors, $login);
     }
 
     private function enrolByEmail(WP_User $user, PendingLogin $login, string $token, string $hidden, string $asked): never

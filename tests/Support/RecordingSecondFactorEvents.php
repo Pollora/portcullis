@@ -15,8 +15,14 @@ final class RecordingSecondFactorEvents implements SecondFactorEventsPort
     /** @var list<int> Accounts whose reminder cannot leave. */
     public array $undeliverable = [];
 
-    public function enabled(int $userId, bool $byEmail = false): void
+    public function enabled(int $userId, bool $byEmail = false, ?string $method = null): void
     {
+        if ($method !== null) {
+            $this->heard[] = ['enabled with '.$method, $userId];
+
+            return;
+        }
+
         $this->heard[] = $byEmail ? ['enabled by email', $userId] : ['enabled', $userId];
     }
 
