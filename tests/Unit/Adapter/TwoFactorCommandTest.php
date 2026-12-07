@@ -138,3 +138,22 @@ it('lifts the second factor lockout along with the login one', function (): void
         expect($attempts->lockedUntil([$subject], 100))->toBeNull();
     }
 });
+
+it('lifts a lockout and keeps the second factor', function (): void {
+    $attempts = new InMemoryAttemptStore;
+    $subject = (new DeriveSubjects(TWO_FACTOR_CLI_SECRET))->forSecondFactor(7);
+    $attempts->recordFailure($subject, 100, 1000);
+    $attempts->lock($subject, 500, 1, false);
+    $this->factors->saveTotp(7, 'v1:sealed', 1);
+
+    twoFactorCommand($this->factors, $this->cipher, $attempts)->unlock(['camille']);
+
+    expect($attempts->lockedUntil([$subject], 100))->toBeNull()
+        ->and($this->factors->totpSecret(7))->toBe('v1:sealed')
+        ->and(WP_CLI::$successes)->toBe(['Wrong codes of camille forgotten.']);
+});
+
+it('fails when the lockout cannot be lifted', function (): void {
+    expect(fn () => twoFactorCommand($this->factors, $this->cipher, new ExplodingAttemptStore)->unlock(['camille']))
+        ->toThrow(CliHalt::class, 'The attempt counter could not be cleared: ');
+});

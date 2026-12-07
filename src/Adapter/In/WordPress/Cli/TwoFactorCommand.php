@@ -78,6 +78,38 @@ final class TwoFactorCommand
     }
 
     /**
+     * Lifts the lockout of an account that typed too many wrong codes.
+     *
+     * Works when the brute-force protection is off, which the second factor
+     * lockout does not depend on.
+     *
+     * ## OPTIONS
+     *
+     * <user>
+     * : A user ID, login or email address.
+     *
+     * ## EXAMPLES
+     *
+     *     wp portcullis 2fa unlock admin
+     *
+     * @subcommand unlock
+     *
+     * @param  list<string>  $args  Positional arguments.
+     */
+    public function unlock(array $args): void
+    {
+        $user = $this->user($args[0] ?? '');
+
+        try {
+            $this->clearAttempts($user->ID);
+        } catch (RuntimeException $runtimeException) {
+            WP_CLI::error('The attempt counter could not be cleared: '.$runtimeException->getMessage());
+        }
+
+        WP_CLI::success(sprintf('Wrong codes of %s forgotten.', $user->user_login));
+    }
+
+    /**
      * Removes the second factor of an account, which then logs in with its password alone.
      *
      * ## OPTIONS
@@ -100,12 +132,17 @@ final class TwoFactorCommand
         $this->factors->forget($user->ID);
 
         try {
-            (new ClearAttempts($this->attempts))->clear([$this->subjects->forSecondFactor($user->ID)]);
+            $this->clearAttempts($user->ID);
         } catch (RuntimeException $runtimeException) {
             WP_CLI::warning('The attempt counter could not be cleared: '.$runtimeException->getMessage());
         }
 
         WP_CLI::success(sprintf('Second factor of %s removed.', $user->user_login));
+    }
+
+    private function clearAttempts(int $userId): void
+    {
+        (new ClearAttempts($this->attempts))->clear([$this->subjects->forSecondFactor($userId)]);
     }
 
     private function user(string $value): WP_User

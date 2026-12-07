@@ -11,7 +11,8 @@
   its code on the login screen, and gets no session before it. The main password
   is refused over XML-RPC, REST and AJAX for such an account; application
   passwords keep working. Off by default.
-- `wp portcullis 2fa status <user>` and `wp portcullis 2fa reset <user>`.
+- `wp portcullis 2fa status <user>`, `wp portcullis 2fa unlock <user>` and
+  `wp portcullis 2fa reset <user>`.
 - `wp portcullis unlock` also lifts a second factor lockout.
 
 ### Changed
