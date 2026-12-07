@@ -66,6 +66,21 @@ msgstr ""
 msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
 msgstr ""
 
+msgid "Code of your authenticator app, or a recovery code"
+msgstr ""
+
+msgid "Your password"
+msgstr ""
+
+msgid "This lowers the protection of the site: confirm it is you."
+msgstr ""
+
+msgid "That is not right. Nothing was saved."
+msgstr ""
+
+msgid "Too many wrong answers. Wait before trying again."
+msgstr ""
+
 msgid "This setting is decided by the environment or the configuration file."
 msgstr ""
 
@@ -266,9 +281,6 @@ msgid "That password is not right."
 msgstr ""
 
 msgid "Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes."
-msgstr ""
-
-msgid "Your password"
 msgstr ""
 
 msgid "Set it up"

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Application\Service;
 
+use Closure;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
 use Pollora\Portcullis\Domain\Model\PolicyRefusal;
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
@@ -13,6 +14,8 @@ use Pollora\Portcullis\Port\Out\TwoFactorSettingsWriterPort;
  * Applies what the administration asks to change, or refuses all of it.
  *
  * Nothing the screen greys out is trusted: a locked setting is refused here.
+ * A session alone does not lower the protection: turning it off, sparing a role
+ * or lengthening the grace asks for a proof of who is saving.
  */
 final class ChangeTwoFactorPolicy
 {
@@ -28,10 +31,12 @@ final class ChangeTwoFactorPolicy
      * @param  list<string>  $ownRoles  Roles of the person saving.
      * @param  bool  $protected  Whether that person already has a second factor.
      * @param  list<string>  $knownRoles  Roles of the installation.
+     * @param  Closure(): (PolicyRefusal|null)  $confirm  Asked only when the protection is lowered, once
+     *                                                    everything else is accepted; `null` when proven.
      *
      * @throws RefusedPolicyChangeException
      */
-    public function change(array $changes, array $ownRoles, bool $protected, array $knownRoles): void
+    public function change(array $changes, array $ownRoles, bool $protected, array $knownRoles, Closure $confirm): void
     {
         if ($changes === []) {
             return;
@@ -59,14 +64,25 @@ final class ChangeTwoFactorPolicy
             } elseif ($key === ResolveTwoFactorPolicy::REQUIRED_ROLES) {
                 $roles = $save[$key] = $this->roles($value, $current->policy->requiredRoles, $knownRoles);
             } else {
-                $save[$key] = $this->days($value);
+                $save[ResolveTwoFactorPolicy::GRACE_DAYS] = $this->days($value);
             }
         }
+
+        $days = $save[ResolveTwoFactorPolicy::GRACE_DAYS] ?? $current->policy->graceDays;
+        $lowers = $current->policy->enabled && (! $enabled
+            || array_diff(array_intersect($current->policy->requiredRoles, $knownRoles), $roles) !== []
+            || $days > $current->policy->graceDays);
 
         $next = new TwoFactorPolicy($enabled, $roles);
 
         if (! $protected && ! $current->policy->requires($ownRoles) && $next->requires($ownRoles)) {
             throw new RefusedPolicyChangeException(PolicyRefusal::WouldRequireYouFirst, ResolveTwoFactorPolicy::REQUIRED_ROLES);
+        }
+
+        $refusal = $lowers ? $confirm() : null;
+
+        if ($refusal instanceof PolicyRefusal) {
+            throw new RefusedPolicyChangeException($refusal);
         }
 
         $this->writer->save($save);

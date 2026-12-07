@@ -200,7 +200,7 @@ final class Portcullis
         $policy = self::twoFactorPolicy($registrar);
 
         self::bootTwoFactorLogin($policy, $store, $registrar);
-        self::bootSettingsScreen($policy, $throttleSettings, $provider, $registrar);
+        self::bootSettingsScreen($policy, $throttleSettings, $provider, $store, $registrar);
         self::bootTwoFactorCommand($store, $registrar);
     }
 
@@ -212,11 +212,17 @@ final class Portcullis
         ResolveTwoFactorPolicy $policy,
         ThrottleSettingsPort $throttleSettings,
         SlugProviderPort $provider,
+        ?AttemptStorePort $store,
         HookRegistrarPort $registrar,
     ): void {
-        $view = new SettingsView($policy, new WordPressAccountDirectory, new UserMetaSecondFactorStore, $throttleSettings, $provider);
+        $factors = new UserMetaSecondFactorStore;
+        $view = new SettingsView($policy, new WordPressAccountDirectory, $factors, $throttleSettings, $provider);
+        $store ??= self::defaultAttemptStore();
+        $verify = $store instanceof AttemptStorePort
+            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), new WordPressRecoveryCodeHasher, $store, self::secondFactorSubjects(), new SystemClock, new WordPressSecondFactorEvents($registrar))
+            : null;
 
-        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar))->register();
+        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar, $verify))->register();
         (new SettingsPage($registrar, static function (): never {
             exit;
         }))->register();

@@ -8,19 +8,26 @@ use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsRoutes;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsView;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
+use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\StoredTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressAccountDirectory;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\InvalidThrottlePolicyException;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Domain\Model\ThrottleSettings;
 use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
 use Pollora\Portcullis\Tests\Support\Admin;
+use Pollora\Portcullis\Tests\Support\FrozenClock;
+use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySlugProvider;
 use Pollora\Portcullis\Tests\Support\Login;
+use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 use Pollora\Portcullis\Tests\Support\ResponseSent;
 use Pollora\Portcullis\Tests\Support\Wp;
 
@@ -151,12 +158,25 @@ it('reports the other protections', function (bool $throttled, bool $broken, ?st
     'rejected configuration' => [true, true, 'wp-admin', [[true, 'Active', '4 failures from an address lock it for 20 mins.'], [false, 'Not set up', 'Set with PORTCULLIS_LOGIN_SLUG.']]],
 ]);
 
+function confirming(): VerifySecondFactor
+{
+    return new VerifySecondFactor(
+        new UserMetaSecondFactorStore,
+        SodiumSecretCipher::fromEnvironment(),
+        new WordPressRecoveryCodeHasher,
+        new InMemoryAttemptStore,
+        new DeriveSubjects(str_repeat('s', 32)),
+        new FrozenClock(1_000_000),
+        new RecordingSecondFactorEvents,
+    );
+}
+
 /**
  * @param  array<string, mixed>  $file
  */
-function settingsRoutes(array $file = []): SettingsRoutes
+function settingsRoutes(array $file = [], bool $verify = true): SettingsRoutes
 {
-    return new SettingsRoutes(settingsView($file), new ChangeTwoFactorPolicy(resolver($file), new StoredTwoFactorSettings), new WordPressHookRegistrar);
+    return new SettingsRoutes(settingsView($file), new ChangeTwoFactorPolicy(resolver($file), new StoredTwoFactorSettings), new WordPressHookRegistrar, $verify ? confirming() : null);
 }
 
 it('declares its two routes behind the permission check, out of the index', function (): void {
@@ -342,3 +362,60 @@ it('says whether the second step is on when there is nobody to count', function 
 
     expect($status)->toHaveKey('title', $title)->toHaveKey('detail');
 })->with([[true, 'The second step is on'], [false, 'The second step is off']]);
+
+it('lowers the protection only with the password of who has no second factor', function (): void {
+    $user = account(1);
+    $user->user_pass = password_hash(wp_slash("o'hara"), PASSWORD_BCRYPT);
+    Login::$currentUser = 1;
+    update_option('portcullis_two_factor', ['enabled' => true]);
+    $routes = settingsRoutes();
+
+    $asked = $routes->save(posting(['enabled' => false]));
+    $wrong = $routes->save(posting(['enabled' => false, 'confirmation' => 'nope']));
+    assert($asked instanceof WP_Error && $wrong instanceof WP_Error);
+
+    expect($asked->errors['portcullis_confirm'][0])->toContain('confirm it is you')
+        ->and($wrong->errors['portcullis_confirm'][0])->toContain('not right')
+        ->and(get_option('portcullis_two_factor'))->toBe(['enabled' => true]);
+
+    $routes->save(posting(['enabled' => false, 'confirmation' => " o'hara "]));
+
+    expect(get_option('portcullis_two_factor'))->toBe(['enabled' => false]);
+});
+
+it('stops answering after too many wrong proofs', function (): void {
+    Login::$currentUser = account(1)->ID;
+    update_option('portcullis_two_factor', ['enabled' => true]);
+    $routes = settingsRoutes();
+
+    foreach (range(1, 5) as $attempt) {
+        $routes->save(posting(['enabled' => false, 'confirmation' => 'nope'.$attempt]));
+    }
+
+    $answer = $routes->save(posting(['enabled' => false, 'confirmation' => 'nope']));
+    assert($answer instanceof WP_Error);
+
+    expect($answer->errors['portcullis_confirm'][0])->toContain('Too many');
+});
+
+it('asks a code of who has a second factor, and does not take the password for it', function (): void {
+    $user = account(1, 'administrator', true);
+    $user->user_pass = password_hash('secret', PASSWORD_BCRYPT);
+    Login::$currentUser = 1;
+    update_option('portcullis_two_factor', ['enabled' => true]);
+
+    $answer = settingsRoutes()->save(posting(['enabled' => false, 'confirmation' => 'secret']));
+
+    expect($answer)->toBeInstanceOf(WP_Error::class)
+        ->and(settingsView()->data($user))->toHaveKey('me.proof.secret', false)
+        ->and(settingsView()->data(account(2)))->toHaveKey('me.proof.secret', true);
+});
+
+it('accepts nothing when wrong answers cannot be counted', function (): void {
+    Login::$currentUser = account(1)->ID;
+    update_option('portcullis_two_factor', ['enabled' => true]);
+
+    $answer = settingsRoutes(verify: false)->save(posting(['enabled' => false, 'confirmation' => 'x']));
+
+    expect($answer)->toBeInstanceOf(WP_Error::class)->and(get_option('portcullis_two_factor'))->toBe(['enabled' => true]);
+});

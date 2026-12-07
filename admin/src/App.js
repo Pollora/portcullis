@@ -22,6 +22,7 @@ export default function App( { strings } ) {
 	const [ form, setForm ] = useState( null );
 	const [ saving, setSaving ] = useState( false );
 	const [ feedback, setFeedback ] = useState( null );
+	const [ proof, setProof ] = useState( null );
 
 	const show = ( answer ) => {
 		setView( answer );
@@ -45,17 +46,31 @@ export default function App( { strings } ) {
 
 	const { settings, adoption, status, me, protections } = view;
 	const pending = changes( settings, form );
-	const set = ( key, value ) => setForm( { ...form, [ key ]: value } );
+	const set = ( key, value ) => {
+		setForm( { ...form, [ key ]: value } );
+		setProof( null );
+		setFeedback( null );
+	};
 
 	const save = ( event ) => {
 		event.preventDefault();
 		setSaving( true );
 		setFeedback( null );
-		apiFetch( { path: PATH, method: 'POST', data: pending } )
-			.then( ( answer ) => {
-				show( answer );
-				setFeedback( { status: 'success', text: strings.saved } );
-			}, fail )
+		apiFetch( { path: PATH, method: 'POST', data: proof === null ? pending : { ...pending, confirmation: proof } } )
+			.then(
+				( answer ) => {
+					show( answer );
+					setProof( null );
+					setFeedback( { status: 'success', text: strings.saved } );
+				},
+				( error ) => {
+					// The server decides what lowers the protection, and then asks who is saving.
+					if ( error.code === 'portcullis_confirm' ) {
+						setProof( '' );
+					}
+					fail( error );
+				}
+			)
 			.finally( () => setSaving( false ) );
 	};
 
@@ -141,6 +156,18 @@ export default function App( { strings } ) {
 							<Notice status={ feedback.status } isDismissible={ false }>
 								{ feedback.text }
 							</Notice>
+						) }
+						{ proof !== null && (
+							<TextControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								className="portcullis-days portcullis-proof"
+								type={ me.proof.secret ? 'password' : 'text' }
+								autoComplete={ me.proof.secret ? 'current-password' : 'one-time-code' }
+								label={ me.proof.label }
+								value={ proof }
+								onChange={ setProof }
+							/>
 						) }
 						<Button __next40pxDefaultSize variant="primary" type="submit" isBusy={ saving } disabled={ saving || Object.keys( pending ).length === 0 }>
 							{ strings.save }

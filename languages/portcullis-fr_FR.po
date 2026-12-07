@@ -68,6 +68,21 @@ msgstr "Un mot de passe suffit pour se connecter. Activez-la, configurez le vôt
 msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
 msgstr "Vous n’avez pas encore de second facteur. Configurez d’abord le vôtre : vous ne pourrez l’imposer à votre propre rôle qu’ensuite."
 
+msgid "Code of your authenticator app, or a recovery code"
+msgstr "Code de votre application d’authentification, ou code de secours"
+
+msgid "Your password"
+msgstr "Votre mot de passe"
+
+msgid "This lowers the protection of the site: confirm it is you."
+msgstr "Ce changement affaiblit la protection du site : confirmez que c’est bien vous."
+
+msgid "That is not right. Nothing was saved."
+msgstr "La saisie est incorrecte. Rien n’a été enregistré."
+
+msgid "Too many wrong answers. Wait before trying again."
+msgstr "Trop de réponses incorrectes. Patientez avant de réessayer."
+
 msgid "This setting is decided by the environment or the configuration file."
 msgstr "Ce réglage est fixé par l’environnement ou le fichier de configuration."
 
@@ -269,9 +284,6 @@ msgstr "Ce mot de passe est incorrect."
 
 msgid "Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes."
 msgstr "Ajoutez une seconde vérification à la connexion avec une application d'authentification sur votre téléphone. Comptez 2 minutes."
-
-msgid "Your password"
-msgstr "Votre mot de passe"
 
 msgid "Set it up"
 msgstr "Configurer"

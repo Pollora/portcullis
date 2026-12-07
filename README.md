@@ -168,6 +168,13 @@ cannot be reached with an application password. Nobody can require a second
 factor for their own role before having one: turn it on, set yours up, then add
 the role.
 
+A session alone does not lower the protection. Turning the second step off,
+removing a required role or lengthening the grace period asks for a code of the
+person saving, or their password when they have no second factor, under the same
+limit of wrong answers as the sign-in. This covers the screen: code and plugins
+that write the option are not stopped. Settings written in the environment or the
+file cannot be changed from the screen at all.
+
 #### Where the policy is written
 
 The three settings above (not the secret) can also be written in a file. On

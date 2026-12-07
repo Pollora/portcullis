@@ -85,12 +85,17 @@ function refusalOf(Closure $change): array
 
 const KNOWN = ['administrator', 'editor'];
 
+function proven(): null
+{
+    return null;
+}
+
 it('saves what it is given, and nothing for nothing', function (): void {
     $database = new RememberingSettings;
     $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database);
 
-    $change->change([], ['administrator'], false, KNOWN);
-    $change->change(['enabled' => true, 'require_roles' => ['editor', 'editor'], 'grace_days' => '3'], ['administrator'], false, KNOWN);
+    $change->change([], ['administrator'], false, KNOWN, proven(...));
+    $change->change(['enabled' => true, 'require_roles' => ['editor', 'editor'], 'grace_days' => '3'], ['administrator'], false, KNOWN, proven(...));
 
     expect($database->saved)->toBe([['enabled' => true, 'require_roles' => ['editor'], 'grace_days' => 3]]);
 });
@@ -98,7 +103,7 @@ it('saves what it is given, and nothing for nothing', function (): void {
 it('accepts a grace from none to a year', function (mixed $days, int $saved): void {
     $database = new RememberingSettings;
 
-    (new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database))->change(['grace_days' => $days], [], false, KNOWN);
+    (new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database))->change(['grace_days' => $days], [], false, KNOWN, proven(...));
 
     expect($database->saved)->toBe([['grace_days' => $saved]]);
 })->with([[0, 0], [365, 365], ['0', 0]]);
@@ -107,7 +112,7 @@ it('refuses what it cannot use, and saves none of the rest', function (array $ch
     $database = new RememberingSettings;
     $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database);
 
-    expect(refusalOf(fn () => $change->change(['grace_days' => 2] + $changes, [], false, KNOWN)))->toBe([$reason, $setting])
+    expect(refusalOf(fn () => $change->change(['grace_days' => 2] + $changes, [], false, KNOWN, proven(...))))->toBe([$reason, $setting])
         ->and($database->saved)->toBe([]);
 })->with([
     [['enabled' => 'yes'], PolicyRefusal::UnusableValue, 'enabled'],
@@ -122,21 +127,21 @@ it('refuses a grace out of bounds', function (mixed $days): void {
     $database = new RememberingSettings;
     $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database);
 
-    expect(refusalOf(fn () => $change->change(['grace_days' => $days], [], false, KNOWN)))->toBe([PolicyRefusal::UnusableValue, 'grace_days']);
+    expect(refusalOf(fn () => $change->change(['grace_days' => $days], [], false, KNOWN, proven(...))))->toBe([PolicyRefusal::UnusableValue, 'grace_days']);
 })->with([[-1], [366], ['1000'], ['2 days'], [''], [1.5], [null]]);
 
 it('refuses a setting the file decides, whatever the screen sent', function (string $key, mixed $value): void {
     $database = new RememberingSettings;
     $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([fileFixing([$key => $value]), $database]), $database);
 
-    expect(refusalOf(fn () => $change->change([$key => $value], [], true, KNOWN)))->toBe([PolicyRefusal::Locked, $key])
+    expect(refusalOf(fn () => $change->change([$key => $value], [], true, KNOWN, proven(...))))->toBe([PolicyRefusal::Locked, $key])
         ->and($database->saved)->toBe([]);
 })->with([['enabled', false], ['require_roles', []], ['grace_days', 1]]);
 
 it('drops a required role that no longer exists', function (): void {
     $database = new RememberingSettings(['require_roles' => ['gone']]);
 
-    (new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database))->change(['require_roles' => ['gone', 'editor']], [], false, KNOWN);
+    (new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database))->change(['require_roles' => ['gone', 'editor']], [], false, KNOWN, proven(...));
 
     expect($database->saved)->toBe([['require_roles' => ['editor']]]);
 });
@@ -145,10 +150,10 @@ it('does not let someone without a second factor require it of themselves', func
     $database = new RememberingSettings($stored);
     $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database);
 
-    expect(refusalOf(fn () => $change->change($changes, ['administrator'], false, KNOWN)))->toBe([PolicyRefusal::WouldRequireYouFirst, 'require_roles'])
+    expect(refusalOf(fn () => $change->change($changes, ['administrator'], false, KNOWN, proven(...))))->toBe([PolicyRefusal::WouldRequireYouFirst, 'require_roles'])
         ->and($database->saved)->toBe([]);
 
-    $change->change($changes, ['administrator'], true, KNOWN);
+    $change->change($changes, ['administrator'], true, KNOWN, proven(...));
 
     expect($database->saved)->toBe([$changes]);
 })->with([
@@ -160,7 +165,39 @@ it('does not let someone without a second factor require it of themselves', func
 it('leaves them free to change the rest once their role is already required', function (): void {
     $database = new RememberingSettings(['enabled' => true, 'require_roles' => ['administrator']]);
 
-    (new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database))->change(['grace_days' => 5], ['administrator'], false, KNOWN);
+    (new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database))->change(['grace_days' => 5], ['administrator'], false, KNOWN, proven(...));
 
     expect($database->saved)->toBe([['grace_days' => 5]]);
 });
+
+it('asks who is saving before lowering the protection', function (array $changes): void {
+    $database = new RememberingSettings(['enabled' => true, 'require_roles' => ['editor'], 'grace_days' => 7]);
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database);
+    $refuse = fn (): PolicyRefusal => PolicyRefusal::ConfirmationNeeded;
+
+    expect(refusalOf(fn () => $change->change($changes, [], true, KNOWN, $refuse)))->toBe([PolicyRefusal::ConfirmationNeeded, ''])
+        ->and($database->saved)->toBe([]);
+
+    $change->change($changes, [], true, KNOWN, proven(...));
+
+    expect($database->saved)->toBe([$changes]);
+})->with([
+    'turning it off' => [['enabled' => false]],
+    'sparing a role' => [['require_roles' => []]],
+    'swapping a role' => [['require_roles' => ['administrator']]],
+    'a longer grace' => [['grace_days' => 8]],
+]);
+
+it('asks nothing for a change that lowers nothing', function (array $stored, array $changes): void {
+    $database = new RememberingSettings($stored);
+
+    (new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database))->change($changes, [], true, KNOWN, fn (): PolicyRefusal => PolicyRefusal::ConfirmationNeeded);
+
+    expect($database->saved)->toHaveCount(1);
+})->with([
+    'a shorter grace' => [['enabled' => true, 'grace_days' => 7], ['grace_days' => 6]],
+    'the same grace' => [['enabled' => true, 'grace_days' => 7], ['grace_days' => 7]],
+    'one more role' => [['enabled' => true, 'require_roles' => ['editor']], ['require_roles' => ['editor', 'administrator']]],
+    'dropping a role that is gone' => [['enabled' => true, 'require_roles' => ['ghost']], ['require_roles' => []]],
+    'anything while off' => [['enabled' => false, 'require_roles' => ['editor'], 'grace_days' => 1], ['require_roles' => [], 'grace_days' => 9]],
+]);

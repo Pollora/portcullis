@@ -212,6 +212,10 @@
 	max-width: 340px;
 }
 
+#portcullis-settings .portcullis-proof {
+	margin-bottom: 16px;
+}
+
 #portcullis-settings .portcullis-days input {
 	border-radius: 10px;
 }

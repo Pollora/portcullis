@@ -15,4 +15,8 @@ enum PolicyRefusal: string
     case UnknownRole = 'unknown_role';
     /** It would require a second factor of the person saving, who has none. */
     case WouldRequireYouFirst = 'would_require_you_first';
+    /** It lowers the protection: the person saving has to prove who they are. */
+    case ConfirmationNeeded = 'confirmation_needed';
+    case ConfirmationRejected = 'confirmation_rejected';
+    case ConfirmationLockedOut = 'confirmation_locked_out';
 }

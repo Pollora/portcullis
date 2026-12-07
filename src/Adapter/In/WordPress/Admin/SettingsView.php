@@ -91,6 +91,11 @@ final class SettingsView
         return $this->factors->totpSecret($user->ID) !== null || Account::protectedElsewhere($user);
     }
 
+    public function hasAuthenticator(WP_User $user): bool
+    {
+        return $this->factors->totpSecret($user->ID) !== null;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -119,6 +124,9 @@ final class SettingsView
                     ? __('You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.', 'portcullis')
                     : null,
                 'url' => SecurityScreen::url(),
+                'proof' => $this->hasAuthenticator($user)
+                    ? ['label' => __('Code of your authenticator app, or a recovery code', 'portcullis'), 'secret' => false]
+                    : ['label' => __('Your password', 'portcullis'), 'secret' => true],
             ],
             'protections' => [$this->bruteForce(), $this->hiddenLogin()],
         ];
@@ -127,6 +135,9 @@ final class SettingsView
     public function explain(RefusedPolicyChangeException $refusal): string
     {
         return match ($refusal->reason) {
+            PolicyRefusal::ConfirmationNeeded => __('This lowers the protection of the site: confirm it is you.', 'portcullis'),
+            PolicyRefusal::ConfirmationRejected => __('That is not right. Nothing was saved.', 'portcullis'),
+            PolicyRefusal::ConfirmationLockedOut => __('Too many wrong answers. Wait before trying again.', 'portcullis'),
             PolicyRefusal::Locked => __('This setting is decided by the environment or the configuration file.', 'portcullis'),
             PolicyRefusal::UnusableValue => __('One of the values cannot be used.', 'portcullis'),
             /* translators: %s: role slug. */

@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\In\WordPress\Admin;
 
+use Pollora\Portcullis\Adapter\In\WordPress\Account;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\VerifySecondFactor;
+use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
+use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
+use Pollora\Portcullis\Domain\Model\PolicyRefusal;
+use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use WP_Error;
 use WP_REST_Request;
+use WP_User;
 
 /**
  * `portcullis/v1/settings`: what the screen reads and saves.
@@ -23,6 +30,7 @@ final class SettingsRoutes
         private readonly SettingsView $view,
         private readonly ChangeTwoFactorPolicy $change,
         private readonly HookRegistrarPort $hooks,
+        private readonly ?VerifySecondFactor $verify = null,
     ) {}
 
     public function register(): void
@@ -56,17 +64,56 @@ final class SettingsRoutes
     {
         $user = wp_get_current_user();
 
+        $changes = (array) $request->get_json_params();
+        $proof = $changes['confirmation'] ?? '';
+        $proof = is_string($proof) ? trim($proof) : '';
+        unset($changes['confirmation']);
+
         try {
             $this->change->change(
-                (array) $request->get_json_params(),
+                $changes,
                 array_values($user->roles),
                 $this->view->isProtected($user),
                 array_keys($this->view->roles()),
+                fn (): ?PolicyRefusal => $this->confirm($user, $proof),
             );
         } catch (RefusedPolicyChangeException $refusedPolicyChangeException) {
-            return new WP_Error('portcullis_refused', $this->view->explain($refusedPolicyChangeException), ['status' => 422]);
+            $code = match ($refusedPolicyChangeException->reason) {
+                // The screen then asks for the proof.
+                PolicyRefusal::ConfirmationNeeded, PolicyRefusal::ConfirmationRejected, PolicyRefusal::ConfirmationLockedOut => 'portcullis_confirm',
+                default => 'portcullis_refused',
+            };
+
+            return new WP_Error($code, $this->view->explain($refusedPolicyChangeException), ['status' => 422]);
         }
 
         return $this->view->data($user);
+    }
+
+    /**
+     * A code from who has a second factor, the password from who has none, both
+     * under the limit of wrong answers of the second factor.
+     */
+    private function confirm(WP_User $user, string $proof): ?PolicyRefusal
+    {
+        // With nowhere to count the wrong answers, nothing is accepted.
+        if ($proof === '' || ! $this->verify instanceof VerifySecondFactor) {
+            return PolicyRefusal::ConfirmationNeeded;
+        }
+
+        try {
+            $outcome = $this->view->hasAuthenticator($user)
+                ? $this->verify->verify($user->ID, $proof)
+                // Slashed, as WordPress compares the passwords posted to the login screen.
+                : $this->verify->counted($user->ID, static fn (): bool => wp_check_password(wp_slash($proof), Account::passwordHash($user), $user->ID));
+        } catch (MissingEncryptionKeyException|UndecryptableSecretException) {
+            $outcome = SecondFactorOutcome::Rejected;
+        }
+
+        return match ($outcome) {
+            SecondFactorOutcome::Passed => null,
+            SecondFactorOutcome::Rejected => PolicyRefusal::ConfirmationRejected,
+            SecondFactorOutcome::LockedOut => PolicyRefusal::ConfirmationLockedOut,
+        };
     }
 }
