@@ -494,6 +494,7 @@ if (! function_exists('get_user_by')) {
     function get_user_by(string $field, int|string $value): WP_User|false
     {
         return match ($field) {
+            'id' => Wp::$usersById[(int) $value] ?? false,
             'login' => Wp::$usersByLogin[$value] ?? false,
             'email' => Wp::$usersByEmail[$value] ?? false,
             default => false,

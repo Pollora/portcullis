@@ -24,6 +24,7 @@ use Pollora\Portcullis\Port\Out\ClockPort;
 use Pollora\Portcullis\Port\Out\SlugProviderPort;
 use RuntimeException;
 use WP_CLI;
+use WP_User;
 
 /**
  * Operates Portcullis from a terminal.
@@ -218,10 +219,17 @@ final class PortcullisCommand
             $targets = [
                 Subject::fromHex(SubjectScope::Ip, $value),
                 Subject::fromHex(SubjectScope::Account, $value),
+                Subject::fromHex(SubjectScope::SecondFactor, $value),
             ];
             $label = 'key '.strtolower($value);
         } else {
             $targets = [$subjects->forAccount($this->accounts->forLogin($value))];
+            $user = get_user_by('login', $value) ?: get_user_by('email', $value);
+
+            if ($user instanceof WP_User) {
+                $targets[] = $subjects->forSecondFactor($user->ID);
+            }
+
             $label = 'account '.$value;
         }
 

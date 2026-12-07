@@ -11,6 +11,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\AttemptPurgeScheduler;
 use Pollora\Portcullis\Adapter\In\WordPress\AuthorArchiveGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\AuthorLinkRewriter;
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\PortcullisCommand;
+use Pollora\Portcullis\Adapter\In\WordPress\Cli\TwoFactorCommand;
 use Pollora\Portcullis\Adapter\In\WordPress\GenericLoginErrors;
 use Pollora\Portcullis\Adapter\In\WordPress\HiddenLoginRouter;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginThrottleGuard;
@@ -21,13 +22,16 @@ use Pollora\Portcullis\Adapter\In\WordPress\StorageHealthNotice;
 use Pollora\Portcullis\Adapter\Out\Pollora\PolloraHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentAccountEnumerationSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentFeatureToggle;
+use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentReader;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentSlugProvider;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentThrottleSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\ErrorLogLockoutNotifier;
+use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalClientAddress;
 use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalRequestContext;
 use Pollora\Portcullis\Adapter\Out\WordPress\SystemClock;
 use Pollora\Portcullis\Adapter\Out\WordPress\ThemeNotFoundResponder;
+use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbAttemptStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbSchema;
@@ -159,6 +163,7 @@ final class Portcullis
             ?? new PortcullisCommand($provider, enumerationSettings: $enumerationSettings);
 
         PortcullisCommand::register($command);
+        self::bootTwoFactorCommand($store);
     }
 
     /**
@@ -320,6 +325,37 @@ final class Portcullis
         }
 
         return new PortcullisCommand($provider, $settings, $store, $subjects, $accounts, $clock, $purge, $schema, $enumerationSettings);
+    }
+
+    /**
+     * Wires `wp portcullis 2fa`, whether or not the brute-force protection is on.
+     *
+     * @param  AttemptStorePort|null  $store  Injected store, `null` for the default table.
+     */
+    private static function bootTwoFactorCommand(?AttemptStorePort $store): void
+    {
+        if (! defined('WP_CLI') || ! WP_CLI) {
+            return;
+        }
+
+        if (! $store instanceof AttemptStorePort) {
+            $wpdb = $GLOBALS['wpdb'] ?? null;
+
+            if (! $wpdb instanceof \wpdb) {
+                return;
+            }
+
+            $store = new WpdbAttemptStore($wpdb, new WpdbSchema($wpdb));
+        }
+
+        $secret = (new EnvironmentReader)->string(EnvironmentThrottleSettings::SECRET);
+
+        TwoFactorCommand::register(new TwoFactorCommand(
+            new UserMetaSecondFactorStore,
+            SodiumSecretCipher::fromEnvironment(),
+            $store,
+            new DeriveSubjects($secret !== null && strlen($secret) >= DeriveSubjects::MINIMUM_SECRET_LENGTH ? $secret : EnvironmentThrottleSettings::derivedSecret()),
+        ));
     }
 
     /**

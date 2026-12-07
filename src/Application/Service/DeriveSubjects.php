@@ -86,6 +86,14 @@ final class DeriveSubjects
     }
 
     /**
+     * The subject of the second factor attempts of an account.
+     */
+    public function forSecondFactor(int $userId): Subject
+    {
+        return $this->derive(SubjectScope::SecondFactor, (string) $userId);
+    }
+
+    /**
      * Computes the keyed digest.
      *
      * The scope is part of the message so that an address and a login spelling

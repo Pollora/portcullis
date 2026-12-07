@@ -46,6 +46,16 @@ final class ThrottlePolicy
     public const int DEFAULT_ACCOUNT_MAX_RETRIES = 20;
 
     /**
+     * Wrong second factor codes before a lockout.
+     */
+    public const int SECOND_FACTOR_MAX_RETRIES = 5;
+
+    /**
+     * Seconds of a regular second factor lockout: 15 minutes.
+     */
+    public const int SECOND_FACTOR_LOCKOUT_DURATION = 900;
+
+    /**
      * @param  int  $retriesValidity  Seconds a counter survives without a new failure.
      * @param  ScopePolicy  $ip  Thresholds per address.
      * @param  ScopePolicy|null  $account  Thresholds per account, `null` to count per address only.
@@ -106,6 +116,13 @@ final class ThrottlePolicy
         return match ($scope) {
             SubjectScope::Ip => $this->ip,
             SubjectScope::Account => $this->account,
+            // Not configurable: loosening the login thresholds must not loosen these.
+            SubjectScope::SecondFactor => new ScopePolicy(
+                self::SECOND_FACTOR_MAX_RETRIES,
+                self::SECOND_FACTOR_LOCKOUT_DURATION,
+                self::DEFAULT_MAX_LOCKOUTS,
+                self::DEFAULT_LONG_LOCKOUT_DURATION,
+            ),
         };
     }
 }

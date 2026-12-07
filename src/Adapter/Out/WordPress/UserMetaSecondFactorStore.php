@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Portcullis\Adapter\Out\WordPress;
+
+use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
+
+/**
+ * Second factors in user meta: they follow the account, across the sites of a
+ * network, and leave with it.
+ *
+ * Both single-use guarantees rest on WordPress changing a row only if it still
+ * holds the expected value: the update carries the previous value in its WHERE
+ * clause, and a deletion reports whether it removed anything.
+ */
+final class UserMetaSecondFactorStore implements SecondFactorStorePort
+{
+    public const string SECRET = '_portcullis_totp_secret';
+
+    public const string LAST_STEP = '_portcullis_totp_step';
+
+    /**
+     * One row per code, so that each can be removed on its own.
+     */
+    public const string RECOVERY_CODE = '_portcullis_recovery_code';
+
+    public function totpSecret(int $userId): ?string
+    {
+        $value = get_user_meta($userId, self::SECRET, true);
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function saveTotp(int $userId, string $sealedSecret, int $usedStep): void
+    {
+        update_user_meta($userId, self::LAST_STEP, (string) $usedStep);
+        update_user_meta($userId, self::SECRET, $sealedSecret);
+    }
+
+    public function lastTotpStep(int $userId): int
+    {
+        $value = get_user_meta($userId, self::LAST_STEP, true);
+
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    public function advanceTotpStep(int $userId, int $step): bool
+    {
+        $previous = $this->lastTotpStep($userId);
+
+        // A previous value of 0 would be ignored by update_user_meta(), which
+        // would then overwrite unconditionally.
+        if ($previous <= 0 || $step <= $previous) {
+            return false;
+        }
+
+        return update_user_meta($userId, self::LAST_STEP, (string) $step, (string) $previous) !== false;
+    }
+
+    public function recoveryCodeHashes(int $userId): array
+    {
+        $values = get_user_meta($userId, self::RECOVERY_CODE, false);
+
+        return is_array($values) ? array_values(array_filter($values, is_string(...))) : [];
+    }
+
+    public function replaceRecoveryCodes(int $userId, array $hashes): void
+    {
+        delete_user_meta($userId, self::RECOVERY_CODE);
+
+        foreach ($hashes as $hash) {
+            // WordPress unslashes what it is given.
+            add_user_meta($userId, self::RECOVERY_CODE, wp_slash($hash));
+        }
+    }
+
+    public function consumeRecoveryCode(int $userId, string $hash): bool
+    {
+        return delete_user_meta($userId, self::RECOVERY_CODE, wp_slash($hash));
+    }
+
+    public function forget(int $userId): void
+    {
+        delete_user_meta($userId, self::SECRET);
+        delete_user_meta($userId, self::LAST_STEP);
+        delete_user_meta($userId, self::RECOVERY_CODE);
+    }
+}

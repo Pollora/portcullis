@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- Groundwork for two-factor authentication: authenticator keys (RFC 6238),
+  encrypted at rest, single-use recovery codes, and a lockout of their own after
+  five wrong codes. Nothing asks for a second factor at login yet.
+- `wp portcullis 2fa status <user>` and `wp portcullis 2fa reset <user>`.
+- `wp portcullis unlock` also lifts a second factor lockout.
+
+### Changed
+
+- Requires `ext-sodium`.
+
 ## [2.2.0] - 2026-11-19
 
 ### Security

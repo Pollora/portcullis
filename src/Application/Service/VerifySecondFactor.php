@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Portcullis\Application\Service;
+
+use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
+use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
+use Pollora\Portcullis\Domain\Model\RecoveryCode;
+use Pollora\Portcullis\Domain\Model\ScopePolicy;
+use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
+use Pollora\Portcullis\Domain\Model\Subject;
+use Pollora\Portcullis\Domain\Model\SubjectScope;
+use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
+use Pollora\Portcullis\Domain\Model\Totp;
+use Pollora\Portcullis\Domain\Model\TotpSecret;
+use Pollora\Portcullis\Port\Out\AttemptStorePort;
+use Pollora\Portcullis\Port\Out\ClockPort;
+use Pollora\Portcullis\Port\Out\RecoveryCodeHasherPort;
+use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
+use Pollora\Portcullis\Port\Out\SecretCipherPort;
+
+/**
+ * Checks the code typed after a correct password.
+ *
+ * Whoever gets here already knows the password, so the counter is separate from
+ * the login one — which a correct password clears — and does not follow its
+ * settings: it applies even when the brute-force protection is off.
+ *
+ * An attempt is counted **before** its code is checked, and forgotten when it
+ * turns out right. Counting afterwards would let any number of simultaneous
+ * requests be checked before the first one is recorded.
+ *
+ * Nothing here fails open: a storage or decryption error reaches the caller.
+ */
+final class VerifySecondFactor
+{
+    public function __construct(
+        private readonly SecondFactorStorePort $factors,
+        private readonly SecretCipherPort $cipher,
+        private readonly RecoveryCodeHasherPort $hasher,
+        private readonly AttemptStorePort $attempts,
+        private readonly DeriveSubjects $subjects,
+        private readonly ClockPort $clock,
+    ) {}
+
+    /**
+     * @param  string  $code  A code of the authenticator app, or a recovery code.
+     *
+     * @throws MissingEncryptionKeyException
+     * @throws UndecryptableSecretException
+     */
+    public function verify(int $userId, string $code): SecondFactorOutcome
+    {
+        $subject = $this->subjects->forSecondFactor($userId);
+        $now = $this->clock->now();
+
+        if ($this->attempts->lockedUntil([$subject], $now) !== null) {
+            return SecondFactorOutcome::LockedOut;
+        }
+
+        $policy = ThrottlePolicy::defaults();
+        $scope = $policy->forScope(SubjectScope::SecondFactor);
+        $state = $this->attempts->recordFailure($subject, $now, $now + $policy->retriesValidity());
+
+        if ($scope instanceof ScopePolicy && $state->failures() > $scope->maxRetries()) {
+            return SecondFactorOutcome::LockedOut;
+        }
+
+        if ($this->matches($userId, $code, $now)) {
+            $this->attempts->clear([$subject]);
+
+            return SecondFactorOutcome::Passed;
+        }
+
+        if ($scope instanceof ScopePolicy && $state->failures() === $scope->maxRetries()) {
+            $this->lockOut($subject, $scope, $state->lockouts(), $now);
+        }
+
+        return SecondFactorOutcome::Rejected;
+    }
+
+    private function lockOut(Subject $subject, ScopePolicy $scope, int $previousLockouts, int $now): void
+    {
+        $this->attempts->lock(
+            $subject,
+            $now + $scope->durationFor($previousLockouts),
+            $scope->maxRetries(),
+            $scope->isLongLockout($previousLockouts),
+        );
+    }
+
+    private function matches(int $userId, string $code, int $now): bool
+    {
+        return Totp::looksLikeCode($code)
+            ? $this->matchesTotp($userId, $code, $now)
+            : $this->matchesRecoveryCode($userId, $code);
+    }
+
+    private function matchesTotp(int $userId, string $code, int $now): bool
+    {
+        $sealed = $this->factors->totpSecret($userId);
+
+        if ($sealed === null) {
+            return false;
+        }
+
+        $secret = TotpSecret::fromBase32($this->cipher->open($sealed, $userId));
+        $step = Totp::matchingStep($secret, $code, $now, $this->factors->lastTotpStep($userId));
+
+        return $step !== null && $this->factors->advanceTotpStep($userId, $step);
+    }
+
+    private function matchesRecoveryCode(int $userId, string $code): bool
+    {
+        $code = RecoveryCode::normalise($code);
+
+        if ($code === null) {
+            return false;
+        }
+
+        foreach ($this->factors->recoveryCodeHashes($userId) as $hash) {
+            if ($this->hasher->verify($code, $hash)) {
+                return $this->factors->consumeRecoveryCode($userId, $hash);
+            }
+        }
+
+        return false;
+    }
+}
