@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Application\Service;
 
+use Pollora\Portcullis\Domain\Model\IgnoredSetting;
 use Pollora\Portcullis\Domain\Model\ResolvedTwoFactorPolicy;
 use Pollora\Portcullis\Domain\Model\SettingSource;
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
@@ -40,7 +41,7 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
     {
         $values = [];
         $sources = [];
-        $problems = [];
+        $ignored = [];
 
         foreach ($this->layers as $layer) {
             $source = $layer->source();
@@ -51,7 +52,7 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
             }
 
             if (! is_array($section)) {
-                $problems[] = sprintf('The two-factor settings from the %s are ignored: an array is expected.', $source->value);
+                $ignored[] = new IgnoredSetting($source);
 
                 continue;
             }
@@ -69,7 +70,7 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
                 };
 
                 if ($value === null) {
-                    $problems[] = sprintf('The two-factor setting "%s" from the %s is ignored: unknown name or unusable value.', $key, $source->value);
+                    $ignored[] = new IgnoredSetting($source, (string) $key);
                 } elseif (! array_key_exists($key, $values)) {
                     $values[$key] = $value;
                     $sources[$key] = $source;
@@ -90,7 +91,7 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
             $sources[self::ENABLED] ?? SettingSource::Default,
             $sources[self::REQUIRED_ROLES] ?? SettingSource::Default,
             $sources[self::GRACE_DAYS] ?? SettingSource::Default,
-            $problems,
+            $ignored,
         );
     }
 

@@ -57,7 +57,7 @@ final class SecurityScreen
     public function linkFromProfile(): void
     {
         echo '<h2>'.esc_html__('Two-factor authentication', 'portcullis').'</h2>'
-            .'<p><a class="button" href="'.esc_url($this->url()).'">'.esc_html__('Manage my second factor', 'portcullis').'</a></p>';
+            .'<p><a class="button" href="'.esc_url(self::url()).'">'.esc_html__('Manage my second factor', 'portcullis').'</a></p>';
     }
 
     /**
@@ -66,7 +66,7 @@ final class SecurityScreen
     public function show(): void
     {
         if (! is_user_logged_in()) {
-            $this->step->redirect(wp_login_url($this->url()));
+            $this->step->redirect(wp_login_url(self::url()));
         }
 
         $user = wp_get_current_user();
@@ -85,6 +85,11 @@ final class SecurityScreen
         }
 
         $this->manage($user, $asked);
+    }
+
+    public static function url(): string
+    {
+        return site_url('wp-login.php?action='.self::ACTION, 'login_post');
     }
 
     private function setUp(WP_User $user, string $asked): never
@@ -114,7 +119,7 @@ final class SecurityScreen
 
             if ($codes !== null) {
                 wp_destroy_other_sessions();
-                $this->draw($this->forms->codes($this->url(), '', $codes, $this->back($user)));
+                $this->draw($this->forms->codes(self::url(), '', $codes, $this->back($user)));
             }
 
             $errors->add('portcullis_rejected', __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'));
@@ -142,7 +147,7 @@ final class SecurityScreen
             .'<input type="hidden" name="portcullis_mark" value="'.esc_attr($this->mark($user)).'">';
         $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
 
-        $this->draw($this->forms->scan($this->url(), $hidden, $secret, OtpauthUri::for($secret, $site, $user->user_login)), $errors);
+        $this->draw($this->forms->scan(self::url(), $hidden, $secret, OtpauthUri::for($secret, $site, $user->user_login)), $errors);
     }
 
     private function manage(WP_User $user, string $asked): never
@@ -160,7 +165,7 @@ final class SecurityScreen
             }
 
             if ($outcome === SecondFactorOutcome::Passed && $asked === 'codes') {
-                $this->draw($this->forms->codes($this->url(), '', $this->codes->renew($user->ID), $this->back($user)));
+                $this->draw($this->forms->codes(self::url(), '', $this->codes->renew($user->ID), $this->back($user)));
             }
 
             if ($outcome === SecondFactorOutcome::Passed) {
@@ -209,7 +214,7 @@ final class SecurityScreen
 
     private function form(string $body): string
     {
-        return '<form id="loginform" action="'.esc_url($this->url()).'" method="post">'
+        return '<form id="loginform" action="'.esc_url(self::url()).'" method="post">'
             .wp_nonce_field(self::ACTION, '_wpnonce', true, false)
             .'<h2 style="font-size:18px;line-height:1.3;margin:0 0 8px">'.esc_html__('Two-factor authentication', 'portcullis').'</h2>'
             .$body.'</form>';
@@ -238,10 +243,5 @@ final class SecurityScreen
     private function mark(WP_User $user): string
     {
         return wp_hash($user->ID.'|'.($this->factors->candidate($user->ID) ?? ''), 'nonce');
-    }
-
-    private function url(): string
-    {
-        return site_url('wp-login.php?action='.self::ACTION, 'login_post');
     }
 }

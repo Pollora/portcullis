@@ -90,7 +90,10 @@ it('registers every hook with its priority and accepted arguments', function ():
     bootEverything(AuthorArchivePolicy::Closed);
 
     expect(registrations())->toBe([
+        'admin_action_portcullis_asset' => ['10/0/send'],
+        'admin_enqueue_scripts' => ['10/1/enqueue'],
         'admin_init' => ['1/0/install'],
+        'admin_menu' => ['10/0/menu'],
         'admin_notices' => ['10/0/render', '10/0/render'],
         'application_password_failed_authentication' => ['10/1/recordApplicationPasswordFailure'],
         'authenticate' => ['MIN/3/refuseLockedOut', 'MAX/3/recordOutcome'],
@@ -105,6 +108,7 @@ it('registers every hook with its priority and accepted arguments', function ():
         'plugins_loaded' => ['1/0/route'],
         'portcullis_purge_attempts' => ['10/0/purge'],
         'pre_handle_404' => ['MAX/2/filterNotFound'],
+        'rest_api_init' => ['10/0/routes'],
         'rest_endpoints' => ['MAX/1/filterRoutes'],
         'shake_error_codes' => ['10/1/shakeOnLockout'],
         'site_url' => ['10/4/filterSiteUrl'],

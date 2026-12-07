@@ -1,0 +1,255 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Portcullis\Adapter\In\WordPress\Admin;
+
+use InvalidArgumentException;
+use Pollora\Portcullis\Adapter\In\WordPress\Account;
+use Pollora\Portcullis\Adapter\In\WordPress\SecurityScreen;
+use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
+use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
+use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Domain\Exception\InvalidLoginSlugException;
+use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
+use Pollora\Portcullis\Domain\Model\IgnoredSetting;
+use Pollora\Portcullis\Domain\Model\LoginSlug;
+use Pollora\Portcullis\Domain\Model\PolicyRefusal;
+use Pollora\Portcullis\Domain\Model\ResolvedTwoFactorPolicy;
+use Pollora\Portcullis\Domain\Model\ScopePolicy;
+use Pollora\Portcullis\Domain\Model\SettingSource;
+use Pollora\Portcullis\Domain\Model\SubjectScope;
+use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
+use Pollora\Portcullis\Port\Out\AccountDirectoryPort;
+use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
+use Pollora\Portcullis\Port\Out\SlugProviderPort;
+use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
+use WP_User;
+
+/**
+ * What the settings screen shows, in the words of the person reading it.
+ *
+ * Every sentence is written here, so that the script holds none and the
+ * translations of the package cover the screen.
+ */
+final class SettingsView
+{
+    public function __construct(
+        private readonly ResolveTwoFactorPolicy $policy,
+        private readonly AccountDirectoryPort $accounts,
+        private readonly SecondFactorStorePort $factors,
+        private readonly ThrottleSettingsPort $throttle,
+        private readonly SlugProviderPort $slug,
+    ) {}
+
+    /**
+     * The fixed words of the screen.
+     *
+     * @return array<string, string>
+     */
+    public static function strings(): array
+    {
+        return [
+            'twoFactor' => __('Two-factor authentication', 'portcullis'),
+            'enabled' => __('Ask for a second factor at sign-in', 'portcullis'),
+            'enabledHelp' => __('Accounts can then set one up, and are asked for its code.', 'portcullis'),
+            'roles' => __('Required for', 'portcullis'),
+            'rolesHelp' => __('Accounts with one of these roles must set a second factor up.', 'portcullis'),
+            'grace' => __('Days before it is compulsory', 'portcullis'),
+            'graceHelp' => __('Counted from the next sign-in of each account.', 'portcullis'),
+            'save' => __('Save changes', 'portcullis'),
+            'saved' => __('Settings saved.', 'portcullis'),
+            'failed' => __('The settings could not be reached. Reload the page.', 'portcullis'),
+            'setUpMine' => __('Set up my second factor', 'portcullis'),
+            'others' => __('Other protections', 'portcullis'),
+        ];
+    }
+
+    /**
+     * Roles of the installation, by slug.
+     *
+     * @return array<string, string>
+     */
+    public function roles(): array
+    {
+        $roles = [];
+
+        foreach (wp_roles()->get_names() as $slug => $name) {
+            $roles[(string) $slug] = translate_user_role($name);
+        }
+
+        return $roles;
+    }
+
+    /**
+     * Whether this account already has a second factor, here or elsewhere.
+     */
+    public function isProtected(WP_User $user): bool
+    {
+        return $this->factors->totpSecret($user->ID) !== null || Account::protectedElsewhere($user);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function data(WP_User $user): array
+    {
+        $resolved = $this->policy->resolve();
+        $policy = $resolved->policy;
+        $roles = $this->roles();
+        $protected = $this->isProtected($user);
+
+        return [
+            'settings' => [
+                'enabled' => $this->setting($policy->enabled, $resolved->enabled),
+                'require_roles' => $this->setting($policy->requiredRoles, $resolved->requiredRoles),
+                'grace_days' => $this->setting($policy->graceDays, $resolved->graceDays),
+            ],
+            'roles' => array_map(static fn (string $slug, string $name): array => ['slug' => $slug, 'name' => $name], array_keys($roles), $roles),
+            'maxGraceDays' => ChangeTwoFactorPolicy::MAX_GRACE_DAYS,
+            'notices' => $this->notices($resolved, $roles),
+            'adoption' => $policy->enabled ? $this->adoption(array_values(array_intersect($policy->requiredRoles, array_keys($roles)))) : null,
+            'me' => [
+                'advice' => $policy->enabled && ! $protected
+                    ? __('You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.', 'portcullis')
+                    : null,
+                'url' => SecurityScreen::url(),
+            ],
+            'protections' => [$this->bruteForce(), $this->hiddenLogin()],
+        ];
+    }
+
+    public function explain(RefusedPolicyChangeException $refusal): string
+    {
+        return match ($refusal->reason) {
+            PolicyRefusal::Locked => __('This setting is decided by the environment or the configuration file.', 'portcullis'),
+            PolicyRefusal::UnusableValue => __('One of the values cannot be used.', 'portcullis'),
+            /* translators: %s: role slug. */
+            PolicyRefusal::UnknownRole => sprintf(__('There is no role named %s.', 'portcullis'), $refusal->setting),
+            PolicyRefusal::WouldRequireYouFirst => __('Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role.', 'portcullis'),
+        };
+    }
+
+    /**
+     * @param  bool|int|list<string>  $value
+     * @return array{value: bool|int|list<string>, locked: bool, from: string}
+     */
+    private function setting(bool|int|array $value, SettingSource $source): array
+    {
+        return [
+            'value' => $value,
+            'locked' => $source->locks(),
+            'from' => match ($source) {
+                SettingSource::Environment => __('Set by an environment variable or a constant', 'portcullis'),
+                /* translators: %s: file or constant name. */
+                SettingSource::File => sprintf(__('Set in %s', 'portcullis'), defined(FileTwoFactorSettings::CONSTANT) ? FileTwoFactorSettings::CONSTANT : 'config/pollora/portcullis.php'),
+                SettingSource::Database => __('Saved from this screen', 'portcullis'),
+                SettingSource::Default => __('Default value', 'portcullis'),
+            },
+        ];
+    }
+
+    /**
+     * @param  array<string, string>  $roles
+     * @return list<string>
+     */
+    private function notices(ResolvedTwoFactorPolicy $resolved, array $roles): array
+    {
+        $notices = array_map(static fn (IgnoredSetting $ignored): string => $ignored->key === null
+            ? __('Some two-factor settings are not written as a list and are ignored: see the error log.', 'portcullis')
+            /* translators: %s: setting name. */
+            : sprintf(__('The setting %s cannot be understood and is ignored.', 'portcullis'), $ignored->key), $resolved->ignored);
+
+        foreach (array_diff($resolved->policy->requiredRoles, array_keys($roles)) as $unknown) {
+            /* translators: %s: role slug. */
+            $notices[] = sprintf(__('A second factor is required for the role %s, which does not exist.', 'portcullis'), $unknown);
+        }
+
+        return array_values($notices);
+    }
+
+    /**
+     * How many of those concerned are protected: the required roles, or the
+     * administrators while none is.
+     *
+     * @param  list<string>  $required
+     * @return array{title: string, detail: string, total: int, protected: int}|null
+     */
+    private function adoption(array $required): ?array
+    {
+        $roles = $required === [] ? ['administrator'] : $required;
+        $total = $this->accounts->count($roles);
+
+        if ($total === 0) {
+            return null;
+        }
+
+        $protected = $this->accounts->count($roles, true);
+        $remaining = $total - $protected;
+
+        return [
+            'title' => $required === []
+                /* translators: 1: protected accounts, 2: all of them. */
+                ? sprintf(__('Administrators with a second factor: %1$d of %2$d', 'portcullis'), $protected, $total)
+                /* translators: 1: protected accounts, 2: all of them. */
+                : sprintf(__('Accounts that need a second factor and have one: %1$d of %2$d', 'portcullis'), $protected, $total),
+            'detail' => $remaining === 0
+                ? __('Everyone concerned is protected.', 'portcullis')
+                /* translators: %d: number of accounts. */
+                : sprintf(_n('%d account has yet to set one up.', '%d accounts have yet to set one up.', $remaining, 'portcullis'), $remaining),
+            'total' => $total,
+            'protected' => $protected,
+        ];
+    }
+
+    /**
+     * @return array{name: string, detail: string, state: string, active: bool}
+     */
+    private function bruteForce(): array
+    {
+        $active = $this->throttle->isEnabled();
+        $detail = __('Switched off with PORTCULLIS_THROTTLE_ENABLED.', 'portcullis');
+
+        if ($active) {
+            try {
+                $policy = $this->throttle->settings()->policy();
+            } catch (InvalidArgumentException) {
+                // A rejected configuration leaves the defaults in force.
+                $policy = ThrottlePolicy::defaults();
+            }
+
+            $address = $policy->forScope(SubjectScope::Ip);
+            $detail = $address instanceof ScopePolicy
+                /* translators: 1: number of failures, 2: duration. */
+                ? sprintf(__('%1$d failures from an address lock it for %2$s.', 'portcullis'), $address->maxRetries(), human_time_diff(0, $address->lockoutDuration()))
+                : __('Failed sign-ins are counted.', 'portcullis');
+        }
+
+        return [
+            'name' => __('Blocking of repeated attempts', 'portcullis'),
+            'detail' => $detail,
+            'state' => $active ? __('Active', 'portcullis') : __('Off', 'portcullis'),
+            'active' => $active,
+        ];
+    }
+
+    /**
+     * @return array{name: string, detail: string, state: string, active: bool}
+     */
+    private function hiddenLogin(): array
+    {
+        try {
+            $active = (new ResolveLoginSlug($this->slug))->resolve() instanceof LoginSlug;
+        } catch (InvalidLoginSlugException) {
+            $active = false;
+        }
+
+        return [
+            'name' => __('Hidden login address', 'portcullis'),
+            'detail' => __('Set with PORTCULLIS_LOGIN_SLUG.', 'portcullis'),
+            'state' => $active ? __('Active', 'portcullis') : __('Not set up', 'portcullis'),
+            'active' => $active,
+        ];
+    }
+}

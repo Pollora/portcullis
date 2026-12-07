@@ -5,6 +5,128 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Domain: portcullis\n"
 
+msgid "Secure login"
+msgstr "Connexion sécurisée"
+
+msgid "This screen needs JavaScript. The same settings can be written in the environment or the configuration file."
+msgstr "Cet écran a besoin de JavaScript. Les mêmes réglages peuvent s’écrire dans l’environnement ou le fichier de configuration."
+
+msgid "You are not allowed to see this file."
+msgstr "Vous n’avez pas le droit de voir ce fichier."
+
+msgid "Two-factor authentication"
+msgstr "Double authentification"
+
+msgid "Ask for a second factor at sign-in"
+msgstr "Demander un second facteur à la connexion"
+
+msgid "Accounts can then set one up, and are asked for its code."
+msgstr "Les comptes peuvent alors en configurer un, et son code leur est demandé."
+
+msgid "Required for"
+msgstr "Obligatoire pour"
+
+msgid "Accounts with one of these roles must set a second factor up."
+msgstr "Les comptes ayant l’un de ces rôles doivent configurer un second facteur."
+
+msgid "Days before it is compulsory"
+msgstr "Délai en jours avant l’obligation"
+
+msgid "Counted from the next sign-in of each account."
+msgstr "Compté à partir de la prochaine connexion de chaque compte."
+
+msgid "Save changes"
+msgstr "Enregistrer les modifications"
+
+msgid "Settings saved."
+msgstr "Réglages enregistrés."
+
+msgid "The settings could not be reached. Reload the page."
+msgstr "Les réglages sont inaccessibles. Rechargez la page."
+
+msgid "Set up my second factor"
+msgstr "Configurer mon second facteur"
+
+msgid "Other protections"
+msgstr "Autres protections"
+
+msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
+msgstr "Vous n’avez pas encore de second facteur. Configurez d’abord le vôtre : vous ne pourrez l’imposer à votre propre rôle qu’ensuite."
+
+msgid "This setting is decided by the environment or the configuration file."
+msgstr "Ce réglage est fixé par l’environnement ou le fichier de configuration."
+
+msgid "One of the values cannot be used."
+msgstr "L’une des valeurs n’est pas utilisable."
+
+msgid "There is no role named %s."
+msgstr "Aucun rôle ne s’appelle %s."
+
+msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
+msgstr "Configurez votre propre second facteur avant de l’imposer à votre rôle. Activez-le sans votre rôle, configurez le vôtre, puis ajoutez le rôle."
+
+msgid "Set by an environment variable or a constant"
+msgstr "Fixé par une variable d’environnement ou une constante"
+
+msgid "Set in %s"
+msgstr "Défini dans %s"
+
+msgid "Saved from this screen"
+msgstr "Enregistré depuis cet écran"
+
+msgid "Default value"
+msgstr "Valeur par défaut"
+
+msgid "Some two-factor settings are not written as a list and are ignored: see the error log."
+msgstr "Certains réglages de double authentification ne sont pas écrits sous forme de liste et sont ignorés : voir le journal d’erreurs."
+
+msgid "The setting %s cannot be understood and is ignored."
+msgstr "Le réglage %s est incompréhensible et ignoré."
+
+msgid "A second factor is required for the role %s, which does not exist."
+msgstr "Un second facteur est imposé au rôle %s, qui n’existe pas."
+
+msgid "Administrators with a second factor: %1$d of %2$d"
+msgstr "Administrateurs protégés par un second facteur : %1$d sur %2$d"
+
+msgid "Accounts that need a second factor and have one: %1$d of %2$d"
+msgstr "Comptes concernés protégés par un second facteur : %1$d sur %2$d"
+
+msgid "Everyone concerned is protected."
+msgstr "Tous les comptes concernés sont protégés."
+
+msgid "%d account has yet to set one up."
+msgid_plural "%d accounts have yet to set one up."
+msgstr[0] "%d compte doit encore en configurer un."
+msgstr[1] "%d comptes doivent encore en configurer un."
+
+msgid "Switched off with PORTCULLIS_THROTTLE_ENABLED."
+msgstr "Désactivé par PORTCULLIS_THROTTLE_ENABLED."
+
+msgid "%1$d failures from an address lock it for %2$s."
+msgstr "%1$d échecs depuis une adresse la bloquent pendant %2$s."
+
+msgid "Failed sign-ins are counted."
+msgstr "Les échecs de connexion sont comptés."
+
+msgid "Blocking of repeated attempts"
+msgstr "Blocage des essais répétés"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "Hidden login address"
+msgstr "Adresse de connexion cachée"
+
+msgid "Set with PORTCULLIS_LOGIN_SLUG."
+msgstr "Se règle avec PORTCULLIS_LOGIN_SLUG."
+
+msgid "Not set up"
+msgstr "Non configurée"
+
 msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
 msgstr "Votre compte demande une seconde vérification à la connexion. Comptez 2 minutes, avec une application d'authentification sur votre téléphone (Google Authenticator, 1Password, Bitwarden…)."
 
@@ -120,9 +242,6 @@ msgstr "Ce code n'est pas valide. Vérifiez que l'heure de votre téléphone est
 
 msgid "Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator."
 msgstr "La double authentification ne peut pas être configurée sur ce site : sa clé de chiffrement est absente. Contactez un administrateur."
-
-msgid "Two-factor authentication"
-msgstr "Double authentification"
 
 msgid "Manage my second factor"
 msgstr "Gérer mon second facteur"

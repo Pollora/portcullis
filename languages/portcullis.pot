@@ -3,6 +3,128 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: portcullis\n"
 
+msgid "Secure login"
+msgstr ""
+
+msgid "This screen needs JavaScript. The same settings can be written in the environment or the configuration file."
+msgstr ""
+
+msgid "You are not allowed to see this file."
+msgstr ""
+
+msgid "Two-factor authentication"
+msgstr ""
+
+msgid "Ask for a second factor at sign-in"
+msgstr ""
+
+msgid "Accounts can then set one up, and are asked for its code."
+msgstr ""
+
+msgid "Required for"
+msgstr ""
+
+msgid "Accounts with one of these roles must set a second factor up."
+msgstr ""
+
+msgid "Days before it is compulsory"
+msgstr ""
+
+msgid "Counted from the next sign-in of each account."
+msgstr ""
+
+msgid "Save changes"
+msgstr ""
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "The settings could not be reached. Reload the page."
+msgstr ""
+
+msgid "Set up my second factor"
+msgstr ""
+
+msgid "Other protections"
+msgstr ""
+
+msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
+msgstr ""
+
+msgid "This setting is decided by the environment or the configuration file."
+msgstr ""
+
+msgid "One of the values cannot be used."
+msgstr ""
+
+msgid "There is no role named %s."
+msgstr ""
+
+msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
+msgstr ""
+
+msgid "Set by an environment variable or a constant"
+msgstr ""
+
+msgid "Set in %s"
+msgstr ""
+
+msgid "Saved from this screen"
+msgstr ""
+
+msgid "Default value"
+msgstr ""
+
+msgid "Some two-factor settings are not written as a list and are ignored: see the error log."
+msgstr ""
+
+msgid "The setting %s cannot be understood and is ignored."
+msgstr ""
+
+msgid "A second factor is required for the role %s, which does not exist."
+msgstr ""
+
+msgid "Administrators with a second factor: %1$d of %2$d"
+msgstr ""
+
+msgid "Accounts that need a second factor and have one: %1$d of %2$d"
+msgstr ""
+
+msgid "Everyone concerned is protected."
+msgstr ""
+
+msgid "%d account has yet to set one up."
+msgid_plural "%d accounts have yet to set one up."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Switched off with PORTCULLIS_THROTTLE_ENABLED."
+msgstr ""
+
+msgid "%1$d failures from an address lock it for %2$s."
+msgstr ""
+
+msgid "Failed sign-ins are counted."
+msgstr ""
+
+msgid "Blocking of repeated attempts"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Hidden login address"
+msgstr ""
+
+msgid "Set with PORTCULLIS_LOGIN_SLUG."
+msgstr ""
+
+msgid "Not set up"
+msgstr ""
+
 msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
 msgstr ""
 
@@ -117,9 +239,6 @@ msgid "That code is not valid. Check that the clock of your phone is right, then
 msgstr ""
 
 msgid "Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator."
-msgstr ""
-
-msgid "Two-factor authentication"
 msgstr ""
 
 msgid "Manage my second factor"

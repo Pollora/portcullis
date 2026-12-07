@@ -7,6 +7,9 @@ namespace Pollora\Portcullis;
 use InvalidArgumentException;
 use Pollora\Portcullis\Adapter\In\WordPress\AccountEnumerationGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\AccountIdentifier;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsPage;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsRoutes;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsView;
 use Pollora\Portcullis\Adapter\In\WordPress\AttemptPurgeScheduler;
 use Pollora\Portcullis\Adapter\In\WordPress\AuthorArchiveGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\AuthorLinkRewriter;
@@ -45,6 +48,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\SystemClock;
 use Pollora\Portcullis\Adapter\Out\WordPress\ThemeNotFoundResponder;
 use Pollora\Portcullis\Adapter\Out\WordPress\TransientPendingLoginStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressAccountDirectory;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressSecondFactorEvents;
@@ -52,6 +56,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\WpdbAttemptStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbSchema;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpLoginScreenRenderer;
 use Pollora\Portcullis\Application\Service\ActivateTotp;
+use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\CheckLockout;
 use Pollora\Portcullis\Application\Service\ClassifyStockAlias;
 use Pollora\Portcullis\Application\Service\ClearAttempts;
@@ -186,12 +191,35 @@ final class Portcullis
         self::bootAccountEnumeration($enumerationSettings, $registrar);
         self::bootAuthorArchives($enumerationSettings, $registrar);
 
-        $command = self::bootThrottle($throttleSettings ?? new EnvironmentThrottleSettings, $store, $provider, $enumerationSettings, $registrar)
+        $throttleSettings ??= new EnvironmentThrottleSettings;
+
+        $command = self::bootThrottle($throttleSettings, $store, $provider, $enumerationSettings, $registrar)
             ?? new PortcullisCommand($provider, enumerationSettings: $enumerationSettings);
 
         PortcullisCommand::register($command);
-        self::bootTwoFactorLogin(self::twoFactorPolicy($registrar), $store, $registrar);
+        $policy = self::twoFactorPolicy($registrar);
+
+        self::bootTwoFactorLogin($policy, $store, $registrar);
+        self::bootSettingsScreen($policy, $throttleSettings, $provider, $registrar);
         self::bootTwoFactorCommand($store, $registrar);
+    }
+
+    /**
+     * Wires Settings > Secure login, whether or not the second factor is on:
+     * that screen is one of the places to turn it on.
+     */
+    private static function bootSettingsScreen(
+        ResolveTwoFactorPolicy $policy,
+        ThrottleSettingsPort $throttleSettings,
+        SlugProviderPort $provider,
+        HookRegistrarPort $registrar,
+    ): void {
+        $view = new SettingsView($policy, new WordPressAccountDirectory, new UserMetaSecondFactorStore, $throttleSettings, $provider);
+
+        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar))->register();
+        (new SettingsPage($registrar, static function (): never {
+            exit;
+        }))->register();
     }
 
     /**
@@ -203,8 +231,8 @@ final class Portcullis
     {
         $policy = new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings, new FileTwoFactorSettings, new StoredTwoFactorSettings]);
 
-        foreach ($policy->resolve()->problems as $problem) {
-            self::reportMisconfiguration(new InvalidArgumentException($problem), $registrar);
+        foreach ($policy->resolve()->ignored as $ignored) {
+            self::reportMisconfiguration(new InvalidArgumentException($ignored->message()), $registrar);
         }
 
         return $policy;

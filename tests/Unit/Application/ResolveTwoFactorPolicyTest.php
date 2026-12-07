@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Domain\Model\IgnoredSetting;
 use Pollora\Portcullis\Domain\Model\SettingSource;
 use Pollora\Portcullis\Port\Out\TwoFactorSettingsLayerPort;
 
@@ -31,7 +32,7 @@ it('is off, requires nothing and says everything is the default', function (): v
         ->and($resolved->policy->requiredRoles)->toBe([])
         ->and($resolved->policy->graceDays)->toBe(14)
         ->and([$resolved->enabled, $resolved->requiredRoles, $resolved->graceDays])->toBe(array_fill(0, 3, SettingSource::Default))
-        ->and($resolved->problems)->toBe([]);
+        ->and($resolved->ignored)->toBe([]);
 });
 
 it('resolves each setting on its own, the first layer holding it winning', function (): void {
@@ -47,7 +48,7 @@ it('resolves each setting on its own, the first layer holding it winning', funct
         ->and($resolved->enabled)->toBe(SettingSource::Database)
         ->and($resolved->requiredRoles)->toBe(SettingSource::File)
         ->and($resolved->graceDays)->toBe(SettingSource::Environment)
-        ->and($resolved->problems)->toBe([]);
+        ->and($resolved->ignored)->toBe([]);
 });
 
 it('lets the environment turn it off against the file and the database', function (mixed $off): void {
@@ -90,7 +91,8 @@ it('reports what it cannot use and falls back to the next layer', function (stri
     expect($resolved->policy->enabled)->toBeTrue()
         ->and($resolved->policy->requiredRoles)->toBe(['administrator'])
         ->and($resolved->policy->graceDays)->toBe(2)
-        ->and($resolved->problems)->toBe([sprintf('The two-factor setting "%s" from the file is ignored: unknown name or unusable value.', $key)]);
+        ->and($resolved->ignored)->toEqual([new IgnoredSetting(SettingSource::File, $key)])
+        ->and($resolved->ignored[0]->message())->toBe(sprintf('The two-factor setting "%s" from the file is ignored: unknown name or unusable value.', $key));
 })->with([
     ['enabled', 'maybe'],
     ['enabled', []],
@@ -109,7 +111,8 @@ it('reports a section that is not an array', function (): void {
     ]))->resolve();
 
     expect($resolved->policy->enabled)->toBeTrue()
-        ->and($resolved->problems)->toBe(['The two-factor settings from the file are ignored: an array is expected.']);
+        ->and($resolved->ignored)->toEqual([new IgnoredSetting(SettingSource::File)])
+        ->and($resolved->ignored[0]->message())->toBe('The two-factor settings from the file are ignored: an array is expected.');
 });
 
 it('locks what the deployment decided, and only that', function (): void {

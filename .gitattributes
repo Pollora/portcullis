@@ -14,3 +14,8 @@
 /composer-dependency-analyser.php export-ignore
 /rector.php export-ignore
 /phpstan-baseline.neon export-ignore
+# The screen's source and its build tooling are development files; what they build, assets/admin, ships.
+/admin export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/assets/admin/** linguist-generated -diff

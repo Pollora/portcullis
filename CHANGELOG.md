@@ -30,6 +30,9 @@
 - The two-factor policy can be written in `config/pollora/portcullis.php` (or the
   `PORTCULLIS_CONFIG` constant) and in the `portcullis_two_factor` option.
   Constants and the environment win over the file, which wins over the option.
+- A **Settings › Secure login** screen: the policy and where each setting comes
+  from, adoption among the accounts concerned, and the state of the other
+  protections.
 
 ### Changed
 

@@ -156,6 +156,18 @@ and salts, so **rotating those then breaks every enrolment**. The same happens
 when a database is copied to an installation with other keys. Recovery codes keep
 working in both cases, and `wp portcullis 2fa status <user>` says so.
 
+#### The settings screen
+
+**Settings › Secure login** shows the policy, where each setting comes from, how
+many of the accounts concerned have a second factor, and the state of the other
+protections. It saves to the database what the environment and the configuration
+file leave open; the rest is shown locked.
+
+It is reserved to administrators, to network administrators on a multisite, and
+cannot be reached with an application password. Nobody can require a second
+factor for their own role before having one: turn it on, set yours up, then add
+the role.
+
 #### Where the policy is written
 
 The three settings above (not the secret) can also be written in a file. On
