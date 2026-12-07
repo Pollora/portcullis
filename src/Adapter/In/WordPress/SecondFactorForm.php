@@ -20,8 +20,9 @@ final class SecondFactorForm
      * @param  bool  $recovery  Whether a recovery code is asked for.
      * @param  string  $site  Name of the site, as the authenticator app lists it.
      * @param  string|null  $emailedTo  Masked address the codes go to, `null` for an authenticator app.
+     * @param  int  $trustDays  Days the browser can be trusted, 0 not to offer it.
      */
-    public function render(string $action, string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site, ?string $emailedTo = null): string
+    public function render(string $action, string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site, ?string $emailedTo = null, int $trustDays = 0): string
     {
         $byEmail = $emailedTo !== null && ! $recovery;
         $title = $recovery
@@ -53,6 +54,13 @@ final class SecondFactorForm
             .'<p><label class="screen-reader-text" for="portcullis_code">'.esc_html($title).'</label>'
             .'<input type="text" name="portcullis_code" id="portcullis_code" class="input" size="20" required autofocus style="font-family:monospace;text-align:center;letter-spacing:.2em" '.$attributes.' aria-describedby="portcullis_help"></p>'
             .'<input type="hidden" name="portcullis_proof" value="'.esc_attr($proof).'">'
+            .($trustDays > 0
+                ? '<p style="margin-bottom:16px"><label><input type="checkbox" name="portcullis_trust" value="1"> '.esc_html(sprintf(
+                    /* translators: %d: number of days */
+                    _n('Do not ask again on this browser for %d day', 'Do not ask again on this browser for %d days', $trustDays, 'portcullis'),
+                    $trustDays,
+                )).'</label></p>'
+                : '')
             .'<p class="submit"><input type="submit" class="button button-primary button-large" style="width:100%" value="'.esc_attr__('Verify', 'portcullis').'"></p>'
             .($byEmail ? '<p><button type="submit" name="portcullis_do" value="resend" class="button button-large" style="width:100%;margin-top:8px" formnovalidate>'.esc_html__('Send a new code', 'portcullis').'</button></p>' : '')
             .'</form>'

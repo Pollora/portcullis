@@ -6,6 +6,7 @@ namespace Pollora\Portcullis\Adapter\In\WordPress;
 
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Domain\Model\LoginStep;
 use Pollora\Portcullis\Port\Out\ClockPort;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
@@ -59,6 +60,7 @@ final class SecondFactorLoginGate
         private readonly LoginStepPort $step,
         private readonly ClockPort $clock,
         private readonly HookRegistrarPort $hooks,
+        private readonly TrustedBrowsers $browsers,
     ) {}
 
     public function register(): void
@@ -92,6 +94,12 @@ final class SecondFactorLoginGate
             return $user;
         }
 
+        // The object still carries the hash as it was before this sign-on, which
+        // WordPress may have rewritten while checking the password.
+        $stored = get_userdata($user->ID);
+        $fingerprint = Account::fingerprint($stored instanceof WP_User ? $stored : $user);
+        $this->browsers->follow($user->ID, Account::fingerprint($user), $fingerprint);
+
         if (get_current_user_id() === $user->ID || Account::protectedElsewhere($user)) {
             return $user;
         }
@@ -107,6 +115,11 @@ final class SecondFactorLoginGate
             return $step->blocksPasswordAlone()
                 ? new WP_Error(self::ERROR_CODE, __('<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password.', 'portcullis'))
                 : $user;
+        }
+
+        // Only a code is spared, never a setup.
+        if ($step === LoginStep::Code && $this->browsers->trusts($user->ID, $this->step->trustedToken($user->ID), $fingerprint)) {
+            return $user;
         }
 
         $this->held = $user->ID;

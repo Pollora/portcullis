@@ -162,4 +162,35 @@ function secondFactorStoreContract(string $dataset): void
             ->and($store->emailCodeHash($user))->toBeNull()
             ->and($store->emailCodeSends($user))->toBe([]);
     })->with($dataset);
+
+    it('keeps the trusted browsers with the password they were trusted under', function (Closure $make): void {
+        [$store, $user, $other] = $make();
+
+        expect($store->trustedBrowsers($user))->toBe([])->and($store->trustedPassword($user))->toBe('');
+
+        $store->saveTrustedBrowsers($user, ['aa' => 100, 'bb' => 200], 'print');
+
+        expect($store->trustedBrowsers($user))->toBe(['aa' => 100, 'bb' => 200])
+            ->and($store->trustedPassword($user))->toBe('print')
+            ->and($store->trustedBrowsers($other))->toBe([]);
+
+        $store->forgetTrustedBrowsers($user);
+
+        expect($store->trustedBrowsers($user))->toBe([])->and($store->trustedPassword($user))->toBe('');
+    })->with($dataset);
+
+    it('forgets the trusted browsers with a new second factor', function (Closure $make): void {
+        [$store, $user] = $make();
+
+        foreach ([
+            fn () => $store->saveTotp($user, 'v1:sealed', 1),
+            fn () => $store->enableEmail($user),
+            fn () => $store->forget($user),
+        ] as $change) {
+            $store->saveTrustedBrowsers($user, ['aa' => 100], 'print');
+            $change();
+
+            expect($store->trustedBrowsers($user))->toBe([]);
+        }
+    })->with($dataset);
 }

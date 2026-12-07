@@ -10,6 +10,7 @@ use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
@@ -47,6 +48,7 @@ final class SecurityScreen
         private readonly HookRegistrarPort $hooks,
         private readonly EmailCodes $emails,
         private readonly EnrolEmail $enrolEmail,
+        private readonly TrustedBrowsers $browsers,
     ) {}
 
     public function register(): void
@@ -221,6 +223,12 @@ final class SecurityScreen
         $required = $this->requirement->isRequiredFor(Account::roles($user));
         $byEmail = $this->factors->usesEmail($user->ID);
 
+        // The nonce is enough: it only asks for more.
+        if ($asked === 'forget_browsers') {
+            $this->browsers->forget($user->ID);
+            $errors->add('portcullis_forgotten', __('Every browser will be asked for a code again.', 'portcullis'), 'message');
+        }
+
         if ($byEmail && $asked === 'send') {
             $this->sendCode($user, true, $errors);
         }
@@ -259,6 +267,15 @@ final class SecurityScreen
             $status .= ' '.__('Create new ones before you run out.', 'portcullis');
         }
 
+        $trusted = $this->browsers->count($user->ID);
+        $forget = '';
+
+        if ($trusted > 0) {
+            /* translators: %d: number of browsers */
+            $forget = '<p style="margin-top:16px">'.esc_html(sprintf(_n('%d trusted browser.', '%d trusted browsers.', $trusted, 'portcullis'), $trusted))
+                .' <button type="submit" name="portcullis_do" value="forget_browsers" class="button-link" formnovalidate>'.esc_html__('Ask for a code everywhere again', 'portcullis').'</button></p>';
+        }
+
         $this->draw($this->form(
             '<p style="margin-bottom:16px">'.esc_html($status).'</p>'
             .'<p><label for="portcullis_code">'.esc_html($byEmail
@@ -276,7 +293,9 @@ final class SecurityScreen
                 : '')
             .($required
                 ? '<p style="margin-top:12px">'.esc_html__('Your role requires two-factor authentication: it cannot be turned off.', 'portcullis').'</p>'
-                : $this->button('disable', __('Turn off', 'portcullis'), false)),
+                : $this->button('disable', __('Turn off', 'portcullis'), false))
+            // Last: Enter in the field submits the first button.
+            .$forget,
         ).$this->backLink($user), $errors);
     }
 

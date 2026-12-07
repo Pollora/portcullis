@@ -9,6 +9,7 @@ use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
@@ -46,6 +47,7 @@ final class SecondFactorScreen
         private readonly SecondFactorStorePort $factors,
         private readonly EmailCodes $emails,
         private readonly EnrolEmail $enrolEmail,
+        private readonly TrustedBrowsers $browsers,
     ) {}
 
     public function register(): void
@@ -113,8 +115,11 @@ final class SecondFactorScreen
             $errors->add('portcullis_unreadable', __('The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor.', 'portcullis'));
         }
 
+        // Not after a recovery code, a sign of a lost phone, nor in the overlay.
+        $trustDays = $recovery || $login->interim ? 0 : $this->browsers->days();
+
         if ($sent && $asked !== 'resend') {
-            $this->check($user, $login, $token, $errors, $byEmail);
+            $this->check($user, $login, $token, $errors, $byEmail, $trustDays > 0);
         }
 
         // After the check: a code that just expired is replaced on the same screen.
@@ -132,13 +137,14 @@ final class SecondFactorScreen
             $recovery,
             $this->siteName(),
             $byEmail ? EmailCodeSending::masked($user->user_email) : null,
+            $trustDays,
         ), $errors, $login);
     }
 
     /**
      * Grants the session on a right code, and says why not otherwise.
      */
-    private function check(WP_User $user, PendingLogin $login, string $token, WP_Error $errors, bool $byEmail): void
+    private function check(WP_User $user, PendingLogin $login, string $token, WP_Error $errors, bool $byEmail, bool $mayTrust): void
     {
         $code = $_POST['portcullis_code'] ?? null;
 
@@ -154,6 +160,10 @@ final class SecondFactorScreen
         }
 
         if ($outcome === SecondFactorOutcome::Passed) {
+            if ($mayTrust && isset($_POST['portcullis_trust'])) {
+                $this->trustBrowser($user);
+            }
+
             $this->session->grant($user, $login, $token);
         }
 
@@ -167,6 +177,15 @@ final class SecondFactorScreen
         $errors->add('portcullis_rejected', $byEmail
             ? __('That code is not valid. Type the one in the latest email.', 'portcullis')
             : __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'));
+    }
+
+    private function trustBrowser(WP_User $user): void
+    {
+        $trust = $this->browsers->trust($user->ID, Account::fingerprint($user));
+
+        if ($trust !== null) {
+            $this->step->giveTrustedToken($user->ID, ...$trust);
+        }
     }
 
     private function enrol(WP_User $user, PendingLogin $login, string $token, string $hidden, string $asked, bool $postponable): never

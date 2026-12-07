@@ -351,6 +351,11 @@ msgstr "Recevoir un code par e-mail"
 msgid "Use a recovery code"
 msgstr "Utiliser un code de secours"
 
+msgid "Do not ask again on this browser for %d day"
+msgid_plural "Do not ask again on this browser for %d days"
+msgstr[0] "Ne plus demander sur ce navigateur pendant %d jour"
+msgstr[1] "Ne plus demander sur ce navigateur pendant %d jours"
+
 msgid "Verify"
 msgstr "Vérifier"
 
@@ -393,6 +398,9 @@ msgstr "Ajoutez une seconde vérification à la connexion avec une application d
 msgid "Set it up"
 msgstr "Configurer"
 
+msgid "Every browser will be asked for a code again."
+msgstr "Un code sera de nouveau demandé sur chaque navigateur."
+
 msgid "Two-factor authentication is now off for your account."
 msgstr "La double authentification est maintenant désactivée pour votre compte."
 
@@ -412,6 +420,14 @@ msgstr[1] "Il reste %d codes de secours."
 
 msgid "Create new ones before you run out."
 msgstr "Créez-en de nouveaux avant d'en manquer."
+
+msgid "%d trusted browser."
+msgid_plural "%d trusted browsers."
+msgstr[0] "%d navigateur de confiance."
+msgstr[1] "%d navigateurs de confiance."
+
+msgid "Ask for a code everywhere again"
+msgstr "Redemander un code partout"
 
 msgid "To change something, type a code received by email or a recovery code."
 msgstr "Pour modifier quelque chose, saisissez un code reçu par e-mail ou un code de secours."

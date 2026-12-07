@@ -148,6 +148,7 @@ PORTCULLIS_2FA=true
 PORTCULLIS_2FA_REQUIRE_ROLES=administrator,editor   # roles that must have a second factor, none by default
 PORTCULLIS_2FA_GRACE_DAYS=14                        # days they can put it off, from their first sign-in
 PORTCULLIS_2FA_METHODS=totp,email                   # add `email` to allow codes by email, off by default
+PORTCULLIS_2FA_TRUSTED_DAYS=0                       # days a browser can be trusted, 90 at most, 0 for never
 PORTCULLIS_SECRET=                                  # 32 random characters or more; derived from the WordPress keys when unset
 ```
 
@@ -170,8 +171,8 @@ factor for their own role before having one: turn it on, set yours up, then add
 the role.
 
 A session alone does not lower the protection. Turning the second step off,
-removing a required role, lengthening the grace period or allowing codes by email
-asks for a code of the
+removing a required role, lengthening the grace period, allowing codes by email or
+trusting browsers longer asks for a code of the
 person saving, or their password when they have no second factor, under the same
 limit of wrong answers as the sign-in. This covers the screen: code and plugins
 that write the option are not stopped. Settings written in the environment or the
@@ -188,7 +189,7 @@ only sees the accounts of the main site.
 
 #### Where the policy is written
 
-The four settings above (not the secret) can also be written in a file. On
+The five settings above (not the secret) can also be written in a file. On
 Pollora, `config/pollora/portcullis.php`:
 
 ```php
@@ -198,6 +199,7 @@ return [
         'require_roles' => ['administrator'],
         'grace_days' => 14,
         'methods' => ['totp'], // add 'email' to allow codes by email
+        'trusted_devices_days' => 0,
     ],
 ];
 ```
@@ -210,7 +212,8 @@ Each setting is looked up on its own, and the first place that has it wins:
 1. the constant or environment variable;
 2. the configuration file;
 3. the `portcullis_two_factor` option in the database, network-wide on a multisite;
-4. the default: off, no required role, 14 days, no codes by email.
+4. the default: off, no required role, 14 days, no codes by email,
+   no trusted browser.
 
 `PORTCULLIS_2FA=false` therefore turns the second step off whatever the other
 places say. A name or a value that cannot be understood is ignored, with a log
@@ -381,6 +384,16 @@ scan a QR code, confirm with a code, keep the recovery codes. It can choose
 *Later* until the grace period ends. Anyone signed in can also set it up, renew
 the recovery codes or turn it off (unless their role requires it) on
 `wp-login.php?action=portcullis_security`, linked from the profile.
+
+#### Trusted browsers
+
+Off by default. When allowed, the code screen offers not to ask again on this
+browser for the number of days set (never after a recovery code). The password is
+still asked. Trust ends with a new password or a new second factor, from the
+account security screen, with `wp portcullis 2fa reset`, and for everyone as soon
+as the setting goes back to 0; shortening it shortens the trust already given.
+The browser keeps a random token in an `HttpOnly` cookie, the database only its
+hash; an account holds ten at most.
 
 #### Codes by email
 

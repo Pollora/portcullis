@@ -349,6 +349,11 @@ msgstr ""
 msgid "Use a recovery code"
 msgstr ""
 
+msgid "Do not ask again on this browser for %d day"
+msgid_plural "Do not ask again on this browser for %d days"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Verify"
 msgstr ""
 
@@ -391,6 +396,9 @@ msgstr ""
 msgid "Set it up"
 msgstr ""
 
+msgid "Every browser will be asked for a code again."
+msgstr ""
+
 msgid "Two-factor authentication is now off for your account."
 msgstr ""
 
@@ -409,6 +417,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Create new ones before you run out."
+msgstr ""
+
+msgid "%d trusted browser."
+msgid_plural "%d trusted browsers."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Ask for a code everywhere again"
 msgstr ""
 
 msgid "To change something, type a code received by email or a recovery code."

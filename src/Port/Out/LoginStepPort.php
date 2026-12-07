@@ -19,6 +19,13 @@ interface LoginStepPort
     public function takeTokenBack(): void;
 
     /**
+     * The token of trust the browser holds for that account, `null` when it holds none.
+     */
+    public function trustedToken(int $userId): ?string;
+
+    public function giveTrustedToken(int $userId, string $token, int $expiresAt): void;
+
+    /**
      * Sends the browser elsewhere, on this site or an allowed host, and stops.
      */
     public function redirect(string $url): never;

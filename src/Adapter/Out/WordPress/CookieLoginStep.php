@@ -19,19 +19,27 @@ final class CookieLoginStep implements LoginStepPort
 
     public function token(): ?string
     {
-        $token = $_COOKIE[self::NAME] ?? null;
-
-        return is_string($token) && preg_match('/^[0-9a-f]{64}$/D', $token) === 1 ? $token : null;
+        return $this->read(self::NAME);
     }
 
     public function giveToken(string $token, int $expiresAt): void
     {
-        $this->send($token, $expiresAt);
+        $this->send(self::NAME, $token, $expiresAt);
     }
 
     public function takeTokenBack(): void
     {
-        $this->send('', 1);
+        $this->send(self::NAME, '', 1);
+    }
+
+    public function trustedToken(int $userId): ?string
+    {
+        return $this->read($this->trustedName($userId));
+    }
+
+    public function giveTrustedToken(int $userId, string $token, int $expiresAt): void
+    {
+        $this->send($this->trustedName($userId), $token, $expiresAt);
     }
 
     public function redirect(string $url): never
@@ -46,9 +54,24 @@ final class CookieLoginStep implements LoginStepPort
         exit;
     }
 
-    private function send(string $value, int $expiresAt): void
+    /**
+     * One cookie per account, so that people sharing a browser keep theirs.
+     */
+    private function trustedName(int $userId): string
     {
-        setcookie(self::NAME, $value, [
+        return 'portcullis_trusted_'.substr(hash('sha256', 'portcullis-trusted|'.$userId), 0, 16);
+    }
+
+    private function read(string $name): ?string
+    {
+        $token = $_COOKIE[$name] ?? null;
+
+        return is_string($token) && preg_match('/^[0-9a-f]{64}$/D', $token) === 1 ? $token : null;
+    }
+
+    private function send(string $name, string $value, int $expiresAt): void
+    {
+        setcookie($name, $value, [
             'expires' => $expiresAt,
             'path' => '/',
             'secure' => is_ssl(),

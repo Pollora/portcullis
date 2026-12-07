@@ -17,6 +17,9 @@ final class FakeLoginStep implements LoginStepPort
 
     public bool $stopped = false;
 
+    /** @var array<int, array{string, int}> */
+    public array $trusted = [];
+
     public function token(): ?string
     {
         return $this->cookie;
@@ -30,6 +33,16 @@ final class FakeLoginStep implements LoginStepPort
     public function takeTokenBack(): void
     {
         $this->cookie = null;
+    }
+
+    public function trustedToken(int $userId): ?string
+    {
+        return $this->trusted[$userId][0] ?? null;
+    }
+
+    public function giveTrustedToken(int $userId, string $token, int $expiresAt): void
+    {
+        $this->trusted[$userId] = [$token, $expiresAt];
     }
 
     public function redirect(string $url): never

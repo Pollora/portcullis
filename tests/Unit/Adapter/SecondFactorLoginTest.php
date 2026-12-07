@@ -24,6 +24,7 @@ use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Model\Totp;
@@ -67,15 +68,22 @@ beforeEach(function (): void {
     $enrol = new EnrolAuthenticator($this->factors, $cipher, new ActivateTotp($this->factors, $cipher, $this->clock), $codes, $this->events);
     $this->enrol = $enrol;
     $page = new LoginPage($this->step);
-    $this->gate = new SecondFactorLoginGate($requirement, $this->pending, $this->step, $this->clock, $hooks);
+    $browsers = new TrustedBrowsers($this->factors, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings]), $this->clock);
+    $this->browsers = $browsers;
+    $this->gate = new SecondFactorLoginGate($requirement, $this->pending, $this->step, $this->clock, $hooks, $browsers);
     $this->gate->register();
+    // The next sign-on is another request: a gate holding nothing yet.
+    $this->nextRequest = function () use ($requirement, $browsers, $hooks): void {
+        unset(Wp::$hooks['authenticate']);
+        (new SecondFactorLoginGate($requirement, $this->pending, $this->step, $this->clock, $hooks, $browsers))->register();
+    };
 
-    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks): SecondFactorScreen {
+    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers): SecondFactorScreen {
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
         $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails);
-        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events)))->register();
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers))->register();
 
-        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events));
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers);
     };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
@@ -89,7 +97,7 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
-    unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'], $_ENV['PORTCULLIS_2FA_GRACE_DAYS'], $_ENV['PORTCULLIS_2FA_METHODS']);
+    unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'], $_ENV['PORTCULLIS_2FA_GRACE_DAYS'], $_ENV['PORTCULLIS_2FA_METHODS'], $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS']);
     $_REQUEST = $_POST = $_GET = [];
 });
 
@@ -1088,4 +1096,125 @@ it('does not show an app account the actions of email', function (): void {
 
     expect(str_contains($html, 'value="send"') || str_contains($html, 'value="app"'))->toBeFalse()
         ->and($this->mailbox->received)->toBe([]);
+});
+
+/**
+ * Signs on, types the right code and asks to be trusted.
+ *
+ * @param  array<string, string>  $get
+ */
+function signOnAndTrust(WP_User $user, FakeLoginStep $step, string $code, array $get = []): void
+{
+    signOn($user);
+    $_GET = $get;
+    post('portcullis_2fa', ['portcullis_proof' => hash_hmac('sha256', 'second-factor', (string) $step->cookie), 'portcullis_code' => $code, 'portcullis_trust' => '1']);
+    $_GET = [];
+    Login::$cookies = [];
+    Login::$currentUser = 0;
+}
+
+it('offers to trust the browser only where the site allows it', function (): void {
+    signOn($this->user);
+
+    expect(str_contains(codeScreen(), 'portcullis_trust'))->toBeFalse();
+
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+
+    expect(codeScreen())->toContain('portcullis_trust')->toContain('for 30 days');
+
+    $_GET = ['mode' => 'recovery'];
+
+    expect(str_contains(codeScreen(), 'portcullis_trust'))->toBeFalse();
+});
+
+it('does not ask a trusted browser for its code again, until the days are over', function (int $later, bool $spared): void {
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+    signOnAndTrust($this->user, $this->step, Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)));
+
+    expect($this->step->trusted[7][1])->toBe($this->clock->now() + 30 * 86400);
+
+    $this->clock->advance($later);
+    ($this->nextRequest)();
+    signOn($this->user);
+
+    expect(Login::$cookies)->toBe($spared ? [[7, false]] : []);
+})->with(['the next day' => [86400, true], 'after thirty days' => [30 * 86400, false]]);
+
+it('asks again once trust is withdrawn', function (Closure $withdraw): void {
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+    signOnAndTrust($this->user, $this->step, Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)));
+    $this->clock->advance(86400);
+
+    $withdraw->call($this);
+    ($this->nextRequest)();
+    signOn($this->user);
+
+    expect(Login::$cookies)->toBe([]);
+})->with([
+    'by the site' => [function (): void {
+        unset($_ENV['PORTCULLIS_2FA_TRUSTED_DAYS']);
+    }],
+    'by a shorter duration' => [function (): void {
+        $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '1';
+    }],
+    'by a new password' => [function (): void {
+        $this->user->user_pass = 'another-hash';
+    }],
+    'by a new second factor' => [function (): void {
+        $this->factors->saveTotp(7, (string) $this->factors->totpSecret(7), 1);
+    }],
+    'from another browser' => [function (): void {
+        $this->step->trusted[7] = [str_repeat('0', 64), 0];
+    }],
+]);
+
+it('keeps trust when WordPress rewrites the password hash while signing on', function (): void {
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+    signOnAndTrust($this->user, $this->step, Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)));
+
+    $current = 'hash-of-the-password';
+
+    foreach (['second-hash', 'third-hash'] as $rewritten) {
+        // The object being signed on keeps the old hash, the stored one is new.
+        $signing = new WP_User(7, 'ada');
+        $signing->user_pass = $current;
+        $stored = new WP_User(7, 'ada');
+        $stored->user_pass = $rewritten;
+        Wp::$usersById[7] = $stored;
+
+        ($this->nextRequest)();
+        signOn($signing);
+        $current = $rewritten;
+    }
+
+    expect(Login::$cookies)->toBe([[7, false], [7, false]]);
+});
+
+it('trusts nothing after a wrong code, a recovery code, or an unticked box', function (): void {
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+    $code = Totp::codeAt($this->secret, intdiv($this->clock->now(), 30));
+
+    signOnAndTrust($this->user, $this->step, 'abc');
+    $this->factors->replaceRecoveryCodes(7, [(new WordPressRecoveryCodeHasher)->hash('ABCDEFGHJKLMNPQR')]);
+    ($this->nextRequest)();
+    signOnAndTrust($this->user, $this->step, 'ABCD-EFGH-JKLM-NPQR', ['mode' => 'recovery']);
+    ($this->nextRequest)();
+    signOn($this->user);
+    codeScreen($code, $this->step->cookie);
+
+    expect($this->step->trusted)->toBe([])
+        ->and(Login::$cookies)->toBe([[7, false]]);
+});
+
+it('lets the account ask every browser for a code again', function (): void {
+    signedIn($this->user);
+    $this->factors->saveTrustedBrowsers(7, ['a' => 1, 'b' => 2], 'password');
+
+    expect(security())->toContain('2 trusted browsers.')->toContain('value="forget_browsers"');
+
+    $html = security(['portcullis_do' => 'forget_browsers']);
+
+    expect($this->factors->trustedBrowsers(7))->toBe([])
+        ->and(lastErrors())->toBe(['portcullis_forgotten'])
+        ->and(str_contains($html, 'value="forget_browsers"'))->toBeFalse();
 });

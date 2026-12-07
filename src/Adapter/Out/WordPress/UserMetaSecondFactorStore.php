@@ -40,6 +40,44 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
 
     public const string EMAIL_SENDS = '_portcullis_email_sends';
 
+    /**
+     * Fingerprint of the password, then `hash:since` for each browser.
+     */
+    public const string TRUSTED = '_portcullis_trusted_browsers';
+
+    public function trustedBrowsers(int $userId): array
+    {
+        $browsers = [];
+
+        foreach (array_slice($this->trusted($userId), 1) as $entry) {
+            [$hash, $since] = explode(':', $entry) + [1 => '0'];
+            $browsers[$hash] = (int) $since;
+        }
+
+        return $browsers;
+    }
+
+    public function trustedPassword(int $userId): string
+    {
+        return $this->trusted($userId)[0] ?? '';
+    }
+
+    public function saveTrustedBrowsers(int $userId, array $browsers, string $password): void
+    {
+        $entries = [$password];
+
+        foreach ($browsers as $hash => $since) {
+            $entries[] = $hash.':'.$since;
+        }
+
+        update_user_meta($userId, self::TRUSTED, implode(',', $entries));
+    }
+
+    public function forgetTrustedBrowsers(int $userId): void
+    {
+        delete_user_meta($userId, self::TRUSTED);
+    }
+
     public function hasSecondFactor(int $userId): bool
     {
         return $this->totpSecret($userId) !== null || $this->usesEmail($userId);
@@ -53,6 +91,7 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
     public function enableEmail(int $userId): void
     {
         update_user_meta($userId, self::EMAIL, '1');
+        $this->forgetTrustedBrowsers($userId);
     }
 
     public function emailCodeHash(int $userId): ?string
@@ -92,6 +131,7 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
     {
         update_user_meta($userId, self::LAST_STEP, (string) $usedStep);
         update_user_meta($userId, self::SECRET, $sealedSecret);
+        $this->forgetTrustedBrowsers($userId);
         delete_user_meta($userId, self::EMAIL);
         delete_user_meta($userId, self::EMAIL_CODE);
     }
@@ -185,10 +225,21 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
         delete_user_meta($userId, self::EMAIL);
         delete_user_meta($userId, self::EMAIL_CODE);
         delete_user_meta($userId, self::EMAIL_SENDS);
+        $this->forgetTrustedBrowsers($userId);
         delete_user_meta($userId, self::CANDIDATE);
         delete_user_meta($userId, self::GRACE);
         delete_user_meta($userId, self::SECRET);
         delete_user_meta($userId, self::LAST_STEP);
         delete_user_meta($userId, self::RECOVERY_CODE);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function trusted(int $userId): array
+    {
+        $value = get_user_meta($userId, self::TRUSTED, true);
+
+        return is_string($value) && $value !== '' ? explode(',', $value) : [];
     }
 }

@@ -83,6 +83,7 @@ use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\RewriteLoginUrl;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\InvalidLoginSlugException;
 use Pollora\Portcullis\Domain\Model\AuthorArchivePolicy;
@@ -292,10 +293,11 @@ final class Portcullis
         $forms = new EnrolmentForms;
         $session = new SessionGrant($pending, $step, $page, $registrar);
         $enrolEmail = new EnrolEmail($factors, $emails, $codes, $events);
+        $browsers = new TrustedBrowsers($factors, $policy, $clock);
 
-        (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar))->register();
-        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail))->register();
-        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events), $forms, $page, $step, $registrar, $emails, $enrolEmail))->register();
+        (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers))->register();
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers))->register();
     }
 
     /**

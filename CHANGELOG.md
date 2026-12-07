@@ -40,6 +40,9 @@
 - Codes by email as a second factor, off by default: allow them with
   `PORTCULLIS_2FA_METHODS`, `methods` in the file, or the settings screen. An
   account chooses them after proving a code reaches it, and can move to an app.
+- Trusted browsers, off by default: with `trusted_devices_days` (or
+  `PORTCULLIS_2FA_TRUSTED_DAYS`), an account can skip the code on a browser for up
+  to 90 days, and take that back from its security screen.
 
 ### Changed
 

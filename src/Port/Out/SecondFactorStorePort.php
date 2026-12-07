@@ -118,6 +118,28 @@ interface SecondFactorStorePort
     public function markReminded(int $userId, int $now): void;
 
     /**
+     * Browsers trusted by the account: hash of their token, and since when.
+     *
+     * @return array<string, int>
+     */
+    public function trustedBrowsers(int $userId): array;
+
+    /**
+     * Fingerprint of the password they were trusted under, empty when none is.
+     */
+    public function trustedPassword(int $userId): string;
+
+    /**
+     * @param  array<string, int>  $browsers
+     */
+    public function saveTrustedBrowsers(int $userId, array $browsers, string $password): void;
+
+    /**
+     * A new second factor, and {@see forget()}, do it too.
+     */
+    public function forgetTrustedBrowsers(int $userId): void;
+
+    /**
      * Forgets everything about the account.
      */
     public function forget(int $userId): void;

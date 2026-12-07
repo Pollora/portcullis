@@ -35,6 +35,9 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
     /** @var array<int, list<int>> */
     private array $emailSends = [];
 
+    /** @var array<int, array{array<string, int>, string}> */
+    private array $trusted = [];
+
     public function hasSecondFactor(int $userId): bool
     {
         return isset($this->totp[$userId]) || isset($this->email[$userId]);
@@ -48,6 +51,7 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
     public function enableEmail(int $userId): void
     {
         $this->email[$userId] = true;
+        unset($this->trusted[$userId]);
     }
 
     public function emailCodeHash(int $userId): ?string
@@ -75,6 +79,26 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
         unset($this->emailCodes[$userId]);
 
         return true;
+    }
+
+    public function trustedBrowsers(int $userId): array
+    {
+        return $this->trusted[$userId][0] ?? [];
+    }
+
+    public function trustedPassword(int $userId): string
+    {
+        return $this->trusted[$userId][1] ?? '';
+    }
+
+    public function saveTrustedBrowsers(int $userId, array $browsers, string $password): void
+    {
+        $this->trusted[$userId] = [$browsers, $password];
+    }
+
+    public function forgetTrustedBrowsers(int $userId): void
+    {
+        unset($this->trusted[$userId]);
     }
 
     public function candidate(int $userId): ?string
@@ -120,7 +144,7 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
     public function saveTotp(int $userId, string $sealedSecret, int $usedStep): void
     {
         $this->totp[$userId] = [$sealedSecret, $usedStep];
-        unset($this->email[$userId], $this->emailCodes[$userId]);
+        unset($this->email[$userId], $this->emailCodes[$userId], $this->trusted[$userId]);
     }
 
     public function lastTotpStep(int $userId): int
@@ -162,6 +186,6 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
     {
         unset($this->candidates[$userId], $this->grace[$userId], $this->reminded[$userId]);
         unset($this->totp[$userId], $this->codes[$userId]);
-        unset($this->email[$userId], $this->emailCodes[$userId], $this->emailSends[$userId]);
+        unset($this->email[$userId], $this->emailCodes[$userId], $this->emailSends[$userId], $this->trusted[$userId]);
     }
 }
