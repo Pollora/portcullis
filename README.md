@@ -147,6 +147,7 @@ Off by default. Needs `ext-sodium`.
 PORTCULLIS_2FA=true
 PORTCULLIS_2FA_REQUIRE_ROLES=administrator,editor   # roles that must have a second factor, none by default
 PORTCULLIS_2FA_GRACE_DAYS=14                        # days they can put it off, from their first sign-in
+PORTCULLIS_2FA_METHODS=totp,email                   # add `email` to allow codes by email, off by default
 PORTCULLIS_SECRET=                                  # 32 random characters or more; derived from the WordPress keys when unset
 ```
 
@@ -169,7 +170,8 @@ factor for their own role before having one: turn it on, set yours up, then add
 the role.
 
 A session alone does not lower the protection. Turning the second step off,
-removing a required role or lengthening the grace period asks for a code of the
+removing a required role, lengthening the grace period or allowing codes by email
+asks for a code of the
 person saving, or their password when they have no second factor, under the same
 limit of wrong answers as the sign-in. This covers the screen: code and plugins
 that write the option are not stopped. Settings written in the environment or the
@@ -186,7 +188,7 @@ only sees the accounts of the main site.
 
 #### Where the policy is written
 
-The three settings above (not the secret) can also be written in a file. On
+The four settings above (not the secret) can also be written in a file. On
 Pollora, `config/pollora/portcullis.php`:
 
 ```php
@@ -195,6 +197,7 @@ return [
         'enabled' => true,
         'require_roles' => ['administrator'],
         'grace_days' => 14,
+        'methods' => ['totp'], // add 'email' to allow codes by email
     ],
 ];
 ```
@@ -207,7 +210,7 @@ Each setting is looked up on its own, and the first place that has it wins:
 1. the constant or environment variable;
 2. the configuration file;
 3. the `portcullis_two_factor` option in the database, network-wide on a multisite;
-4. the default: off, no required role, 14 days.
+4. the default: off, no required role, 14 days, no codes by email.
 
 `PORTCULLIS_2FA=false` therefore turns the second step off whatever the other
 places say. A name or a value that cannot be understood is ignored, with a log
@@ -379,10 +382,27 @@ scan a QR code, confirm with a code, keep the recovery codes. It can choose
 the recovery codes or turn it off (unless their role requires it) on
 `wp-login.php?action=portcullis_security`, linked from the profile.
 
+#### Codes by email
+
+Off by default, and **weaker than an app**: whoever reads the mailbox can sign in,
+and the same mailbox usually resets the password. Allow them for people without a
+smartphone. Once allowed, an account can choose them instead of an app, after
+proving that a code reaches it, and can move to an app later. An account using an
+app is never offered a code by email.
+
+A code has 6 digits, works once and for 10 minutes. A new one can be asked for
+after a minute, five an hour at most. Withdrawing the permission stops new
+accounts from choosing email; those that already use it keep being asked, so none
+falls back to its password alone. If the email cannot be sent, the account gets in
+with a recovery code only. Check that the site delivers its emails before allowing
+this.
+
 Five wrong codes hold the account for 15 minutes; the fourth hold lasts a day.
 These thresholds are fixed. The account owner is written to by email when the
 second factor is turned on or off, when recovery codes are used or renewed, and
-when the account is held.
+when the account is held. The sign-in code goes through the same
+`pollora/portcullis/second_factor_email` filter, as `sign_in_code`: a filter that
+returns `false` for every event stops the sign-in of the accounts using email.
 
 Unlike the rest of the package, **this fails closed**: if the attempts cannot be
 counted or a key cannot be read, nobody gets in on the password alone. The ways

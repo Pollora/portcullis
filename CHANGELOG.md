@@ -37,6 +37,9 @@
 - The same screen lists the accounts still without a second factor and emails
   them a reminder, at most once a day each.
   The font it uses, Space Grotesk (SIL Open Font License), is embedded.
+- Codes by email as a second factor, off by default: allow them with
+  `PORTCULLIS_2FA_METHODS`, `methods` in the file, or the settings screen. An
+  account chooses them after proving a code reaches it, and can move to an app.
 
 ### Changed
 
