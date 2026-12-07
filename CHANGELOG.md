@@ -27,6 +27,8 @@
   `wp portcullis 2fa reset <user>`.
 - `wp portcullis unlock` also lifts a second factor lockout.
 
+- French translations of the screens, notices and emails.
+
 ### Changed
 
 - Requires `ext-sodium`.

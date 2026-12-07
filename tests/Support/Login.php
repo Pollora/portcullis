@@ -36,8 +36,15 @@ final class Login
     /** @var list<int> Users whose locale is currently switched to. */
     public static array $locales = [];
 
+    public static string $locale = 'en_US';
+
+    /** @var list<array{string, string, string|bool}> */
+    public static array $textdomains = [];
+
     public static function reset(): void
     {
+        self::$locale = 'en_US';
+        self::$textdomains = [];
         self::$mails = [];
         self::$locales = [];
         self::$currentUser = 0;

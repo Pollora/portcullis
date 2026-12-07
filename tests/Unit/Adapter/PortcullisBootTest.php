@@ -144,7 +144,8 @@ it('registers its hooks only once', function (): void {
 it('leaves the login alone, fail-open, when no slug is configured', function (): void {
     bootWith();
 
-    expect(Wp::$hooks)->toBe([]);
+    // Only the translations are loaded: nothing touches the login.
+    expect(array_keys(Wp::$hooks))->toBe(['init', 'change_locale']);
 });
 
 it('serves the login from the slug and hides the defaults when one is configured', function (): void {

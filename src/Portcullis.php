@@ -26,6 +26,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\SessionGrant;
 use Pollora\Portcullis\Adapter\In\WordPress\SlugCollisionNotice;
 use Pollora\Portcullis\Adapter\In\WordPress\StockAliasRouter;
 use Pollora\Portcullis\Adapter\In\WordPress\StorageHealthNotice;
+use Pollora\Portcullis\Adapter\In\WordPress\TranslationLoader;
 use Pollora\Portcullis\Adapter\Out\Pollora\PolloraHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\CookieLoginStep;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentAccountEnumerationSettings;
@@ -175,6 +176,8 @@ final class Portcullis
         $registrar = $hooks ?? self::detectHookRegistrar();
 
         $enumerationSettings ??= new EnvironmentAccountEnumerationSettings;
+
+        (new TranslationLoader($registrar))->register();
 
         self::bootHiddenLogin($provider, $registrar);
         self::bootAccountEnumeration($enumerationSettings, $registrar);

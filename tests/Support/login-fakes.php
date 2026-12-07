@@ -127,6 +127,25 @@ if (! function_exists('wp_set_auth_cookie')) {
         return 'en_US';
     }
 
+    function determine_locale(): string
+    {
+        return Login::$locale;
+    }
+
+    function unload_textdomain(string $domain, bool $reloadable = false): bool
+    {
+        Login::$textdomains[] = ['unload', $domain, $reloadable];
+
+        return true;
+    }
+
+    function load_textdomain(string $domain, string $mofile, ?string $locale = null): bool
+    {
+        Login::$textdomains[] = ['load', $domain, $mofile];
+
+        return true;
+    }
+
     function is_ssl(): bool
     {
         return true;

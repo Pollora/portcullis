@@ -1,0 +1,223 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr_FR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: portcullis\n"
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
+msgstr "Votre compte demande une seconde vérification à la connexion. Comptez 2 minutes, avec une application d'authentification sur votre téléphone (Google Authenticator, 1Password, Bitwarden…)."
+
+msgid "You have %d day left."
+msgid_plural "You have %d days left."
+msgstr[0] "Il vous reste %d jour."
+msgstr[1] "Il vous reste %d jours."
+
+msgid "Later"
+msgstr "Plus tard"
+
+msgid "Protect your account"
+msgstr "Protégez votre compte"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Scan, then confirm"
+msgstr "Scannez, puis confirmez"
+
+msgid "1. In your authenticator app, add an account and scan this code."
+msgstr "1. Dans votre application d'authentification, ajoutez un compte et scannez ce code."
+
+msgid "QR code to scan"
+msgstr "QR code à scanner"
+
+msgid "I cannot scan: show the key"
+msgstr "Je ne peux pas scanner : afficher la clé"
+
+msgid "2. Type the 6-digit code the app shows."
+msgstr "2. Recopiez le code à 6 chiffres que l'application affiche."
+
+msgid "Verify and continue"
+msgstr "Vérifier et continuer"
+
+msgid "I have saved them somewhere safe"
+msgstr "Je les ai rangés en lieu sûr"
+
+msgid "Finish"
+msgstr "Terminer"
+
+msgid "Done"
+msgstr "Terminé"
+
+msgid "Keep these recovery codes"
+msgstr "Gardez ces codes de secours"
+
+msgid "They sign you in if you lose your phone. Each one works once. They will not be shown again."
+msgstr "Ils vous reconnectent si vous perdez votre téléphone. Chacun sert une fois. Ils ne seront plus affichés."
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "Your account is protected"
+msgstr "Votre compte est protégé"
+
+msgid "Your recovery codes were shown once. If you did not save them, create new ones from your account security screen."
+msgstr "Vos codes de secours n'ont été affichés qu'une fois. Si vous ne les avez pas gardés, créez-en de nouveaux depuis l'écran de sécurité de votre compte."
+
+msgid "Step %d of 3"
+msgstr "Étape %d sur 3"
+
+msgid "<strong>Error:</strong> Invalid username, email address or incorrect password."
+msgstr "<strong>Erreur :</strong> identifiant, adresse e-mail ou mot de passe incorrect."
+
+msgid "You have logged in successfully."
+msgstr "Vous êtes bien connecté."
+
+msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in %s."
+msgstr "<strong>Erreur :</strong> trop de tentatives de connexion échouées. Réessayez dans %s."
+
+msgid "Enter a recovery code"
+msgstr "Saisissez un code de secours"
+
+msgid "Enter the 6-digit code"
+msgstr "Saisissez le code à 6 chiffres"
+
+msgid "Type one of the recovery codes you saved. Each code works once."
+msgstr "Saisissez l'un des codes de secours que vous avez gardés. Chaque code sert une fois."
+
+msgid "Open your authenticator app and copy the code shown for “%s”."
+msgstr "Ouvrez votre application d'authentification et recopiez le code affiché pour « %s »."
+
+msgid "Use my authenticator app"
+msgstr "Utiliser mon application d'authentification"
+
+msgid "Use a recovery code"
+msgstr "Utiliser un code de secours"
+
+msgid "Verify"
+msgstr "Vérifier"
+
+msgid "Sign in with another account"
+msgstr "Se connecter avec un autre compte"
+
+msgid "<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password."
+msgstr "<strong>Erreur :</strong> ce compte est protégé par la double authentification. Connectez-vous depuis l'écran de connexion, ou utilisez un mot de passe d'application."
+
+msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Les codes de votre application d'authentification ne peuvent pas être vérifiés sur ce site. Utilisez un code de secours, ou demandez à un administrateur de réinitialiser votre second facteur."
+
+msgid "The code could not be checked. Please try again."
+msgstr "Le code n'a pas pu être vérifié. Réessayez."
+
+msgid "Too many wrong codes. Wait 15 minutes before trying again."
+msgstr "Trop de codes erronés. Attendez 15 minutes avant de réessayer."
+
+msgid "That code is not valid. Check that the clock of your phone is right, then type the code currently shown."
+msgstr "Ce code n'est pas valide. Vérifiez que l'heure de votre téléphone est juste, puis saisissez le code actuellement affiché."
+
+msgid "Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator."
+msgstr "La double authentification ne peut pas être configurée sur ce site : sa clé de chiffrement est absente. Contactez un administrateur."
+
+msgid "Two-factor authentication"
+msgstr "Double authentification"
+
+msgid "Manage my second factor"
+msgstr "Gérer mon second facteur"
+
+msgid "Your account is protected by the Two Factor plugin: manage it from your profile."
+msgstr "Votre compte est protégé par l'extension Two Factor : gérez-la depuis votre profil."
+
+msgid "That password is not right."
+msgstr "Ce mot de passe est incorrect."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes."
+msgstr "Ajoutez une seconde vérification à la connexion avec une application d'authentification sur votre téléphone. Comptez 2 minutes."
+
+msgid "Your password"
+msgstr "Votre mot de passe"
+
+msgid "Set it up"
+msgstr "Configurer"
+
+msgid "Two-factor authentication is now off for your account."
+msgstr "La double authentification est maintenant désactivée pour votre compte."
+
+msgid "That code is not valid."
+msgstr "Ce code n'est pas valide."
+
+msgid "An authenticator app protects your account."
+msgstr "Une application d'authentification protège votre compte."
+
+msgid "%d recovery code left."
+msgid_plural "%d recovery codes left."
+msgstr[0] "Il reste %d code de secours."
+msgstr[1] "Il reste %d codes de secours."
+
+msgid "Create new ones before you run out."
+msgstr "Créez-en de nouveaux avant d'en manquer."
+
+msgid "To change something, type a code from your app or a recovery code."
+msgstr "Pour modifier quelque chose, saisissez un code de votre application ou un code de secours."
+
+msgid "New recovery codes"
+msgstr "Nouveaux codes de secours"
+
+msgid "Your role requires two-factor authentication: it cannot be turned off."
+msgstr "Votre rôle impose la double authentification : elle ne peut pas être désactivée."
+
+msgid "Turn off"
+msgstr "Désactiver"
+
+msgid "Account security"
+msgstr "Sécurité du compte"
+
+msgid "Back to my account"
+msgstr "Retour à mon compte"
+
+msgid "The content \"%1$s\" uses the slug \"%2$s\", which is reserved for the login screen: it can no longer be reached from the front end. Rename it, or change PORTCULLIS_LOGIN_SLUG."
+msgstr "Le contenu « %1$s » utilise l'identifiant « %2$s », réservé à l'écran de connexion : il n'est plus accessible sur le site. Renommez-le, ou changez PORTCULLIS_LOGIN_SLUG."
+
+msgid "Brute-force protection is not active: the table failed login attempts are counted in could not be created."
+msgstr "La protection contre la force brute est inactive : la table qui compte les connexions échouées n'a pas pu être créée."
+
+msgid "Grant the database user the CREATE privilege, then run `wp portcullis install` or wait %d minutes for the next automatic attempt."
+msgstr "Accordez le droit CREATE à l'utilisateur de la base, puis lancez `wp portcullis install` ou attendez %d minutes la prochaine tentative automatique."
+
+msgid "Two-factor authentication is on"
+msgstr "La double authentification est activée"
+
+msgid "An authenticator app now protects your account."
+msgstr "Une application d'authentification protège désormais votre compte."
+
+msgid "Two-factor authentication is off"
+msgstr "La double authentification est désactivée"
+
+msgid "An administrator removed two-factor authentication from your account."
+msgstr "Un administrateur a retiré la double authentification de votre compte."
+
+msgid "Two-factor authentication was turned off for your account."
+msgstr "La double authentification a été désactivée pour votre compte."
+
+msgid "New recovery codes were created for your account. The old ones no longer work."
+msgstr "De nouveaux codes de secours ont été créés pour votre compte. Les anciens ne fonctionnent plus."
+
+msgid "A recovery code of your account was used."
+msgstr "Un code de secours de votre compte a été utilisé."
+
+msgid "Create new ones from your account security screen before you run out."
+msgstr "Créez-en de nouveaux depuis l'écran de sécurité de votre compte avant d'en manquer."
+
+msgid "A recovery code was used"
+msgstr "Un code de secours a été utilisé"
+
+msgid "Too many wrong codes"
+msgstr "Trop de codes erronés"
+
+msgid "The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session."
+msgstr "La seconde vérification de votre compte a échoué trop de fois. Il est bloqué jusqu'au %s (UTC). La personne qui a essayé connaît déjà votre mot de passe, ou utilise votre session."
+
+msgid "If it was not you, change your password and contact an administrator of the site."
+msgstr "Si ce n'était pas vous, changez votre mot de passe et contactez un administrateur du site."

@@ -1,0 +1,221 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Domain: portcullis\n"
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
+msgstr ""
+
+msgid "You have %d day left."
+msgid_plural "You have %d days left."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Later"
+msgstr ""
+
+msgid "Protect your account"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Scan, then confirm"
+msgstr ""
+
+msgid "1. In your authenticator app, add an account and scan this code."
+msgstr ""
+
+msgid "QR code to scan"
+msgstr ""
+
+msgid "I cannot scan: show the key"
+msgstr ""
+
+msgid "2. Type the 6-digit code the app shows."
+msgstr ""
+
+msgid "Verify and continue"
+msgstr ""
+
+msgid "I have saved them somewhere safe"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Keep these recovery codes"
+msgstr ""
+
+msgid "They sign you in if you lose your phone. Each one works once. They will not be shown again."
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Your account is protected"
+msgstr ""
+
+msgid "Your recovery codes were shown once. If you did not save them, create new ones from your account security screen."
+msgstr ""
+
+msgid "Step %d of 3"
+msgstr ""
+
+msgid "<strong>Error:</strong> Invalid username, email address or incorrect password."
+msgstr ""
+
+msgid "You have logged in successfully."
+msgstr ""
+
+msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in %s."
+msgstr ""
+
+msgid "Enter a recovery code"
+msgstr ""
+
+msgid "Enter the 6-digit code"
+msgstr ""
+
+msgid "Type one of the recovery codes you saved. Each code works once."
+msgstr ""
+
+msgid "Open your authenticator app and copy the code shown for “%s”."
+msgstr ""
+
+msgid "Use my authenticator app"
+msgstr ""
+
+msgid "Use a recovery code"
+msgstr ""
+
+msgid "Verify"
+msgstr ""
+
+msgid "Sign in with another account"
+msgstr ""
+
+msgid "<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password."
+msgstr ""
+
+msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr ""
+
+msgid "The code could not be checked. Please try again."
+msgstr ""
+
+msgid "Too many wrong codes. Wait 15 minutes before trying again."
+msgstr ""
+
+msgid "That code is not valid. Check that the clock of your phone is right, then type the code currently shown."
+msgstr ""
+
+msgid "Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator."
+msgstr ""
+
+msgid "Two-factor authentication"
+msgstr ""
+
+msgid "Manage my second factor"
+msgstr ""
+
+msgid "Your account is protected by the Two Factor plugin: manage it from your profile."
+msgstr ""
+
+msgid "That password is not right."
+msgstr ""
+
+msgid "Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes."
+msgstr ""
+
+msgid "Your password"
+msgstr ""
+
+msgid "Set it up"
+msgstr ""
+
+msgid "Two-factor authentication is now off for your account."
+msgstr ""
+
+msgid "That code is not valid."
+msgstr ""
+
+msgid "An authenticator app protects your account."
+msgstr ""
+
+msgid "%d recovery code left."
+msgid_plural "%d recovery codes left."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Create new ones before you run out."
+msgstr ""
+
+msgid "To change something, type a code from your app or a recovery code."
+msgstr ""
+
+msgid "New recovery codes"
+msgstr ""
+
+msgid "Your role requires two-factor authentication: it cannot be turned off."
+msgstr ""
+
+msgid "Turn off"
+msgstr ""
+
+msgid "Account security"
+msgstr ""
+
+msgid "Back to my account"
+msgstr ""
+
+msgid "The content \"%1$s\" uses the slug \"%2$s\", which is reserved for the login screen: it can no longer be reached from the front end. Rename it, or change PORTCULLIS_LOGIN_SLUG."
+msgstr ""
+
+msgid "Brute-force protection is not active: the table failed login attempts are counted in could not be created."
+msgstr ""
+
+msgid "Grant the database user the CREATE privilege, then run `wp portcullis install` or wait %d minutes for the next automatic attempt."
+msgstr ""
+
+msgid "Two-factor authentication is on"
+msgstr ""
+
+msgid "An authenticator app now protects your account."
+msgstr ""
+
+msgid "Two-factor authentication is off"
+msgstr ""
+
+msgid "An administrator removed two-factor authentication from your account."
+msgstr ""
+
+msgid "Two-factor authentication was turned off for your account."
+msgstr ""
+
+msgid "New recovery codes were created for your account. The old ones no longer work."
+msgstr ""
+
+msgid "A recovery code of your account was used."
+msgstr ""
+
+msgid "Create new ones from your account security screen before you run out."
+msgstr ""
+
+msgid "A recovery code was used"
+msgstr ""
+
+msgid "Too many wrong codes"
+msgstr ""
+
+msgid "The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session."
+msgstr ""
+
+msgid "If it was not you, change your password and contact an administrator of the site."
+msgstr ""
