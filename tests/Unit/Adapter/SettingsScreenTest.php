@@ -591,3 +591,59 @@ it('accepts the code of the authenticator app, once', function (): void {
 
     expect($routes->save(posting(['enabled' => false, 'confirmation' => $code])))->toBeInstanceOf(WP_Error::class);
 });
+
+it('gives the script every word it shows', function (): void {
+    $sources = '';
+
+    foreach (glob(dirname(__DIR__, 3).'/admin/src/*.js') ?: [] as $script) {
+        $sources .= file_get_contents($script);
+    }
+
+    preg_match_all('/strings\.([a-zA-Z]+)/', $sources, $used);
+    $given = array_keys(SettingsView::strings());
+    $used = array_values(array_unique($used[1]));
+    sort($given);
+    sort($used);
+
+    expect($given)->toBe($used);
+});
+
+it('gives the script every part of the screen', function (): void {
+    $data = settingsView(['enabled' => true])->data(account(1));
+
+    expect(array_keys($data))->toBe(['settings', 'roles', 'maxGraceDays', 'notices', 'adoption', 'status', 'me', 'protections'])
+        ->and($data)->toHaveKeys(['settings.enabled.value', 'settings.require_roles.value', 'settings.grace_days.value', 'adoption.total', 'adoption.protected', 'adoption.detail', 'protections.0.name', 'protections.1.detail']);
+});
+
+it('answers each method of each route with its own handler', function (): void {
+    $routes = settingsRoutes();
+    $routes->routes();
+    $handlers = array_map(
+        static fn (array $declared): array => array_column($declared, 'callback', 'methods'),
+        Admin::$routes,
+    );
+
+    expect($handlers)->toBe([
+        'portcullis/v1/settings' => ['GET' => [$routes, 'read'], 'POST' => [$routes, 'save']],
+        'portcullis/v1/pending' => ['GET' => [$routes, 'pending'], 'POST' => [$routes, 'remind']],
+    ]);
+});
+
+it('draws the title WordPress expects and the container the script fills', function (): void {
+    ob_start();
+    settingsPage()->render();
+
+    expect(ob_get_clean())->toBe('<div class="wrap"><h1 class="screen-reader-text">Secure login</h1><hr class="wp-header-end"><div id="portcullis-settings"></div><noscript><p>This screen needs JavaScript. The same settings can be written in the environment or the configuration file.</p></noscript></div>');
+});
+
+it('writes the whole reminder', function (): void {
+    team();
+
+    pendingView(['enabled' => true])->remind(['administrator']);
+
+    expect(Login::$mails[0]['message'])->toBe(
+        'An administrator asks you to protect your account with an authenticator app. It is not compulsory for your account, and it is strongly advised.'
+        ."\n\nSign in as you usually do, then open your profile and choose Account security.\n\n"
+        ."Bee & Co\nhttps://example.test/\n"
+    );
+});
