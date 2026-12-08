@@ -42,6 +42,18 @@ final class TwoFactor
     }
 
     /**
+     * Roles whose accounts must set a second factor up, none while it is off.
+     *
+     * @return list<string>
+     */
+    public static function requiredRoles(): array
+    {
+        $policy = self::$policy?->policy();
+
+        return $policy?->enabled === true ? $policy->requiredRoles : [];
+    }
+
+    /**
      * Whether the policy forbids the account to go without a second factor.
      */
     public static function isRequiredFor(int $userId): bool

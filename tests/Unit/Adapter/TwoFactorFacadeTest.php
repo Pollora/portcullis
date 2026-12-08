@@ -66,3 +66,17 @@ it('says which accounts have set one up', function (): void {
 it('points to the account security screen', function (): void {
     expect(TwoFactor::setupUrl())->toContain('wp-login.php?action=portcullis_security');
 });
+
+it('names the required roles only while the second factor is on', function (): void {
+    answerWith(null);
+
+    expect(TwoFactor::requiredRoles())->toBe([]);
+
+    answerWith(new TwoFactorPolicy(false, ['editor']));
+
+    expect(TwoFactor::requiredRoles())->toBe([]);
+
+    answerWith(new TwoFactorPolicy(true, ['editor']));
+
+    expect(TwoFactor::requiredRoles())->toBe(['editor']);
+});

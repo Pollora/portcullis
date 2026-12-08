@@ -24,6 +24,7 @@ use Pollora\Portcullis\Port\Out\SecondFactorMethod;
 use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use RuntimeException;
+use Throwable;
 use WP_Error;
 use WP_Session_Tokens;
 use WP_User;
@@ -166,6 +167,7 @@ final class SecondFactorScreen
     private function check(WP_User $user, PendingLogin $login, string $token, WP_Error $errors, bool $byEmail, bool $added, bool $mayTrust): void
     {
         $code = $_POST['portcullis_code'] ?? null;
+        $recoveryCodes = count($this->factors->recoveryCodeHashes($user->ID));
 
         try {
             $outcome = $this->verify->verify($user->ID, is_string($code) ? trim(wp_unslash($code)) : '');
@@ -179,12 +181,21 @@ final class SecondFactorScreen
         }
 
         if ($outcome === SecondFactorOutcome::Passed) {
+            $this->report('pollora/portcullis/second_factor_passed', $user->ID, match (true) {
+                count($this->factors->recoveryCodeHashes($user->ID)) < $recoveryCodes => 'recovery_code',
+                $added => (string) $this->factors->method($user->ID),
+                $byEmail => 'email',
+                default => 'totp',
+            });
+
             if ($mayTrust && isset($_POST['portcullis_trust'])) {
                 $this->trustBrowser($user);
             }
 
             $this->session->grant($user, $login, $token);
         }
+
+        $this->report('pollora/portcullis/second_factor_failed', $user->ID);
 
         if ($outcome === SecondFactorOutcome::LockedOut) {
             status_header(429);
@@ -198,6 +209,19 @@ final class SecondFactorScreen
             $byEmail => __('That code is not valid. Type the one in the latest email.', 'portcullis'),
             default => __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'),
         });
+    }
+
+    /**
+     * Tells whoever listens. What a listener does, failing included, changes
+     * nothing to the sign-on.
+     */
+    private function report(string $hook, mixed ...$arguments): void
+    {
+        try {
+            $this->hooks->doAction($hook, ...$arguments);
+        } catch (Throwable $throwable) {
+            error_log('[portcullis] A listener of '.$hook.' failed: '.$throwable->getMessage());
+        }
     }
 
     private function trustBrowser(WP_User $user): void

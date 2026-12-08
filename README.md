@@ -558,7 +558,9 @@ apart (`scope=second_factor user=12`).
 | `portcullis/locked_out` | action | Fires on every lockout with the `Lockout`, the `ClientIp` and the submitted login — for emails, a SIEM, a chat channel. |
 | `portcullis/account_listing_capability` | filter | Capability that keeps `/wp/v2/users` reachable. `edit_posts` by default. |
 | `portcullis/author_link` | filter | Where author links point once `PORTCULLIS_AUTHOR_ARCHIVES=false` closes the archives. Receives the home URL and the author ID. |
-| `pollora/portcullis/second_factor_enabled` | action | A second factor was set up. Receives the user ID. |
+| `pollora/portcullis/second_factor_enabled` | action | A second factor was set up. Receives the user ID and its kind: `totp`, `email` or `added`. |
+| `pollora/portcullis/second_factor_passed` | action | An account got through the second step. Receives the user ID and how: `totp`, `email`, `recovery_code` or the identifier of an added method. |
+| `pollora/portcullis/second_factor_failed` | action | A code was refused at sign-in, by someone who knew the password. Receives the user ID. |
 | `pollora/portcullis/second_factor_disabled` | action | It was removed. Receives the user ID and whether an operator did it from the command line. |
 | `pollora/portcullis/second_factor_recovery_code_used` | action | Receives the user ID and the number of codes left. |
 | `pollora/portcullis/second_factor_recovery_codes_renewed` | action | Receives the user ID. |
@@ -580,6 +582,7 @@ Another package or a theme can read the state of the second factor through
 | --- | --- |
 | `TwoFactor::isEnabled()` | whether this site asks for a second factor |
 | `TwoFactor::isEnrolled($userId)` | whether the account has set one up with Portcullis |
+| `TwoFactor::requiredRoles()` | the roles that must have one, none while it is off |
 | `TwoFactor::isRequiredFor($userId)` | whether the policy forbids it to go without |
 | `TwoFactor::setupUrl()` | the account security screen, where it sets one up |
 

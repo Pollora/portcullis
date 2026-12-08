@@ -1615,3 +1615,69 @@ it('never proves in one sign-on a key shown in another', function (): void {
         ->and($this->enrol->confirm(7, Totp::codeAt($noted, intdiv($this->clock->now(), 30)), 'my sign-on'))->toBeNull()
         ->and($this->enrol->confirm(7, Totp::codeAt($mine, intdiv($this->clock->now(), 30)), 'sign-on of somebody else'))->toBeNull();
 });
+
+/**
+ * @return ArrayObject<int, list<mixed>> What the sign-on told its listeners.
+ */
+function signInReports(): ArrayObject
+{
+    /** @var ArrayObject<int, list<mixed>> $heard */
+    $heard = new ArrayObject;
+
+    foreach (['passed', 'failed'] as $event) {
+        add_action('pollora/portcullis/second_factor_'.$event, function (mixed ...$arguments) use ($heard, $event): void {
+            $heard[] = [$event, ...array_values($arguments)];
+        }, 10, 2);
+    }
+
+    return $heard;
+}
+
+it('reports a refused code, then how the account got in', function (): void {
+    $heard = signInReports();
+    signOn($this->user);
+    $token = (string) $this->step->cookie;
+    $right = Totp::codeAt($this->secret, intdiv($this->clock->now(), 30));
+
+    codeScreen($right === '000000' ? '111111' : '000000', $token);
+    codeScreen($right, $token);
+
+    expect($heard->getArrayCopy())->toBe([['failed', 7], ['passed', 7, 'totp']]);
+});
+
+it('reports a recovery code, a code by email and an added method as such', function (string $kind): void {
+    $recovery = (new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher))->generate(7);
+
+    if ($kind === 'email') {
+        usesEmail($this->user, $this->factors);
+    } elseif ($kind === 'sms') {
+        usesAddedMethod($this->user, $this->factors);
+    }
+
+    $heard = signInReports();
+    signOn($this->user);
+    codeScreen();
+
+    codeScreen(match ($kind) {
+        'email' => $this->mailbox->lastCode(),
+        'sms' => 'open sesame',
+        default => $recovery[0],
+    }, $this->step->cookie);
+
+    expect($heard->getArrayCopy())->toBe([['passed', 7, $kind]]);
+})->with(['recovery' => ['recovery_code'], 'email' => ['email'], 'added' => ['sms']]);
+
+it('lets nobody out because a listener failed', function (): void {
+    $log = (string) tempnam(sys_get_temp_dir(), 'portcullis-log');
+    $previous = ini_set('error_log', $log);
+    add_action('pollora/portcullis/second_factor_passed', fn () => throw new RuntimeException('journal down'));
+    signOn($this->user);
+
+    codeScreen(Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)), $this->step->cookie);
+
+    expect(Login::$currentUser)->toBe(7)
+        ->and((string) file_get_contents($log))->toContain('A listener of pollora/portcullis/second_factor_passed failed: journal down');
+
+    ini_set('error_log', (string) $previous);
+    unlink($log);
+});

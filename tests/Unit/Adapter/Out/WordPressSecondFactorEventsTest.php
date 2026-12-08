@@ -43,7 +43,7 @@ it('fires an action and writes to the owner', function (Closure $happen, string 
         ->and(Login::$mails[0]['message'])->toContain("If it was not you, change your password and contact an administrator of the site.\n\nBee & Co\n")
         ->and(Login::$locales)->toBe([]);
 })->with([
-    'enabled' => [fn (SecondFactorEventsPort $events) => $events->enabled(7), 'pollora/portcullis/second_factor_enabled', [7], 'Two-factor authentication is on', 'An authenticator app now protects your account.'],
+    'enabled' => [fn (SecondFactorEventsPort $events) => $events->enabled(7), 'pollora/portcullis/second_factor_enabled', [7, 'totp'], 'Two-factor authentication is on', 'An authenticator app now protects your account.'],
     'turned off' => [fn (SecondFactorEventsPort $events) => $events->disabled(7, false), 'pollora/portcullis/second_factor_disabled', [7, false], 'Two-factor authentication is off', 'Two-factor authentication was turned off for your account.'],
     'removed by an operator' => [fn (SecondFactorEventsPort $events) => $events->disabled(7, true), 'pollora/portcullis/second_factor_disabled', [7, true], 'Two-factor authentication is off', 'An administrator removed two-factor authentication from your account.'],
     'codes renewed' => [fn (SecondFactorEventsPort $events) => $events->recoveryCodesRenewed(7), 'pollora/portcullis/second_factor_recovery_codes_renewed', [7], 'New recovery codes', 'New recovery codes were created for your account.'],
@@ -130,3 +130,14 @@ it('says the code did not leave, without logging what the mailer said', function
 it('says the code did not leave for an account without an address', function (): void {
     expect($this->events->send(99, '042517', 10))->toBeFalse();
 });
+
+it('says which kind of second factor was turned on', function (bool $byEmail, ?string $method, string $kind): void {
+    $heard = null;
+    add_action('pollora/portcullis/second_factor_enabled', function (int $user, string $given) use (&$heard): void {
+        $heard = $given;
+    }, 10, 2);
+
+    $this->events->enabled(7, $byEmail, $method);
+
+    expect($heard)->toBe($kind);
+})->with(['codes by email' => [true, null, 'email'], 'an added method' => [false, 'Text message', 'added']]);
