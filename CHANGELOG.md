@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-08
+
+Two-factor authentication. It is off until you turn it on: updating changes
+nothing about how anybody signs in.
+
 ### Added
 
 - `Pollora\Portcullis\TwoFactor` lets other code ask whether the second factor is
@@ -21,9 +26,8 @@
   `SecondFactorMethod`, then named in `methods` to be offered, like codes by
   email. An account keeps being asked for a second step when its
   method is no longer registered.
-- Groundwork for two-factor authentication: authenticator keys (RFC 6238),
-  encrypted at rest, single-use recovery codes, and a lockout of their own after
-  five wrong codes.
+- Two-factor authentication: authenticator keys (RFC 6238), encrypted at rest,
+  single-use recovery codes, and a lockout of their own after five wrong codes.
 - With `PORTCULLIS_2FA` set to true, an account with a second factor is asked for
   its code on the login screen, and gets no session before it. The main password
   is refused over XML-RPC, REST and AJAX for such an account; application

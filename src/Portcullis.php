@@ -142,7 +142,7 @@ final class Portcullis
     /**
      * Package version, exposed for host applications that report their stack.
      */
-    public const string VERSION = '2.0.1';
+    public const string VERSION = '2.3.0';
 
     /**
      * Guards against registering the hooks twice.
