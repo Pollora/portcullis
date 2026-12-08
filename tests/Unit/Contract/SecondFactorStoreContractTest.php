@@ -72,3 +72,41 @@ it('names the lock after the tables the accounts are in', function (): void {
 
     expect($database->queries[0])->not->toBe($database->queries[1]);
 });
+
+it('reads a trusted browser saved without a date as trusted long ago', function (): void {
+    UserMeta::$rows[1][UserMetaSecondFactorStore::TRUSTED] = ['password,hash'];
+
+    expect((new UserMetaSecondFactorStore)->trustedBrowsers(1))->toBe(['hash' => 0]);
+});
+
+it('knows no trusted browser from a value that is not text', function (mixed $stored): void {
+    UserMeta::$rows[1][UserMetaSecondFactorStore::TRUSTED] = [$stored];
+    $store = new UserMetaSecondFactorStore;
+
+    expect($store->trustedPassword(1))->toBe('')
+        ->and($store->trustedBrowsers(1))->toBe([]);
+})->with(['empty' => [''], 'a list' => [['x']]]);
+
+it('lists the recovery codes that are text, numbered from zero', function (): void {
+    UserMeta::$rows[1][UserMetaSecondFactorStore::RECOVERY_CODE] = [['broken'], 'hash'];
+
+    expect((new UserMetaSecondFactorStore)->recoveryCodeHashes(1))->toBe(['hash']);
+});
+
+it('advances from the first period, and not to the one already used', function (): void {
+    $store = new UserMetaSecondFactorStore;
+    $store->saveTotp(1, 'v1:sealed', 1);
+
+    // WordPress reports no change for the same value: the guard must answer first.
+    expect($store->advanceTotpStep(1, 1))->toBeFalse()
+        ->and($store->advanceTotpStep(1, 2))->toBeTrue();
+});
+
+it('names the lock from the database, the prefix and the account', function (): void {
+    $database = $GLOBALS['wpdb'] = new wpdb;
+    $name = 'portcullis_'.md5((defined('DB_NAME') && is_string(DB_NAME) ? DB_NAME : '').'|wp_|7');
+
+    (new UserMetaSecondFactorStore)->lockEmailSend(7);
+
+    expect($database->queries)->toBe(["SELECT GET_LOCK('{$name}', 0)"]);
+});

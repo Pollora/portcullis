@@ -146,3 +146,37 @@ it('does not mistake a role for a longer one that contains its name', function (
 
     expect((new WordPressAccountDirectory)->count(['editor']))->toBe(1);
 });
+
+it('counts with a query that fetches one identifier, whatever the number of accounts', function (): void {
+    Admin::$userQueries = [];
+
+    (new WordPressAccountDirectory(false))->count(['editor']);
+
+    expect(Admin::$userQueries)->toBe([['role__in' => ['editor'], 'fields' => 'ID', 'number' => 1, 'count_total' => true]]);
+});
+
+it('asks for the accounts it will show, by login, without counting them all', function (): void {
+    Admin::$userQueries = [];
+
+    (new WordPressAccountDirectory(false))->unprotected(['editor'], 25);
+
+    expect(array_column(Admin::$userQueries, 'number'))->toBe([25])
+        ->and(array_column(Admin::$userQueries, 'orderby'))->toBe(['login'])
+        ->and(array_column(Admin::$userQueries, 'count_total'))->toBe([false]);
+});
+
+it('queries nothing when no role is required', function (): void {
+    Admin::$userQueries = [];
+    $directory = new WordPressAccountDirectory(false);
+
+    expect($directory->count([]))->toBe(0)
+        ->and($directory->unprotected([], 25))->toBe([])
+        ->and(Admin::$userQueries)->toBe([]);
+});
+
+it('lists super administrators by login whatever its capitals, within the limit', function (): void {
+    network();
+    member(6, 'Bob', [1 => 'administrator']);
+
+    expect(array_column((new WordPressAccountDirectory(false))->unprotected(['administrator'], 2), 'login'))->toBe(['ada', 'Bob']);
+});

@@ -1681,3 +1681,27 @@ it('lets nobody out because a listener failed', function (): void {
     ini_set('error_log', (string) $previous);
     unlink($log);
 });
+
+it('hooks each step where it can neither be preceded nor miss an argument', function (): void {
+    $registered = [];
+
+    foreach (Wp::$hooks as $hook => $priorities) {
+        foreach ($priorities as $priority => $callbacks) {
+            foreach ($callbacks as [$callback, $arguments]) {
+                if (is_array($callback) && $callback[0] === $this->gate) {
+                    $registered[] = [$hook, $callback[1], $priority, $arguments];
+                }
+            }
+        }
+    }
+
+    expect($registered)->toEqualCanonicalizing([
+        ['authenticate', 'forgetApplicationPassword', PHP_INT_MIN, 1],
+        ['application_password_did_authenticate', 'noteApplicationPassword', 10, 1],
+        ['password_reset', 'holdAfterReset', 10, 1],
+        ['authenticate', 'hold', PHP_INT_MAX, 3],
+        ['set_auth_cookie', 'destroyHeldSession', 10, 6],
+        ['send_auth_cookies', 'holdCookies', PHP_INT_MAX, 4],
+        ['wp_login', 'askForCode', 2, 2],
+    ]);
+});

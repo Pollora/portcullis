@@ -148,7 +148,7 @@ if (! function_exists('wp_set_auth_cookie')) {
 
     function is_ssl(): bool
     {
-        return true;
+        return Login::$ssl;
     }
 
     function esc_url(string $url): string
