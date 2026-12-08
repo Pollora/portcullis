@@ -87,3 +87,12 @@ it('derives nothing from keys everybody knows', function (string $value): void {
 
     expect(runInSubprocess($code)['stdout'])->toBe('NULL');
 })->with(['put your unique phrase here', '   ']);
+
+it('gives the attempt counters a secret from keys set only in the environment', function (): void {
+    $code = <<<'PHP'
+        $_ENV['AUTH_KEY'] = 'an auth key';
+        echo Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentThrottleSettings::derivedSecret();
+        PHP;
+
+    expect(runInSubprocess($code)['stdout'])->toBe(hash('sha256', 'portcullis-subjects|an auth key'));
+});

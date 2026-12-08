@@ -62,6 +62,12 @@
 
 - Requires `ext-sodium`.
 
+### Fixed
+
+- WordPress keys set only as environment variables are now read when the
+  brute-force protection derives its secret from them, as constants already were.
+  On such a site, the attempt counters start again from zero after the update.
+
 ## [2.2.0] - 2026-11-19
 
 ### Security

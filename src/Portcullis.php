@@ -528,7 +528,7 @@ final class Portcullis
 
         return $secret !== null && strlen($secret) >= DeriveSubjects::MINIMUM_SECRET_LENGTH
             ? $secret
-            : SodiumSecretCipher::keyFromWordPress() ?? EnvironmentThrottleSettings::derivedSecret();
+            : EnvironmentThrottleSettings::derivedSecret();
     }
 
     /**
