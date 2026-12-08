@@ -210,6 +210,7 @@ final class Portcullis
 
         PortcullisCommand::register($command);
         $policy = self::twoFactorPolicy($registrar);
+        TwoFactor::answerFrom($policy);
 
         self::bootTwoFactorLogin($policy, $store, $registrar);
         self::bootSettingsScreen($policy, $throttleSettings, $provider, $store, $registrar);

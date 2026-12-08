@@ -4,6 +4,8 @@
 
 ### Added
 
+- `Pollora\Portcullis\TwoFactor` lets other code ask whether the second factor is
+  on, whether an account has set one up or must, and where it does so.
 - `wp portcullis 2fa import` takes over what was set up with the Two Factor
   plugin: authenticator keys, backup codes and codes by email.
 - Settings › Secure login proposes the same on a site coming from that plugin,

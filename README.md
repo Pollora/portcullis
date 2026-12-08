@@ -571,6 +571,20 @@ Every adapter can be replaced through `Portcullis::boot()`: `SlugProviderPort`,
 `FeatureTogglePort`, `HookRegistrarPort`, `ThrottleSettingsPort`,
 `AttemptStorePort` and `AccountEnumerationSettingsPort`.
 
+### Asking about the second factor
+
+Another package or a theme can read the state of the second factor through
+`Pollora\Portcullis\TwoFactor`, once WordPress has loaded:
+
+| Method | Answers |
+| --- | --- |
+| `TwoFactor::isEnabled()` | whether this site asks for a second factor |
+| `TwoFactor::isEnrolled($userId)` | whether the account has set one up with Portcullis |
+| `TwoFactor::isRequiredFor($userId)` | whether the policy forbids it to go without |
+| `TwoFactor::setupUrl()` | the account security screen, where it sets one up |
+
+None of them changes anything: asking does not start a grace period.
+
 ## Coming from the Two Factor plugin
 
 Nobody sets anything up again: authenticator keys and backup codes are taken over
