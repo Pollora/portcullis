@@ -615,7 +615,7 @@ msgid "Too many wrong codes"
 msgstr "Trop de codes erronés"
 
 msgid "The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session."
-msgstr "La seconde vérification de votre compte a échoué trop de fois. Il est bloqué jusqu'au %s (UTC). La personne qui a essayé connaît déjà votre mot de passe, ou utilise votre session."
+msgstr "La seconde vérification de votre compte a échoué trop de fois. Elle est suspendue jusqu'au %s (UTC). La personne qui a essayé connaît déjà votre mot de passe, ou utilise votre session."
 
 msgid "It is not compulsory for your account, and it is strongly advised."
 msgstr "Ce n’est pas obligatoire pour votre compte, mais c’est vivement conseillé."

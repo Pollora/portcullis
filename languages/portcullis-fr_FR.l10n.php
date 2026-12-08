@@ -203,7 +203,7 @@ return [
         'Create new ones from your account security screen before you run out.' => 'Créez-en de nouveaux depuis l\'écran de sécurité de votre compte avant d\'en manquer.',
         'A recovery code was used' => 'Un code de secours a été utilisé',
         'Too many wrong codes' => 'Trop de codes erronés',
-        'The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session.' => 'La seconde vérification de votre compte a échoué trop de fois. Il est bloqué jusqu\'au %s (UTC). La personne qui a essayé connaît déjà votre mot de passe, ou utilise votre session.',
+        'The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session.' => 'La seconde vérification de votre compte a échoué trop de fois. Elle est suspendue jusqu\'au %s (UTC). La personne qui a essayé connaît déjà votre mot de passe, ou utilise votre session.',
         'It is not compulsory for your account, and it is strongly advised.' => 'Ce n’est pas obligatoire pour votre compte, mais c’est vivement conseillé.',
         'It will be asked of you at your next sign-in.' => 'Il vous sera demandé à votre prochaine connexion.',
         'You have %d day left before it is compulsory.' => 'Il vous reste %d jour avant que ce soit obligatoire.'."\0".'Il vous reste %d jours avant que ce soit obligatoire.',

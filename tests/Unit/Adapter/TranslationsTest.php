@@ -30,29 +30,40 @@ it('has the template the source gives', function (): void {
         ->toBe(Translations::template(Translations::extract(PACKAGE.'/src')), 'Run php tests/i18n.php');
 });
 
-it('translates every string into French, placeholders included', function (): void {
-    $strings = Translations::extract(PACKAGE.'/src');
-    $french = Translations::parse((string) file_get_contents(PACKAGE.'/languages/portcullis-fr_FR.po'));
-    unset($french['']);
+const LOCALES = ['de_DE', 'es_ES', 'fr_FR', 'it_IT', 'ja', 'ko_KR', 'nl_NL', 'pl_PL', 'pt_BR', 'ru_RU', 'tr_TR', 'zh_CN'];
 
-    expect(array_keys($french))->toBe(array_keys($strings));
+it('ships the languages Hornet has', function (): void {
+    $shipped = array_map(static fn (string $po): string => substr(basename($po, '.po'), strlen('portcullis-')), glob(PACKAGE.'/languages/*.po') ?: []);
+
+    expect($shipped)->toBe(LOCALES);
+});
+
+it('translates every string, placeholders included', function (string $locale): void {
+    $strings = Translations::extract(PACKAGE.'/src');
+    $translated = Translations::parse((string) file_get_contents(PACKAGE.'/languages/portcullis-'.$locale.'.po'));
+    $header = $translated[''][0] ?? '';
+    unset($translated['']);
+
+    expect(preg_match('/^Plural-Forms: nplurals=(\d);/m', $header, $forms))->toBe(1)
+        ->and(array_diff(array_keys($strings), array_keys($translated)))->toBe([])
+        ->and(array_diff(array_keys($translated), array_keys($strings)))->toBe([]);
 
     foreach ($strings as $string => $plural) {
-        $translations = $french[$string] ?? [];
+        $translations = $translated[$string] ?? [];
 
-        expect($translations)->toHaveCount($plural === null ? 1 : 2);
+        expect($translations)->toHaveCount($plural === null ? 1 : (int) ($forms[1] ?? 0));
 
         foreach ($translations as $translation) {
             expect($translation)->not->toBe('')
-                ->and(placeholders($translation))->toBe(placeholders((string) $string));
+                ->and(placeholders($translation))->toBe(placeholders((string) $string), $locale.': '.$string);
         }
     }
-});
+})->with(LOCALES);
 
-it('ships what WordPress reads, up to date', function (): void {
-    expect(file_get_contents(PACKAGE.'/languages/portcullis-fr_FR.l10n.php'))
-        ->toBe(Translations::compile((string) file_get_contents(PACKAGE.'/languages/portcullis-fr_FR.po'), 'fr_FR'), 'Run php tests/i18n.php');
-});
+it('ships what WordPress reads, up to date', function (string $locale): void {
+    expect(file_get_contents(PACKAGE.'/languages/portcullis-'.$locale.'.l10n.php'))
+        ->toBe(Translations::compile((string) file_get_contents(PACKAGE.'/languages/portcullis-'.$locale.'.po'), $locale), 'Run php tests/i18n.php');
+})->with(LOCALES);
 
 it('loads the file of the locale, or of its language', function (string $locale): void {
     Login::$locale = $locale;

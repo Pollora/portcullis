@@ -38,7 +38,9 @@
 - `wp portcullis 2fa status <user>`, `wp portcullis 2fa unlock <user>` and
   `wp portcullis 2fa reset <user>`.
 - `wp portcullis unlock` also lifts a second factor lockout.
-- French translations of the screens, notices and emails.
+- Translations of the screens, notices and emails in French, German, Spanish,
+  Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian,
+  Turkish and Simplified Chinese.
 - The two-factor policy can be written in `config/pollora/portcullis.php` (or the
   `PORTCULLIS_CONFIG` constant) and in the `portcullis_two_factor` option.
   Constants and the environment win over the file, which wins over the option.

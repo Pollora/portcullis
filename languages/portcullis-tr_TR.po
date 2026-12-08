@@ -1,0 +1,644 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: tr_TR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: portcullis\n"
+
+msgid "The Two Factor plugin holds second factors that can be taken over."
+msgstr "Two Factor eklentisinde devralınabilecek ikinci faktörler var."
+
+msgid "%d account can keep its second factor, with nothing to set up again."
+msgid_plural "%d accounts can keep their second factor, with nothing to set up again."
+msgstr[0] "%d hesap, hiçbir şeyi yeniden kurmadan ikinci faktörünü koruyabilir."
+msgstr[1] "%d hesap, hiçbir şeyi yeniden kurmadan ikinci faktörünü koruyabilir."
+
+msgid "%d account cannot be taken over."
+msgid_plural "%d accounts cannot be taken over."
+msgstr[0] "%d hesap devralınamıyor."
+msgstr[1] "%d hesap devralınamıyor."
+
+msgid "Every second factor of the plugin has been taken over."
+msgstr "Eklentideki tüm ikinci faktörler devralındı."
+
+msgid "Deal with the accounts below before deactivating Two Factor, or they will sign in with their password alone."
+msgstr "Two Factor eklentisini devre dışı bırakmadan önce aşağıdaki hesapları halledin, yoksa yalnızca parolalarıyla giriş yaparlar."
+
+msgid "Ask the accounts below to set a second factor up: until then their password is all it takes."
+msgstr "Aşağıdaki hesapların sahiplerinden ikinci faktör kurmalarını isteyin: o zamana kadar parola tek başına yeterli."
+
+msgid "Deactivate Two Factor: the codes are then asked here. Sign in to check, then delete the plugin, which erases the keys it kept unencrypted."
+msgstr "Two Factor eklentisini devre dışı bırakın: kodlar bundan sonra burada istenir. Kontrol etmek için giriş yapın, ardından eklentiyi silin; bu, eklentinin şifrelemeden sakladığı anahtarları siler."
+
+msgid "Take them over first, then deactivate Two Factor."
+msgstr "Önce onları devralın, sonra Two Factor eklentisini devre dışı bırakın."
+
+msgid "And %d more account."
+msgid_plural "And %d more accounts."
+msgstr[0] "Ve %d hesap daha."
+msgstr[1] "Ve %d hesap daha."
+
+msgid "Nothing was left to take over."
+msgstr "Devralınacak bir şey kalmamıştı."
+
+msgid "%d account taken over."
+msgid_plural "%d accounts taken over."
+msgstr[0] "%d hesap devralındı."
+msgstr[1] "%d hesap devralındı."
+
+msgid "Only has backup codes"
+msgstr "Yalnızca yedek kodları var"
+
+msgid "Its authenticator key cannot be used"
+msgstr "Kimlik doğrulama uygulaması anahtarı kullanılamıyor"
+
+msgid "Uses a method that cannot be taken over"
+msgstr "Devralınamayan bir yöntem kullanıyor"
+
+msgid "Turn the second step on first, and keep Two Factor active until then: nothing is asked here while it is off."
+msgstr "Önce ikinci adımı açın ve o zamana kadar Two Factor eklentisini etkin tutun: ikinci adım kapalıyken burada hiçbir şey istenmez."
+
+msgid "Set a long enough PORTCULLIS_SECRET first: the authenticator keys are stored encrypted with it."
+msgstr "Önce yeterince uzun bir PORTCULLIS_SECRET belirleyin: kimlik doğrulama uygulaması anahtarları onunla şifrelenerek saklanır."
+
+msgid "No reminder was sent: everyone listed was reminded in the last 24 hours, or the email could not leave."
+msgstr "Hiç hatırlatma gönderilmedi: listedeki herkese son 24 saat içinde hatırlatılmış ya da e-posta gönderilememiş."
+
+msgid "%d reminder sent."
+msgid_plural "%d reminders sent."
+msgstr[0] "%d hatırlatma gönderildi."
+msgstr[1] "%d hatırlatma gönderildi."
+
+msgid "Not compulsory"
+msgstr "Zorunlu değil"
+
+msgid "Not signed in since it became compulsory"
+msgstr "Zorunlu olduğundan beri giriş yapmadı"
+
+msgid "%d day left"
+msgid_plural "%d days left"
+msgstr[0] "%d gün kaldı"
+msgstr[1] "%d gün kaldı"
+
+msgid "Must set it up at next sign-in"
+msgstr "Sonraki girişte kurmak zorunda"
+
+msgid "Reminded %s ago"
+msgstr "%s önce hatırlatıldı"
+
+msgid "Secure login"
+msgstr "Güvenli giriş"
+
+msgid "This screen needs JavaScript. The same settings can be written in the environment or the configuration file."
+msgstr "Bu ekran JavaScript gerektirir. Aynı ayarlar ortam değişkenlerine veya yapılandırma dosyasına yazılabilir."
+
+msgid "You are not allowed to see this file."
+msgstr "Bu dosyayı görme izniniz yok."
+
+msgid "Two-factor authentication"
+msgstr "İki faktörlü kimlik doğrulama"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "Ask for a second factor at sign-in"
+msgstr "Girişte ikinci faktör iste"
+
+msgid "Accounts can then set one up, and are asked for its code."
+msgstr "Böylece hesaplar bir ikinci faktör kurabilir ve girişte kodu istenir."
+
+msgid "Required for"
+msgstr "Şunlar için zorunlu"
+
+msgid "Accounts with one of these roles must set a second factor up."
+msgstr "Bu rollerden birine sahip hesaplar ikinci faktör kurmak zorundadır."
+
+msgid "Days before it is compulsory"
+msgstr "Zorunlu olmadan önceki gün sayısı"
+
+msgid "Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down."
+msgstr "Bunu isteyen ilk girişten itibaren sayılır. Yapılan değişiklik, geri sayımı başlamış hesaplar için de geçerlidir."
+
+msgid "Also allow codes by email"
+msgstr "E-postayla kodlara da izin ver"
+
+msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
+msgstr "Uygulamadan daha zayıf: posta kutusunu okuyan kişi giriş yapabilir. Bunu zaten kullanan hesaplar kullanmaya devam eder."
+
+msgid "Added by a plugin or the theme. Accounts that already use it keep it."
+msgstr "Bir eklenti veya tema tarafından eklendi. Bunu zaten kullanan hesaplar kullanmaya devam eder."
+
+msgid "Days a browser can be trusted"
+msgstr "Bir tarayıcıya güvenilebilecek gün sayısı"
+
+msgid "Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in."
+msgstr "Kişilerin güvenmeyi seçtikleri bir tarayıcıda kodu atlamasını sağlar. 0 değeri, kodu her girişte ister."
+
+msgid "Save changes"
+msgstr "Değişiklikleri kaydet"
+
+msgid "Settings saved."
+msgstr "Ayarlar kaydedildi."
+
+msgid "The settings could not be reached. Reload the page."
+msgstr "Ayarlara ulaşılamadı. Sayfayı yeniden yükleyin."
+
+msgid "Set up my second factor"
+msgstr "İkinci faktörümü kur"
+
+msgid "Other protections"
+msgstr "Diğer korumalar"
+
+msgid "See who is missing"
+msgstr "Eksik olanları gör"
+
+msgid "Hide the list"
+msgstr "Listeyi gizle"
+
+msgid "Accounts without a second factor"
+msgstr "İkinci faktörü olmayan hesaplar"
+
+msgid "Account"
+msgstr "Hesap"
+
+msgid "Where it stands"
+msgstr "Durum"
+
+msgid "Send a reminder"
+msgstr "Hatırlatma gönder"
+
+msgid "An email, without a link, to those not reminded in the last 24 hours."
+msgstr "Son 24 saatte hatırlatma yapılmamış olanlara bağlantı içermeyen bir e-posta."
+
+msgid "Coming from the Two Factor plugin"
+msgstr "Two Factor eklentisinden geçiş"
+
+msgid "Take them over"
+msgstr "Onları devral"
+
+msgid "Why"
+msgstr "Neden"
+
+msgid "Go to the plugins"
+msgstr "Eklentilere git"
+
+msgid "The second step is on"
+msgstr "İkinci adım açık"
+
+msgid "Accounts that set a second factor up are asked for its code."
+msgstr "İkinci faktör kurmuş hesaplardan onun kodu istenir."
+
+msgid "The second step is off"
+msgstr "İkinci adım kapalı"
+
+msgid "A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one."
+msgstr "Giriş yapmak için parola tek başına yeterli. İkinci adımı açın, kendi ikinci faktörünüzü kurun, ardından kimlerde olması gerektiğini seçin."
+
+msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
+msgstr "Henüz bir ikinci faktörünüz yok. Önce kendinizinkini kurun: kendi rolünüz için ancak ondan sonra zorunlu kılabilirsiniz."
+
+msgid "This lowers the protection of the site: confirm it is you."
+msgstr "Bu, sitenin korumasını zayıflatır: siz olduğunuzu doğrulayın."
+
+msgid "That is not right. Nothing was saved."
+msgstr "Bu doğru değil. Hiçbir şey kaydedilmedi."
+
+msgid "Too many wrong answers. Wait before trying again."
+msgstr "Çok fazla yanlış yanıt. Tekrar denemeden önce bekleyin."
+
+msgid "This setting is decided by the environment or the configuration file."
+msgstr "Bu ayarı ortam değişkenleri veya yapılandırma dosyası belirliyor."
+
+msgid "One of the values cannot be used."
+msgstr "Değerlerden biri kullanılamıyor."
+
+msgid "There is no role named %s."
+msgstr "%s adında bir rol yok."
+
+msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
+msgstr "Rolünüz için zorunlu kılmadan önce kendi ikinci faktörünüzü kurun. Özelliği rolünüzü seçmeden açın, kendinizinkini kurun, ardından rolü ekleyin."
+
+msgid "Also allow %s"
+msgstr "Şuna da izin ver: %s"
+
+msgid "Your password"
+msgstr "Parolanız"
+
+msgid "%s, or a recovery code"
+msgstr "%s veya bir kurtarma kodu"
+
+msgid "Code just sent to you by email, or a recovery code"
+msgstr "Size az önce e-postayla gönderilen kod veya bir kurtarma kodu"
+
+msgid "A recovery code"
+msgstr "Bir kurtarma kodu"
+
+msgid "Code of your authenticator app, or a recovery code"
+msgstr "Kimlik doğrulama uygulamanızdaki kod veya bir kurtarma kodu"
+
+msgid "Set by an environment variable or a constant"
+msgstr "Bir ortam değişkeni veya sabit ile belirlenmiş"
+
+msgid "Set in %s"
+msgstr "Belirlendiği yer: %s"
+
+msgid "Saved from this screen"
+msgstr "Bu ekrandan kaydedildi"
+
+msgid "Default value"
+msgstr "Varsayılan değer"
+
+msgid "Some two-factor settings are not written as a list and are ignored: see the error log."
+msgstr "İki faktörlü kimlik doğrulama ayarlarından bazıları liste olarak yazılmamış ve yok sayılıyor: hata günlüğüne bakın."
+
+msgid "The setting %s cannot be understood and is ignored."
+msgstr "%s ayarı anlaşılamıyor ve yok sayılıyor."
+
+msgid "A second factor is required for the role %s, which does not exist."
+msgstr "Var olmayan %s rolü için ikinci faktör zorunlu tutulmuş."
+
+msgid "The method %s is allowed, but nothing registers it."
+msgstr "%s yöntemine izin verilmiş, ancak onu kaydeden bir şey yok."
+
+msgid "Administrators protected: %1$d of %2$d"
+msgstr "Korunan yöneticiler: %1$d / %2$d"
+
+msgid "Accounts protected: %1$d of %2$d"
+msgstr "Korunan hesaplar: %1$d / %2$d"
+
+msgid "Everyone concerned is protected."
+msgstr "İlgili herkes korunuyor."
+
+msgid "%d account has yet to set one up."
+msgid_plural "%d accounts have yet to set one up."
+msgstr[0] "%d hesabın henüz kurması gerekiyor."
+msgstr[1] "%d hesabın henüz kurması gerekiyor."
+
+msgid "Switched off with PORTCULLIS_THROTTLE_ENABLED."
+msgstr "PORTCULLIS_THROTTLE_ENABLED ile kapatılmış."
+
+msgid "%1$d failures from an address lock it for %2$s."
+msgstr "Bir adresten gelen %1$d başarısız deneme, o adresi %2$s süreyle engeller."
+
+msgid "Failed sign-ins are counted."
+msgstr "Başarısız girişler sayılır."
+
+msgid "Blocking of repeated attempts"
+msgstr "Yinelenen denemelerin engellenmesi"
+
+msgid "Active"
+msgstr "Etkin"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Hidden login address"
+msgstr "Gizli giriş adresi"
+
+msgid "Set with PORTCULLIS_LOGIN_SLUG."
+msgstr "PORTCULLIS_LOGIN_SLUG ile ayarlanır."
+
+msgid "Not set up"
+msgstr "Kurulmamış"
+
+msgid "The code could not be sent. Use a recovery code, or ask an administrator of the site."
+msgstr "Kod gönderilemedi. Bir kurtarma kodu kullanın veya bir site yöneticisine başvurun."
+
+msgid "Several codes were already sent. Use the last one, or wait before asking for another."
+msgstr "Zaten birkaç kod gönderildi. Sonuncusunu kullanın veya yenisini istemeden önce bekleyin."
+
+msgid "A new code is on its way."
+msgstr "Yeni bir kod yolda."
+
+msgid "A code was sent less than a minute ago: give it time to arrive."
+msgstr "Bir dakikadan kısa süre önce bir kod gönderildi: ulaşması için biraz bekleyin."
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
+msgstr "Hesabınız girişte ikinci bir doğrulama gerektiriyor. Telefonunuzdaki bir kimlik doğrulama uygulamasıyla (Google Authenticator, 1Password, Bitwarden…) yaklaşık 2 dakika sürer."
+
+msgid "You have %d day left."
+msgid_plural "You have %d days left."
+msgstr[0] "%d gününüz kaldı."
+msgstr[1] "%d gününüz kaldı."
+
+msgid "Later"
+msgstr "Daha sonra"
+
+msgid "Receive codes by email instead"
+msgstr "Bunun yerine kodları e-postayla al"
+
+msgid "Weaker protection: whoever can read your mailbox can sign in."
+msgstr "Daha zayıf koruma: posta kutunuzu okuyabilen kişi giriş yapabilir."
+
+msgid "Use %s instead"
+msgstr "Bunun yerine şunu kullan: %s"
+
+msgid "Protect your account"
+msgstr "Hesabınızı koruyun"
+
+msgid "Continue"
+msgstr "Devam et"
+
+msgid "Scan, then confirm"
+msgstr "Tarayın, ardından onaylayın"
+
+msgid "1. In your authenticator app, add an account and scan this code."
+msgstr "1. Kimlik doğrulama uygulamanızda bir hesap ekleyin ve bu kodu tarayın."
+
+msgid "QR code to scan"
+msgstr "Taranacak QR kodu"
+
+msgid "I cannot scan: show the key"
+msgstr "Tarayamıyorum: anahtarı göster"
+
+msgid "2. Type the 6-digit code the app shows."
+msgstr "2. Uygulamanın gösterdiği 6 haneli kodu yazın."
+
+msgid "Verify and continue"
+msgstr "Doğrula ve devam et"
+
+msgid "Check your mailbox"
+msgstr "Posta kutunuzu kontrol edin"
+
+msgid "Type the 6-digit code sent to %s. It works for 10 minutes."
+msgstr "%s adresine gönderilen 6 haneli kodu yazın. Kod 10 dakika geçerlidir."
+
+msgid "Send a new code"
+msgstr "Yeni kod gönder"
+
+msgid "I have saved them somewhere safe"
+msgstr "Kodları güvenli bir yere kaydettim"
+
+msgid "Finish"
+msgstr "Bitir"
+
+msgid "Done"
+msgstr "Tamam"
+
+msgid "Keep these recovery codes"
+msgstr "Bu kurtarma kodlarını saklayın"
+
+msgid "They sign you in when %s is not at hand. Each one works once. They will not be shown again."
+msgstr "%s elinizin altında olmadığında giriş yapmanızı sağlarlar. Her biri bir kez çalışır. Bir daha gösterilmeyecekler."
+
+msgid "They sign you in when an email does not arrive. Each one works once. They will not be shown again."
+msgstr "Bir e-posta ulaşmadığında giriş yapmanızı sağlarlar. Her biri bir kez çalışır. Bir daha gösterilmeyecekler."
+
+msgid "They sign you in if you lose your phone. Each one works once. They will not be shown again."
+msgstr "Telefonunuzu kaybederseniz giriş yapmanızı sağlarlar. Her biri bir kez çalışır. Bir daha gösterilmeyecekler."
+
+msgid "Copy"
+msgstr "Kopyala"
+
+msgid "Download"
+msgstr "İndir"
+
+msgid "Your account is protected"
+msgstr "Hesabınız korunuyor"
+
+msgid "Your recovery codes were shown once. If you did not save them, create new ones from your account security screen."
+msgstr "Kurtarma kodlarınız bir kez gösterildi. Kaydetmediyseniz hesap güvenliği ekranınızdan yenilerini oluşturun."
+
+msgid "Step %d of 3"
+msgstr "Adım %d / 3"
+
+msgid "<strong>Error:</strong> Invalid username, email address or incorrect password."
+msgstr "<strong>Hata:</strong> geçersiz kullanıcı adı, e-posta adresi veya hatalı parola."
+
+msgid "You have logged in successfully."
+msgstr "Başarıyla giriş yaptınız."
+
+msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in %s."
+msgstr "<strong>Hata:</strong> çok fazla başarısız giriş denemesi. Lütfen %s sonra tekrar deneyin."
+
+msgid "Enter a recovery code"
+msgstr "Bir kurtarma kodu girin"
+
+msgid "Enter the 6-digit code"
+msgstr "6 haneli kodu girin"
+
+msgid "Type one of the recovery codes you saved. Each code works once."
+msgstr "Kaydettiğiniz kurtarma kodlarından birini yazın. Her kod bir kez çalışır."
+
+msgid "Open your authenticator app and copy the code shown for “%s”."
+msgstr "Kimlik doğrulama uygulamanızı açın ve “%s” için gösterilen kodu yazın."
+
+msgid "Enter the code sent by email"
+msgstr "E-postayla gönderilen kodu girin"
+
+msgid "Use a recovery code"
+msgstr "Kurtarma kodu kullan"
+
+msgid "Use %s"
+msgstr "Şunu kullan: %s"
+
+msgid "Receive a code by email"
+msgstr "E-postayla kod al"
+
+msgid "Use my authenticator app"
+msgstr "Kimlik doğrulama uygulamamı kullan"
+
+msgid "Do not ask again on this browser for %d day"
+msgid_plural "Do not ask again on this browser for %d days"
+msgstr[0] "Bu tarayıcıda %d gün boyunca tekrar sorma"
+msgstr[1] "Bu tarayıcıda %d gün boyunca tekrar sorma"
+
+msgid "Verify"
+msgstr "Doğrula"
+
+msgid "Sign in with another account"
+msgstr "Başka bir hesapla giriş yap"
+
+msgid "<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password."
+msgstr "<strong>Hata:</strong> bu hesap iki faktörlü kimlik doğrulamayla korunuyor. Giriş ekranından giriş yapın veya bir uygulama parolası kullanın."
+
+msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Kimlik doğrulama uygulamanızın kodları bu sitede doğrulanamıyor. Bir kurtarma kodu kullanın veya bir yöneticiden ikinci faktörünüzü sıfırlamasını isteyin."
+
+msgid "Your second factor is not available on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "İkinci faktörünüz şu anda bu sitede kullanılamıyor. Bir kurtarma kodu kullanın veya bir yöneticiden ikinci faktörünüzü sıfırlamasını isteyin."
+
+msgid "The code could not be checked. Please try again."
+msgstr "Kod doğrulanamadı. Lütfen tekrar deneyin."
+
+msgid "Too many wrong codes. Wait 15 minutes before trying again."
+msgstr "Çok fazla yanlış kod. Tekrar denemeden önce 15 dakika bekleyin."
+
+msgid "That code is not valid."
+msgstr "Bu kod geçerli değil."
+
+msgid "That code is not valid. Type the one in the latest email."
+msgstr "Bu kod geçerli değil. En son e-postadaki kodu yazın."
+
+msgid "That code is not valid. Check that the clock of your phone is right, then type the code currently shown."
+msgstr "Bu kod geçerli değil. Telefonunuzun saatinin doğru olduğunu kontrol edin, ardından şu anda gösterilen kodu yazın."
+
+msgid "Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator."
+msgstr "Bu sitede iki faktörlü kimlik doğrulama kurulamıyor: sitenin şifreleme anahtarı eksik. Bir yöneticiye başvurun."
+
+msgid "Manage my second factor"
+msgstr "İkinci faktörümü yönet"
+
+msgid "Your account is protected by the Two Factor plugin: manage it from your profile."
+msgstr "Hesabınız Two Factor eklentisiyle korunuyor: onu profilinizden yönetin."
+
+msgid "That password is not right."
+msgstr "Bu parola doğru değil."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes."
+msgstr "Telefonunuzdaki bir kimlik doğrulama uygulamasıyla girişe ikinci bir doğrulama ekleyin. Yaklaşık 2 dakika sürer."
+
+msgid "Set it up"
+msgstr "Kur"
+
+msgid "Every browser will be asked for a code again."
+msgstr "Her tarayıcıda yeniden kod istenecek."
+
+msgid "Two-factor authentication is now off for your account."
+msgstr "İki faktörlü kimlik doğrulama artık hesabınız için kapalı."
+
+msgid "%s protects your account."
+msgstr "Hesabınızı koruyan yöntem: %s."
+
+msgid "Your second factor is not available on this site at the moment."
+msgstr "İkinci faktörünüz şu anda bu sitede kullanılamıyor."
+
+msgid "Codes sent by email protect your account. An authenticator app protects it better."
+msgstr "Hesabınızı e-postayla gönderilen kodlar koruyor. Bir kimlik doğrulama uygulaması daha iyi korur."
+
+msgid "An authenticator app protects your account."
+msgstr "Hesabınızı bir kimlik doğrulama uygulaması koruyor."
+
+msgid "%d recovery code left."
+msgid_plural "%d recovery codes left."
+msgstr[0] "%d kurtarma kodu kaldı."
+msgstr[1] "%d kurtarma kodu kaldı."
+
+msgid "Create new ones before you run out."
+msgstr "Tükenmeden yenilerini oluşturun."
+
+msgid "%d trusted browser."
+msgid_plural "%d trusted browsers."
+msgstr[0] "%d güvenilen tarayıcı."
+msgstr[1] "%d güvenilen tarayıcı."
+
+msgid "Ask for a code everywhere again"
+msgstr "Her yerde yeniden kod iste"
+
+msgid "To change something, confirm with your second factor or a recovery code."
+msgstr "Bir şeyi değiştirmek için ikinci faktörünüzle veya bir kurtarma koduyla onaylayın."
+
+msgid "To change something, type a code received by email or a recovery code."
+msgstr "Bir şeyi değiştirmek için e-postayla aldığınız bir kodu veya bir kurtarma kodunu yazın."
+
+msgid "To change something, type a code from your app or a recovery code."
+msgstr "Bir şeyi değiştirmek için uygulamanızdaki bir kodu veya bir kurtarma kodunu yazın."
+
+msgid "Email me a code"
+msgstr "Bana e-postayla kod gönder"
+
+msgid "New recovery codes"
+msgstr "Yeni kurtarma kodları"
+
+msgid "Use an authenticator app instead"
+msgstr "Bunun yerine kimlik doğrulama uygulaması kullan"
+
+msgid "Your role requires two-factor authentication: it cannot be turned off."
+msgstr "Rolünüz iki faktörlü kimlik doğrulamayı zorunlu kılıyor: kapatılamaz."
+
+msgid "Turn off"
+msgstr "Kapat"
+
+msgid "Account security"
+msgstr "Hesap güvenliği"
+
+msgid "Back to my account"
+msgstr "Hesabıma dön"
+
+msgid "The content \"%1$s\" uses the slug \"%2$s\", which is reserved for the login screen: it can no longer be reached from the front end. Rename it, or change PORTCULLIS_LOGIN_SLUG."
+msgstr "\"%1$s\" içeriği, giriş ekranı için ayrılmış olan \"%2$s\" kısa ismini kullanıyor: artık sitenin ön yüzünden erişilemiyor. Adını değiştirin veya PORTCULLIS_LOGIN_SLUG değerini değiştirin."
+
+msgid "Brute-force protection is not active: the table failed login attempts are counted in could not be created."
+msgstr "Kaba kuvvet koruması etkin değil: başarısız giriş denemelerinin sayıldığı tablo oluşturulamadı."
+
+msgid "Grant the database user the CREATE privilege, then run `wp portcullis install` or wait %d minutes for the next automatic attempt."
+msgstr "Veritabanı kullanıcısına CREATE yetkisi verin, ardından `wp portcullis install` komutunu çalıştırın veya sonraki otomatik deneme için %d dakika bekleyin."
+
+msgid "Your sign-in code"
+msgstr "Giriş kodunuz"
+
+msgid "Your sign-in code: %s"
+msgstr "Giriş kodunuz: %s"
+
+msgid "It works once, for %d minute."
+msgid_plural "It works once, for %d minutes."
+msgstr[0] "Bir kez, %d dakika boyunca çalışır."
+msgstr[1] "Bir kez, %d dakika boyunca çalışır."
+
+msgid "If you are not signing in, someone knows your password: change it."
+msgstr "Giriş yapan siz değilseniz, birisi parolanızı biliyor: parolanızı değiştirin."
+
+msgid "Two-factor authentication is on"
+msgstr "İki faktörlü kimlik doğrulama açık"
+
+msgid "%s now protects your account."
+msgstr "Hesabınızı artık koruyan yöntem: %s."
+
+msgid "Codes sent by email now protect your account."
+msgstr "Hesabınızı artık e-postayla gönderilen kodlar koruyor."
+
+msgid "An authenticator app now protects your account."
+msgstr "Hesabınızı artık bir kimlik doğrulama uygulaması koruyor."
+
+msgid "Two-factor authentication is off"
+msgstr "İki faktörlü kimlik doğrulama kapalı"
+
+msgid "An administrator removed two-factor authentication from your account."
+msgstr "Bir yönetici hesabınızdan iki faktörlü kimlik doğrulamayı kaldırdı."
+
+msgid "Two-factor authentication was turned off for your account."
+msgstr "Hesabınız için iki faktörlü kimlik doğrulama kapatıldı."
+
+msgid "New recovery codes were created for your account. The old ones no longer work."
+msgstr "Hesabınız için yeni kurtarma kodları oluşturuldu. Eskileri artık çalışmıyor."
+
+msgid "A recovery code of your account was used."
+msgstr "Hesabınızın bir kurtarma kodu kullanıldı."
+
+msgid "Create new ones from your account security screen before you run out."
+msgstr "Tükenmeden hesap güvenliği ekranınızdan yenilerini oluşturun."
+
+msgid "A recovery code was used"
+msgstr "Bir kurtarma kodu kullanıldı"
+
+msgid "Too many wrong codes"
+msgstr "Çok fazla yanlış kod"
+
+msgid "The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session."
+msgstr "Hesabınızın ikinci doğrulaması çok fazla kez başarısız oldu. %s (UTC) tarihine kadar askıya alındı. Deneyen kişi parolanızı zaten biliyor ya da oturumunuzu kullanıyor."
+
+msgid "It is not compulsory for your account, and it is strongly advised."
+msgstr "Hesabınız için zorunlu değil, ancak kesinlikle önerilir."
+
+msgid "It will be asked of you at your next sign-in."
+msgstr "Sonraki girişinizde sizden istenecek."
+
+msgid "You have %d day left before it is compulsory."
+msgid_plural "You have %d days left before it is compulsory."
+msgstr[0] "Zorunlu olmasına %d gününüz kaldı."
+msgstr[1] "Zorunlu olmasına %d gününüz kaldı."
+
+msgid "It is now compulsory: you will have to set it up at your next sign-in."
+msgstr "Artık zorunlu: sonraki girişinizde kurmanız gerekecek."
+
+msgid "Set up your second factor"
+msgstr "İkinci faktörünüzü kurun"
+
+msgid "An administrator asks you to protect your account with an authenticator app."
+msgstr "Bir yönetici, hesabınızı bir kimlik doğrulama uygulamasıyla korumanızı istiyor."
+
+msgid "Sign in as you usually do, then open your profile and choose Account security."
+msgstr "Her zamanki gibi giriş yapın, ardından profilinizi açıp “Hesap güvenliği” seçeneğini seçin."
+
+msgid "If it was not you, change your password and contact an administrator of the site."
+msgstr "Bunu yapan siz değilseniz parolanızı değiştirin ve bir site yöneticisine başvurun."

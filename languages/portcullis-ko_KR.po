@@ -1,0 +1,631 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ko_KR\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: portcullis\n"
+
+msgid "The Two Factor plugin holds second factors that can be taken over."
+msgstr "Two Factor 플러그인에 가져올 수 있는 2차 인증 수단이 있습니다."
+
+msgid "%d account can keep its second factor, with nothing to set up again."
+msgid_plural "%d accounts can keep their second factor, with nothing to set up again."
+msgstr[0] "계정 %d개는 다시 설정할 필요 없이 2차 인증 수단을 계속 사용할 수 있습니다."
+
+msgid "%d account cannot be taken over."
+msgid_plural "%d accounts cannot be taken over."
+msgstr[0] "계정 %d개는 가져올 수 없습니다."
+
+msgid "Every second factor of the plugin has been taken over."
+msgstr "플러그인의 모든 2차 인증 수단을 가져왔습니다."
+
+msgid "Deal with the accounts below before deactivating Two Factor, or they will sign in with their password alone."
+msgstr "Two Factor를 비활성화하기 전에 아래 계정을 처리하세요. 그렇지 않으면 이 계정들은 비밀번호만으로 로그인하게 됩니다."
+
+msgid "Ask the accounts below to set a second factor up: until then their password is all it takes."
+msgstr "아래 계정에 2차 인증 수단을 설정하도록 요청하세요. 설정하기 전까지는 비밀번호만으로 로그인할 수 있습니다."
+
+msgid "Deactivate Two Factor: the codes are then asked here. Sign in to check, then delete the plugin, which erases the keys it kept unencrypted."
+msgstr "Two Factor를 비활성화하세요. 그러면 여기에서 코드를 요청합니다. 로그인하여 확인한 다음 Two Factor 플러그인을 삭제하세요. 삭제하면 암호화되지 않은 채 보관되던 키가 지워집니다."
+
+msgid "Take them over first, then deactivate Two Factor."
+msgstr "먼저 가져온 다음 Two Factor를 비활성화하세요."
+
+msgid "And %d more account."
+msgid_plural "And %d more accounts."
+msgstr[0] "그 외 계정 %d개가 더 있습니다."
+
+msgid "Nothing was left to take over."
+msgstr "가져올 항목이 남아 있지 않았습니다."
+
+msgid "%d account taken over."
+msgid_plural "%d accounts taken over."
+msgstr[0] "계정 %d개를 가져왔습니다."
+
+msgid "Only has backup codes"
+msgstr "복구 코드만 있음"
+
+msgid "Its authenticator key cannot be used"
+msgstr "인증 앱 키를 사용할 수 없음"
+
+msgid "Uses a method that cannot be taken over"
+msgstr "가져올 수 없는 방식을 사용함"
+
+msgid "Turn the second step on first, and keep Two Factor active until then: nothing is asked here while it is off."
+msgstr "먼저 2차 인증 단계를 켜고, 그때까지는 Two Factor를 활성화된 상태로 두세요. 꺼져 있는 동안에는 여기에서 아무것도 요청하지 않습니다."
+
+msgid "Set a long enough PORTCULLIS_SECRET first: the authenticator keys are stored encrypted with it."
+msgstr "먼저 충분히 긴 PORTCULLIS_SECRET을 설정하세요. 인증 앱 키는 이 값으로 암호화되어 저장됩니다."
+
+msgid "No reminder was sent: everyone listed was reminded in the last 24 hours, or the email could not leave."
+msgstr "알림을 보내지 않았습니다. 목록의 모든 사용자가 지난 24시간 이내에 이미 알림을 받았거나, 이메일을 발송할 수 없었습니다."
+
+msgid "%d reminder sent."
+msgid_plural "%d reminders sent."
+msgstr[0] "알림 %d건을 보냈습니다."
+
+msgid "Not compulsory"
+msgstr "필수 아님"
+
+msgid "Not signed in since it became compulsory"
+msgstr "필수가 된 이후 로그인하지 않음"
+
+msgid "%d day left"
+msgid_plural "%d days left"
+msgstr[0] "%d일 남음"
+
+msgid "Must set it up at next sign-in"
+msgstr "다음 로그인 시 설정해야 함"
+
+msgid "Reminded %s ago"
+msgstr "%s 전에 알림 보냄"
+
+msgid "Secure login"
+msgstr "보안 로그인"
+
+msgid "This screen needs JavaScript. The same settings can be written in the environment or the configuration file."
+msgstr "이 화면에는 JavaScript가 필요합니다. 같은 설정을 환경 변수나 설정 파일에 작성할 수도 있습니다."
+
+msgid "You are not allowed to see this file."
+msgstr "이 파일을 볼 권한이 없습니다."
+
+msgid "Two-factor authentication"
+msgstr "2단계 인증"
+
+msgid "Settings"
+msgstr "설정"
+
+msgid "Ask for a second factor at sign-in"
+msgstr "로그인할 때 2차 인증 요청"
+
+msgid "Accounts can then set one up, and are asked for its code."
+msgstr "그러면 계정에서 2차 인증 수단을 설정할 수 있고, 해당 코드를 요청받습니다."
+
+msgid "Required for"
+msgstr "필수 대상"
+
+msgid "Accounts with one of these roles must set a second factor up."
+msgstr "다음 역할 중 하나를 가진 계정은 2차 인증 수단을 설정해야 합니다."
+
+msgid "Days before it is compulsory"
+msgstr "필수가 되기까지의 일수"
+
+msgid "Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down."
+msgstr "설정을 처음 요청한 로그인부터 계산합니다. 변경 사항은 이미 카운트다운 중인 계정에도 적용됩니다."
+
+msgid "Also allow codes by email"
+msgstr "이메일 코드도 허용"
+
+msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
+msgstr "앱보다 보안이 약합니다. 메일함을 읽을 수 있는 사람은 누구나 로그인할 수 있습니다. 이미 사용 중인 계정은 계속 사용합니다."
+
+msgid "Added by a plugin or the theme. Accounts that already use it keep it."
+msgstr "플러그인 또는 테마에서 추가한 방식입니다. 이미 사용 중인 계정은 계속 사용합니다."
+
+msgid "Days a browser can be trusted"
+msgstr "브라우저를 신뢰할 수 있는 일수"
+
+msgid "Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in."
+msgstr "사용자가 신뢰하기로 선택한 브라우저에서는 코드를 건너뛸 수 있습니다. 0이면 로그인할 때마다 요청합니다."
+
+msgid "Save changes"
+msgstr "변경 사항 저장"
+
+msgid "Settings saved."
+msgstr "설정을 저장했습니다."
+
+msgid "The settings could not be reached. Reload the page."
+msgstr "설정에 접근할 수 없습니다. 페이지를 새로고침하세요."
+
+msgid "Set up my second factor"
+msgstr "내 2차 인증 수단 설정"
+
+msgid "Other protections"
+msgstr "기타 보호 기능"
+
+msgid "See who is missing"
+msgstr "미설정 계정 보기"
+
+msgid "Hide the list"
+msgstr "목록 숨기기"
+
+msgid "Accounts without a second factor"
+msgstr "2차 인증 수단이 없는 계정"
+
+msgid "Account"
+msgstr "계정"
+
+msgid "Where it stands"
+msgstr "현재 상태"
+
+msgid "Send a reminder"
+msgstr "알림 보내기"
+
+msgid "An email, without a link, to those not reminded in the last 24 hours."
+msgstr "지난 24시간 이내에 알림을 받지 않은 사용자에게 링크 없는 이메일을 보냅니다."
+
+msgid "Coming from the Two Factor plugin"
+msgstr "Two Factor 플러그인에서 전환"
+
+msgid "Take them over"
+msgstr "가져오기"
+
+msgid "Why"
+msgstr "사유"
+
+msgid "Go to the plugins"
+msgstr "플러그인으로 이동"
+
+msgid "The second step is on"
+msgstr "2차 인증 단계가 켜져 있습니다"
+
+msgid "Accounts that set a second factor up are asked for its code."
+msgstr "2차 인증 수단을 설정한 계정은 해당 코드를 요청받습니다."
+
+msgid "The second step is off"
+msgstr "2차 인증 단계가 꺼져 있습니다"
+
+msgid "A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one."
+msgstr "지금은 비밀번호만으로 로그인할 수 있습니다. 이 단계를 켜고 본인의 2차 인증 수단을 설정한 다음, 누가 반드시 사용해야 하는지 선택하세요."
+
+msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
+msgstr "아직 2차 인증 수단이 없습니다. 먼저 본인의 것을 설정하세요. 본인의 역할에는 그 후에만 필수로 지정할 수 있습니다."
+
+msgid "This lowers the protection of the site: confirm it is you."
+msgstr "이 변경은 사이트의 보호 수준을 낮춥니다. 본인임을 확인하세요."
+
+msgid "That is not right. Nothing was saved."
+msgstr "입력한 내용이 올바르지 않습니다. 아무것도 저장되지 않았습니다."
+
+msgid "Too many wrong answers. Wait before trying again."
+msgstr "잘못된 입력이 너무 많습니다. 잠시 기다린 후 다시 시도하세요."
+
+msgid "This setting is decided by the environment or the configuration file."
+msgstr "이 설정은 환경 변수 또는 설정 파일에서 결정됩니다."
+
+msgid "One of the values cannot be used."
+msgstr "사용할 수 없는 값이 있습니다."
+
+msgid "There is no role named %s."
+msgstr "%s(이)라는 역할은 없습니다."
+
+msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
+msgstr "본인의 역할에 필수로 지정하기 전에 본인의 2차 인증 수단을 설정하세요. 본인의 역할을 제외하고 켠 다음, 설정을 마치고 나서 역할을 추가하세요."
+
+msgid "Also allow %s"
+msgstr "%s도 허용"
+
+msgid "Your password"
+msgstr "비밀번호"
+
+msgid "%s, or a recovery code"
+msgstr "%s 또는 복구 코드"
+
+msgid "Code just sent to you by email, or a recovery code"
+msgstr "방금 이메일로 보낸 코드 또는 복구 코드"
+
+msgid "A recovery code"
+msgstr "복구 코드"
+
+msgid "Code of your authenticator app, or a recovery code"
+msgstr "인증 앱의 코드 또는 복구 코드"
+
+msgid "Set by an environment variable or a constant"
+msgstr "환경 변수 또는 상수로 지정됨"
+
+msgid "Set in %s"
+msgstr "%s에서 지정됨"
+
+msgid "Saved from this screen"
+msgstr "이 화면에서 저장됨"
+
+msgid "Default value"
+msgstr "기본값"
+
+msgid "Some two-factor settings are not written as a list and are ignored: see the error log."
+msgstr "일부 2단계 인증 설정이 목록 형식으로 작성되지 않아 무시됩니다. 오류 로그를 확인하세요."
+
+msgid "The setting %s cannot be understood and is ignored."
+msgstr "%s 설정은 해석할 수 없어 무시됩니다."
+
+msgid "A second factor is required for the role %s, which does not exist."
+msgstr "존재하지 않는 %s 역할에 2차 인증 수단이 필수로 지정되어 있습니다."
+
+msgid "The method %s is allowed, but nothing registers it."
+msgstr "%s 방식이 허용되어 있지만, 이를 등록하는 항목이 없습니다."
+
+msgid "Administrators protected: %1$d of %2$d"
+msgstr "보호된 관리자: %2$d명 중 %1$d명"
+
+msgid "Accounts protected: %1$d of %2$d"
+msgstr "보호된 계정: %2$d개 중 %1$d개"
+
+msgid "Everyone concerned is protected."
+msgstr "대상자 모두가 보호되고 있습니다."
+
+msgid "%d account has yet to set one up."
+msgid_plural "%d accounts have yet to set one up."
+msgstr[0] "계정 %d개가 아직 설정하지 않았습니다."
+
+msgid "Switched off with PORTCULLIS_THROTTLE_ENABLED."
+msgstr "PORTCULLIS_THROTTLE_ENABLED로 꺼져 있습니다."
+
+msgid "%1$d failures from an address lock it for %2$s."
+msgstr "한 주소에서 %1$d회 실패하면 해당 주소가 %2$s 동안 잠깁니다."
+
+msgid "Failed sign-ins are counted."
+msgstr "로그인 실패 횟수를 집계합니다."
+
+msgid "Blocking of repeated attempts"
+msgstr "반복 시도 차단"
+
+msgid "Active"
+msgstr "활성"
+
+msgid "Off"
+msgstr "꺼짐"
+
+msgid "Hidden login address"
+msgstr "숨겨진 로그인 주소"
+
+msgid "Set with PORTCULLIS_LOGIN_SLUG."
+msgstr "PORTCULLIS_LOGIN_SLUG로 설정합니다."
+
+msgid "Not set up"
+msgstr "설정 안 됨"
+
+msgid "The code could not be sent. Use a recovery code, or ask an administrator of the site."
+msgstr "코드를 보낼 수 없습니다. 복구 코드를 사용하거나 사이트 관리자에게 문의하세요."
+
+msgid "Several codes were already sent. Use the last one, or wait before asking for another."
+msgstr "이미 여러 개의 코드를 보냈습니다. 마지막 코드를 사용하거나, 잠시 기다린 후 다시 요청하세요."
+
+msgid "A new code is on its way."
+msgstr "새 코드를 보내는 중입니다."
+
+msgid "A code was sent less than a minute ago: give it time to arrive."
+msgstr "1분 이내에 코드를 보냈습니다. 도착할 때까지 잠시 기다리세요."
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
+msgstr "이 계정은 로그인할 때 2차 확인이 필요합니다. 휴대전화의 인증 앱(Google Authenticator, 1Password, Bitwarden 등)으로 약 2분이면 설정할 수 있습니다."
+
+msgid "You have %d day left."
+msgid_plural "You have %d days left."
+msgstr[0] "%d일 남았습니다."
+
+msgid "Later"
+msgstr "나중에"
+
+msgid "Receive codes by email instead"
+msgstr "대신 이메일로 코드 받기"
+
+msgid "Weaker protection: whoever can read your mailbox can sign in."
+msgstr "보호 수준이 더 약합니다. 메일함을 읽을 수 있는 사람은 누구나 로그인할 수 있습니다."
+
+msgid "Use %s instead"
+msgstr "대신 %s 사용"
+
+msgid "Protect your account"
+msgstr "계정 보호하기"
+
+msgid "Continue"
+msgstr "계속"
+
+msgid "Scan, then confirm"
+msgstr "스캔한 다음 확인"
+
+msgid "1. In your authenticator app, add an account and scan this code."
+msgstr "1. 인증 앱에서 계정을 추가하고 이 코드를 스캔하세요."
+
+msgid "QR code to scan"
+msgstr "스캔할 QR 코드"
+
+msgid "I cannot scan: show the key"
+msgstr "스캔할 수 없음: 키 표시"
+
+msgid "2. Type the 6-digit code the app shows."
+msgstr "2. 앱에 표시된 6자리 코드를 입력하세요."
+
+msgid "Verify and continue"
+msgstr "확인 후 계속"
+
+msgid "Check your mailbox"
+msgstr "메일함을 확인하세요"
+
+msgid "Type the 6-digit code sent to %s. It works for 10 minutes."
+msgstr "%s(으)로 보낸 6자리 코드를 입력하세요. 10분 동안 유효합니다."
+
+msgid "Send a new code"
+msgstr "새 코드 보내기"
+
+msgid "I have saved them somewhere safe"
+msgstr "안전한 곳에 저장했습니다"
+
+msgid "Finish"
+msgstr "마치기"
+
+msgid "Done"
+msgstr "완료"
+
+msgid "Keep these recovery codes"
+msgstr "이 복구 코드를 보관하세요"
+
+msgid "They sign you in when %s is not at hand. Each one works once. They will not be shown again."
+msgstr "%s을(를) 사용할 수 없을 때 이 코드로 로그인할 수 있습니다. 각 코드는 한 번만 사용할 수 있으며, 다시 표시되지 않습니다."
+
+msgid "They sign you in when an email does not arrive. Each one works once. They will not be shown again."
+msgstr "이메일이 도착하지 않을 때 이 코드로 로그인할 수 있습니다. 각 코드는 한 번만 사용할 수 있으며, 다시 표시되지 않습니다."
+
+msgid "They sign you in if you lose your phone. Each one works once. They will not be shown again."
+msgstr "휴대전화를 분실한 경우 이 코드로 로그인할 수 있습니다. 각 코드는 한 번만 사용할 수 있으며, 다시 표시되지 않습니다."
+
+msgid "Copy"
+msgstr "복사"
+
+msgid "Download"
+msgstr "다운로드"
+
+msgid "Your account is protected"
+msgstr "계정이 보호되고 있습니다"
+
+msgid "Your recovery codes were shown once. If you did not save them, create new ones from your account security screen."
+msgstr "복구 코드는 한 번만 표시되었습니다. 저장하지 않았다면 계정 보안 화면에서 새로 만드세요."
+
+msgid "Step %d of 3"
+msgstr "3단계 중 %d단계"
+
+msgid "<strong>Error:</strong> Invalid username, email address or incorrect password."
+msgstr "<strong>오류:</strong> 사용자명이나 이메일 주소가 잘못되었거나 비밀번호가 올바르지 않습니다."
+
+msgid "You have logged in successfully."
+msgstr "성공적으로 로그인했습니다."
+
+msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in %s."
+msgstr "<strong>오류:</strong> 로그인 실패 횟수가 너무 많습니다. %s 후에 다시 시도하세요."
+
+msgid "Enter a recovery code"
+msgstr "복구 코드 입력"
+
+msgid "Enter the 6-digit code"
+msgstr "6자리 코드 입력"
+
+msgid "Type one of the recovery codes you saved. Each code works once."
+msgstr "저장해 둔 복구 코드 중 하나를 입력하세요. 각 코드는 한 번만 사용할 수 있습니다."
+
+msgid "Open your authenticator app and copy the code shown for “%s”."
+msgstr "인증 앱을 열고 “%s”에 표시된 코드를 입력하세요."
+
+msgid "Enter the code sent by email"
+msgstr "이메일로 받은 코드 입력"
+
+msgid "Use a recovery code"
+msgstr "복구 코드 사용"
+
+msgid "Use %s"
+msgstr "%s 사용"
+
+msgid "Receive a code by email"
+msgstr "이메일로 코드 받기"
+
+msgid "Use my authenticator app"
+msgstr "내 인증 앱 사용"
+
+msgid "Do not ask again on this browser for %d day"
+msgid_plural "Do not ask again on this browser for %d days"
+msgstr[0] "이 브라우저에서 %d일 동안 다시 묻지 않기"
+
+msgid "Verify"
+msgstr "확인"
+
+msgid "Sign in with another account"
+msgstr "다른 계정으로 로그인"
+
+msgid "<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password."
+msgstr "<strong>오류:</strong> 이 계정은 2단계 인증으로 보호되고 있습니다. 로그인 화면에서 로그인하거나 애플리케이션 비밀번호를 사용하세요."
+
+msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "이 사이트에서는 인증 앱의 코드를 확인할 수 없습니다. 복구 코드를 사용하거나 관리자에게 2차 인증 수단 초기화를 요청하세요."
+
+msgid "Your second factor is not available on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "현재 이 사이트에서 2차 인증 수단을 사용할 수 없습니다. 복구 코드를 사용하거나 관리자에게 2차 인증 수단 초기화를 요청하세요."
+
+msgid "The code could not be checked. Please try again."
+msgstr "코드를 확인할 수 없습니다. 다시 시도하세요."
+
+msgid "Too many wrong codes. Wait 15 minutes before trying again."
+msgstr "잘못된 코드 입력이 너무 많습니다. 15분 후에 다시 시도하세요."
+
+msgid "That code is not valid."
+msgstr "유효하지 않은 코드입니다."
+
+msgid "That code is not valid. Type the one in the latest email."
+msgstr "유효하지 않은 코드입니다. 가장 최근 이메일의 코드를 입력하세요."
+
+msgid "That code is not valid. Check that the clock of your phone is right, then type the code currently shown."
+msgstr "유효하지 않은 코드입니다. 휴대전화의 시간이 정확한지 확인한 다음, 현재 표시된 코드를 입력하세요."
+
+msgid "Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator."
+msgstr "암호화 키가 없어 이 사이트에서는 2단계 인증을 설정할 수 없습니다. 관리자에게 문의하세요."
+
+msgid "Manage my second factor"
+msgstr "내 2차 인증 수단 관리"
+
+msgid "Your account is protected by the Two Factor plugin: manage it from your profile."
+msgstr "계정이 Two Factor 플러그인으로 보호되고 있습니다. 프로필에서 관리하세요."
+
+msgid "That password is not right."
+msgstr "비밀번호가 올바르지 않습니다."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes."
+msgstr "휴대전화의 인증 앱으로 로그인 시 2차 확인을 추가하세요. 약 2분이 걸립니다."
+
+msgid "Set it up"
+msgstr "설정하기"
+
+msgid "Every browser will be asked for a code again."
+msgstr "모든 브라우저에서 다시 코드를 요청합니다."
+
+msgid "Two-factor authentication is now off for your account."
+msgstr "이제 계정의 2단계 인증이 꺼졌습니다."
+
+msgid "%s protects your account."
+msgstr "%s이(가) 계정을 보호하고 있습니다."
+
+msgid "Your second factor is not available on this site at the moment."
+msgstr "현재 이 사이트에서 2차 인증 수단을 사용할 수 없습니다."
+
+msgid "Codes sent by email protect your account. An authenticator app protects it better."
+msgstr "이메일로 보내는 코드가 계정을 보호하고 있습니다. 인증 앱을 사용하면 더 안전하게 보호됩니다."
+
+msgid "An authenticator app protects your account."
+msgstr "인증 앱이 계정을 보호하고 있습니다."
+
+msgid "%d recovery code left."
+msgid_plural "%d recovery codes left."
+msgstr[0] "복구 코드가 %d개 남았습니다."
+
+msgid "Create new ones before you run out."
+msgstr "다 쓰기 전에 새로 만드세요."
+
+msgid "%d trusted browser."
+msgid_plural "%d trusted browsers."
+msgstr[0] "신뢰하는 브라우저 %d개."
+
+msgid "Ask for a code everywhere again"
+msgstr "모든 브라우저에서 다시 코드 요청"
+
+msgid "To change something, confirm with your second factor or a recovery code."
+msgstr "변경하려면 2차 인증 수단 또는 복구 코드로 확인하세요."
+
+msgid "To change something, type a code received by email or a recovery code."
+msgstr "변경하려면 이메일로 받은 코드 또는 복구 코드를 입력하세요."
+
+msgid "To change something, type a code from your app or a recovery code."
+msgstr "변경하려면 앱의 코드 또는 복구 코드를 입력하세요."
+
+msgid "Email me a code"
+msgstr "이메일로 코드 보내기"
+
+msgid "New recovery codes"
+msgstr "새 복구 코드"
+
+msgid "Use an authenticator app instead"
+msgstr "대신 인증 앱 사용"
+
+msgid "Your role requires two-factor authentication: it cannot be turned off."
+msgstr "회원님의 역할에는 2단계 인증이 필수이므로 끌 수 없습니다."
+
+msgid "Turn off"
+msgstr "끄기"
+
+msgid "Account security"
+msgstr "계정 보안"
+
+msgid "Back to my account"
+msgstr "내 계정으로 돌아가기"
+
+msgid "The content \"%1$s\" uses the slug \"%2$s\", which is reserved for the login screen: it can no longer be reached from the front end. Rename it, or change PORTCULLIS_LOGIN_SLUG."
+msgstr "“%1$s” 콘텐츠가 로그인 화면용으로 예약된 슬러그 “%2$s”을(를) 사용하고 있어 더 이상 프런트엔드에서 접근할 수 없습니다. 콘텐츠의 이름을 변경하거나 PORTCULLIS_LOGIN_SLUG를 변경하세요."
+
+msgid "Brute-force protection is not active: the table failed login attempts are counted in could not be created."
+msgstr "무차별 대입 공격 방어가 작동하지 않습니다. 로그인 실패를 집계하는 테이블을 만들 수 없었습니다."
+
+msgid "Grant the database user the CREATE privilege, then run `wp portcullis install` or wait %d minutes for the next automatic attempt."
+msgstr "데이터베이스 사용자에게 CREATE 권한을 부여한 다음 `wp portcullis install`을 실행하거나, 다음 자동 시도까지 %d분 기다리세요."
+
+msgid "Your sign-in code"
+msgstr "로그인 코드"
+
+msgid "Your sign-in code: %s"
+msgstr "로그인 코드: %s"
+
+msgid "It works once, for %d minute."
+msgid_plural "It works once, for %d minutes."
+msgstr[0] "이 코드는 %d분 동안 한 번만 사용할 수 있습니다."
+
+msgid "If you are not signing in, someone knows your password: change it."
+msgstr "본인이 로그인하는 중이 아니라면 누군가 비밀번호를 알고 있는 것입니다. 비밀번호를 변경하세요."
+
+msgid "Two-factor authentication is on"
+msgstr "2단계 인증이 켜졌습니다"
+
+msgid "%s now protects your account."
+msgstr "이제 %s이(가) 계정을 보호합니다."
+
+msgid "Codes sent by email now protect your account."
+msgstr "이제 이메일로 보내는 코드가 계정을 보호합니다."
+
+msgid "An authenticator app now protects your account."
+msgstr "이제 인증 앱이 계정을 보호합니다."
+
+msgid "Two-factor authentication is off"
+msgstr "2단계 인증이 꺼졌습니다"
+
+msgid "An administrator removed two-factor authentication from your account."
+msgstr "관리자가 계정에서 2단계 인증을 제거했습니다."
+
+msgid "Two-factor authentication was turned off for your account."
+msgstr "계정의 2단계 인증이 꺼졌습니다."
+
+msgid "New recovery codes were created for your account. The old ones no longer work."
+msgstr "계정의 새 복구 코드가 생성되었습니다. 이전 코드는 더 이상 사용할 수 없습니다."
+
+msgid "A recovery code of your account was used."
+msgstr "계정의 복구 코드가 사용되었습니다."
+
+msgid "Create new ones from your account security screen before you run out."
+msgstr "다 쓰기 전에 계정 보안 화면에서 새로 만드세요."
+
+msgid "A recovery code was used"
+msgstr "복구 코드가 사용되었습니다"
+
+msgid "Too many wrong codes"
+msgstr "잘못된 코드 입력이 너무 많음"
+
+msgid "The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session."
+msgstr "계정의 2차 확인이 너무 여러 번 실패했습니다. %s(UTC)까지 보류됩니다. 시도한 사람은 이미 비밀번호를 알고 있거나 회원님의 세션을 사용하고 있습니다."
+
+msgid "It is not compulsory for your account, and it is strongly advised."
+msgstr "회원님의 계정에는 필수가 아니지만, 설정을 적극 권장합니다."
+
+msgid "It will be asked of you at your next sign-in."
+msgstr "다음 로그인 시 설정을 요청받게 됩니다."
+
+msgid "You have %d day left before it is compulsory."
+msgid_plural "You have %d days left before it is compulsory."
+msgstr[0] "필수가 되기까지 %d일 남았습니다."
+
+msgid "It is now compulsory: you will have to set it up at your next sign-in."
+msgstr "이제 필수입니다. 다음 로그인 시 설정해야 합니다."
+
+msgid "Set up your second factor"
+msgstr "2차 인증 수단을 설정하세요"
+
+msgid "An administrator asks you to protect your account with an authenticator app."
+msgstr "관리자가 인증 앱으로 계정을 보호하도록 요청했습니다."
+
+msgid "Sign in as you usually do, then open your profile and choose Account security."
+msgstr "평소처럼 로그인한 다음 프로필을 열고 “계정 보안”을 선택하세요."
+
+msgid "If it was not you, change your password and contact an administrator of the site."
+msgstr "본인이 아니라면 비밀번호를 변경하고 사이트 관리자에게 문의하세요."
