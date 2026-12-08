@@ -81,6 +81,10 @@ final class SettingsView
             'standing' => __('Where it stands', 'portcullis'),
             'remind' => __('Send a reminder', 'portcullis'),
             'remindHelp' => __('An email, without a link, to those not reminded in the last 24 hours.', 'portcullis'),
+            'migration' => __('Coming from the Two Factor plugin', 'portcullis'),
+            'takeOver' => __('Take them over', 'portcullis'),
+            'why' => __('Why', 'portcullis'),
+            'plugins' => __('Go to the plugins', 'portcullis'),
         ];
     }
 

@@ -3,10 +3,61 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: portcullis\n"
 
+msgid "The Two Factor plugin holds second factors that can be taken over."
+msgstr ""
+
+msgid "%d account can keep its second factor, with nothing to set up again."
+msgid_plural "%d accounts can keep their second factor, with nothing to set up again."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d account cannot be taken over."
+msgid_plural "%d accounts cannot be taken over."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Every second factor of the plugin has been taken over."
+msgstr ""
+
+msgid "Deal with the accounts below before deactivating Two Factor, or they will sign in with their password alone."
+msgstr ""
+
+msgid "Ask the accounts below to set a second factor up: until then their password is all it takes."
+msgstr ""
+
+msgid "Deactivate Two Factor: the codes are then asked here. Sign in to check, then delete the plugin, which erases the keys it kept unencrypted."
+msgstr ""
+
+msgid "Take them over first, then deactivate Two Factor."
+msgstr ""
+
 msgid "And %d more account."
 msgid_plural "And %d more accounts."
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Nothing was left to take over."
+msgstr ""
+
+msgid "%d account taken over."
+msgid_plural "%d accounts taken over."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Only has backup codes"
+msgstr ""
+
+msgid "Its authenticator key cannot be used"
+msgstr ""
+
+msgid "Uses a method that cannot be taken over"
+msgstr ""
+
+msgid "Turn the second step on first, and keep Two Factor active until then: nothing is asked here while it is off."
+msgstr ""
+
+msgid "Set a long enough PORTCULLIS_SECRET first: the authenticator keys are stored encrypted with it."
+msgstr ""
 
 msgid "No reminder was sent: everyone listed was reminded in the last 24 hours, or the email could not leave."
 msgstr ""
@@ -115,6 +166,18 @@ msgid "Send a reminder"
 msgstr ""
 
 msgid "An email, without a link, to those not reminded in the last 24 hours."
+msgstr ""
+
+msgid "Coming from the Two Factor plugin"
+msgstr ""
+
+msgid "Take them over"
+msgstr ""
+
+msgid "Why"
+msgstr ""
+
+msgid "Go to the plugins"
 msgstr ""
 
 msgid "The second step is on"

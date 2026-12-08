@@ -2,6 +2,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { Button, CheckboxControl, Notice, Spinner, TextControl, ToggleControl } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { changes, formFrom, toggle } from './form';
+import Import from './Import';
 import Mark from './Mark';
 import Pending from './Pending';
 import Ring from './Ring';
@@ -108,6 +109,9 @@ export default function App( { strings } ) {
 				// Read again when a save changes who is concerned.
 				<Pending key={ adoption.title } strings={ strings } />
 			) }
+
+			{ /* Read again when the second step is turned on or off. */ }
+			<Import key={ String( settings.enabled.value ) } strings={ strings } onImported={ () => apiFetch( { path: PATH } ).then( setView, fail ) } />
 
 			<section className="portcullis-panel">
 				<h2>{ strings.settings }</h2>

@@ -5,10 +5,61 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Domain: portcullis\n"
 
+msgid "The Two Factor plugin holds second factors that can be taken over."
+msgstr "L’extension Two Factor détient des seconds facteurs qui peuvent être repris."
+
+msgid "%d account can keep its second factor, with nothing to set up again."
+msgid_plural "%d accounts can keep their second factor, with nothing to set up again."
+msgstr[0] "%d compte peut conserver son second facteur, sans rien reconfigurer."
+msgstr[1] "%d comptes peuvent conserver leur second facteur, sans rien reconfigurer."
+
+msgid "%d account cannot be taken over."
+msgid_plural "%d accounts cannot be taken over."
+msgstr[0] "%d compte ne peut pas être repris."
+msgstr[1] "%d comptes ne peuvent pas être repris."
+
+msgid "Every second factor of the plugin has been taken over."
+msgstr "Tous les seconds facteurs de l’extension ont été repris."
+
+msgid "Deal with the accounts below before deactivating Two Factor, or they will sign in with their password alone."
+msgstr "Réglez le cas des comptes ci-dessous avant de désactiver Two Factor, sinon ils se connecteront avec leur seul mot de passe."
+
+msgid "Ask the accounts below to set a second factor up: until then their password is all it takes."
+msgstr "Demandez aux comptes ci-dessous de configurer un second facteur : d’ici là, leur mot de passe suffit."
+
+msgid "Deactivate Two Factor: the codes are then asked here. Sign in to check, then delete the plugin, which erases the keys it kept unencrypted."
+msgstr "Désactivez Two Factor : les codes seront alors demandés ici. Connectez-vous pour vérifier, puis supprimez l’extension, ce qui efface les clés qu’elle conservait en clair."
+
+msgid "Take them over first, then deactivate Two Factor."
+msgstr "Reprenez-les d’abord, puis désactivez Two Factor."
+
 msgid "And %d more account."
 msgid_plural "And %d more accounts."
 msgstr[0] "Et %d autre compte."
 msgstr[1] "Et %d autres comptes."
+
+msgid "Nothing was left to take over."
+msgstr "Il ne restait rien à reprendre."
+
+msgid "%d account taken over."
+msgid_plural "%d accounts taken over."
+msgstr[0] "%d compte repris."
+msgstr[1] "%d comptes repris."
+
+msgid "Only has backup codes"
+msgstr "N’a que des codes de secours"
+
+msgid "Its authenticator key cannot be used"
+msgstr "Sa clé d’application est inutilisable"
+
+msgid "Uses a method that cannot be taken over"
+msgstr "Utilise une méthode qui ne peut pas être reprise"
+
+msgid "Turn the second step on first, and keep Two Factor active until then: nothing is asked here while it is off."
+msgstr "Activez d’abord la seconde étape, et gardez Two Factor actif d’ici là : rien n’est demandé ici tant qu’elle est désactivée."
+
+msgid "Set a long enough PORTCULLIS_SECRET first: the authenticator keys are stored encrypted with it."
+msgstr "Définissez d’abord un PORTCULLIS_SECRET assez long : les clés d’application sont chiffrées avec lui."
 
 msgid "No reminder was sent: everyone listed was reminded in the last 24 hours, or the email could not leave."
 msgstr "Aucun rappel envoyé : chacun a déjà été relancé ces dernières 24 heures, ou l’e-mail n’a pas pu partir."
@@ -118,6 +169,18 @@ msgstr "Envoyer un rappel"
 
 msgid "An email, without a link, to those not reminded in the last 24 hours."
 msgstr "Un e-mail, sans lien, aux comptes non relancés depuis 24 heures."
+
+msgid "Coming from the Two Factor plugin"
+msgstr "Vous venez de l’extension Two Factor"
+
+msgid "Take them over"
+msgstr "Les reprendre"
+
+msgid "Why"
+msgstr "Raison"
+
+msgid "Go to the plugins"
+msgstr "Aller aux extensions"
 
 msgid "The second step is on"
 msgstr "La seconde étape est active"

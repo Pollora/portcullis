@@ -39,12 +39,18 @@ final class ImportLegacyFactors
      */
     public function import(bool $dryRun = false): array
     {
+        $userIds = $this->legacy->userIds();
+
+        if ($userIds === []) {
+            return [];
+        }
+
         // An installation without a key must fail before the first account.
         $this->cipher->seal('probe', 0);
 
         $outcomes = [];
 
-        foreach ($this->legacy->userIds() as $userId) {
+        foreach ($userIds as $userId) {
             $factor = $this->legacy->find($userId);
 
             if ($factor instanceof LegacyFactor) {

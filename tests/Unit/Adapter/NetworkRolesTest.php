@@ -137,3 +137,12 @@ it('names the roles of every site, the current one deciding the name', function 
 
     expect(Network::roleNames())->toBe(['administrator' => 'Administrator', 'shop_manager' => 'Shop manager']);
 });
+
+it('does not mistake a role for a longer one that contains its name', function (): void {
+    Wp::$multisite = true;
+    Wp::$sites = [1];
+    member(7, 'ada', [1 => 'editor']);
+    member(8, 'bob', [1 => 'shop_editor_assistant']);
+
+    expect((new WordPressAccountDirectory)->count(['editor']))->toBe(1);
+});

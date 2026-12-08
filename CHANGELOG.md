@@ -6,6 +6,8 @@
 
 - `wp portcullis 2fa import` takes over what was set up with the Two Factor
   plugin: authenticator keys, backup codes and codes by email.
+- Settings › Secure login proposes the same on a site coming from that plugin,
+  names the accounts that cannot be taken over, and says when to deactivate it.
 - On a multisite, the second factor is asked of an account according to the roles
   it holds on any site, and of super administrators; the settings screen counts,
   lists and offers roles across the whole network.

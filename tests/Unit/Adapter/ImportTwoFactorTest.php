@@ -173,6 +173,7 @@ it('fails, naming who would be left with a password alone', function (): void {
 });
 
 it('says why nothing can be taken over without a key', function (): void {
+    pluginAccount(7, 'ada', ['Two_Factor_Email']);
     $import = new ImportLegacyFactors(new TwoFactorPluginFactors, $this->factors, new SodiumSecretCipher(null), new FrozenClock(1));
 
     expect(fn () => importCommand($this->factors, $import)->import())->toThrow(CliHalt::class)

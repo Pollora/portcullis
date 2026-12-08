@@ -108,7 +108,7 @@ it('registers every hook with its priority and accepted arguments', function ():
         'plugins_loaded' => ['1/0/route'],
         'portcullis_purge_attempts' => ['10/0/purge'],
         'pre_handle_404' => ['MAX/2/filterNotFound'],
-        'rest_api_init' => ['10/0/routes'],
+        'rest_api_init' => ['10/0/routes', '10/0/routes'],
         'rest_endpoints' => ['MAX/1/filterRoutes'],
         'shake_error_codes' => ['10/1/shakeOnLockout'],
         'site_url' => ['10/4/filterSiteUrl'],
