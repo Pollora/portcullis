@@ -166,6 +166,10 @@
 	border-bottom: 1px solid var(--pc-rule);
 }
 
+.portcullis-row > .components-toggle-control + .components-toggle-control {
+	margin-top: 16px;
+}
+
 .portcullis-row legend,
 #portcullis-settings .components-toggle-control__label,
 #portcullis-settings .portcullis-days .components-base-control__label {
