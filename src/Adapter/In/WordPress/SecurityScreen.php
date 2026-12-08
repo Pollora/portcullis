@@ -228,7 +228,7 @@ final class SecurityScreen
     {
         $errors = new WP_Error;
         $replaced = $this->factors->method($user->ID);
-        $codes = $this->enrol->confirm($user->ID, $this->postedCode());
+        $codes = $this->enrol->confirm($user->ID, $this->postedCode(), wp_get_session_token());
 
         if ($codes !== null) {
             if ($replaced !== null) {
@@ -266,7 +266,7 @@ final class SecurityScreen
     private function scan(WP_User $user, WP_Error $errors): never
     {
         try {
-            $secret = $this->enrol->key($user->ID);
+            $secret = $this->enrol->key($user->ID, wp_get_session_token());
         } catch (MissingEncryptionKeyException) {
             $errors->add('portcullis_unavailable', __('Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator.', 'portcullis'));
             $this->draw($this->message('', $user), $errors);

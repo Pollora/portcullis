@@ -33,8 +33,9 @@ use WP_User;
  *
  * XML-RPC, REST and AJAX requests cannot be shown a screen: the password is
  * refused there. Application passwords are not affected — they exist for that.
- * Code calling `wp_set_auth_cookie()` without checking a password, such as a
- * single sign-on plugin, is outside the reach of the gate.
+ * A password reset is held too: WooCommerce signs the account in right after it.
+ * Other code calling `wp_set_auth_cookie()` without checking a password, such as
+ * a single sign-on plugin, is outside the reach of the gate.
  */
 final class SecondFactorLoginGate
 {
@@ -52,7 +53,10 @@ final class SecondFactorLoginGate
 
     private bool $remember = false;
 
-    private bool $applicationPassword = false;
+    /**
+     * Account an application password authenticated, 0 when none did.
+     */
+    private int $applicationPassword = 0;
 
     public function __construct(
         private readonly SecondFactorRequirement $requirement,
@@ -65,7 +69,9 @@ final class SecondFactorLoginGate
 
     public function register(): void
     {
-        $this->hooks->addAction('application_password_did_authenticate', [$this, 'noteApplicationPassword'], 10, 0);
+        $this->hooks->addFilter('authenticate', [$this, 'forgetApplicationPassword'], PHP_INT_MIN, 1);
+        $this->hooks->addAction('application_password_did_authenticate', [$this, 'noteApplicationPassword'], 10, 1);
+        $this->hooks->addAction('password_reset', [$this, 'holdAfterReset'], 10, 1);
         $this->hooks->addFilter('authenticate', [$this, 'hold'], PHP_INT_MAX, 3);
         $this->hooks->addAction('set_auth_cookie', [$this, 'destroyHeldSession'], 10, 6);
         $this->hooks->addFilter('send_auth_cookies', [$this, 'holdCookies'], PHP_INT_MAX, 4);
@@ -75,9 +81,34 @@ final class SecondFactorLoginGate
     /**
      * @internal Hooked on `application_password_did_authenticate`.
      */
-    public function noteApplicationPassword(): void
+    public function noteApplicationPassword(mixed $user = null): void
     {
-        $this->applicationPassword = true;
+        $this->applicationPassword = $user instanceof WP_User ? $user->ID : 0;
+    }
+
+    /**
+     * One request can try several sign-ons, as XML-RPC `system.multicall` does:
+     * what an application password proved for one says nothing of the next.
+     *
+     * @internal Hooked on `authenticate` first.
+     */
+    public function forgetApplicationPassword(mixed $user): mixed
+    {
+        $this->applicationPassword = 0;
+
+        return $user;
+    }
+
+    /**
+     * A reset proves access to the mailbox, not the second factor.
+     *
+     * @internal Hooked on `password_reset`.
+     */
+    public function holdAfterReset(mixed $user): void
+    {
+        if ($user instanceof WP_User && $this->stepOwedBy($user) !== LoginStep::None) {
+            $this->held = $user->ID;
+        }
     }
 
     /**
@@ -90,7 +121,7 @@ final class SecondFactorLoginGate
     public function hold(mixed $user, mixed $username, mixed $password): mixed
     {
         // Without a password, core is re-reading an existing session.
-        if (! $user instanceof WP_User || ! is_string($password) || $password === '' || $this->applicationPassword) {
+        if (! $user instanceof WP_User || ! is_string($password) || $password === '' || $this->applicationPassword === $user->ID) {
             return $user;
         }
 
@@ -100,11 +131,7 @@ final class SecondFactorLoginGate
         $fingerprint = Account::fingerprint($stored instanceof WP_User ? $stored : $user);
         $this->browsers->follow($user->ID, Account::fingerprint($user), $fingerprint);
 
-        if (get_current_user_id() === $user->ID || Account::protectedElsewhere($user)) {
-            return $user;
-        }
-
-        $step = $this->requirement->atSignOn($user->ID, Account::roles($user));
+        $step = $this->stepOwedBy($user);
 
         if ($step === LoginStep::None) {
             return $user;
@@ -173,6 +200,16 @@ final class SecondFactorLoginGate
 
         $this->step->giveToken($token, $this->clock->now() + PendingLogins::LIFETIME);
         $this->step->redirect(site_url('wp-login.php?action='.self::ACTION, 'login'));
+    }
+
+    /**
+     * Nothing is owed by who already has a session, or by who another plugin protects.
+     */
+    private function stepOwedBy(WP_User $user): LoginStep
+    {
+        return get_current_user_id() === $user->ID || Account::protectedElsewhere($user)
+            ? LoginStep::None
+            : $this->requirement->atSignOn($user->ID, Account::roles($user));
     }
 
     private function isHeld(mixed $userId): bool

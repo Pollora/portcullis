@@ -245,13 +245,13 @@ it('tells when the recovery codes are renewed', function (): void {
 
 it('tells once that the factor is on, and not as renewed codes', function (): void {
     $enrol = new EnrolAuthenticator($this->factors, $this->cipher, $this->activate, $this->issue, $this->events);
-    $secret = $enrol->key(7);
+    $secret = $enrol->key(7, 'flow');
 
-    $enrol->confirm(7, wrongCode($secret, $this->clock));
+    $enrol->confirm(7, wrongCode($secret, $this->clock), 'flow');
 
     expect($this->events->heard)->toBe([]);
 
-    $enrol->confirm(7, currentCode($secret, $this->clock));
+    $enrol->confirm(7, currentCode($secret, $this->clock), 'flow');
 
     expect($this->events->heard)->toBe([['enabled', 7]]);
 });

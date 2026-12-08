@@ -230,7 +230,7 @@ final class SecondFactorScreen
 
         if ($asked === 'confirm') {
             $code = $_POST['portcullis_code'] ?? null;
-            $codes = $this->enrol->confirm($user->ID, is_string($code) ? trim(wp_unslash($code)) : '');
+            $codes = $this->enrol->confirm($user->ID, is_string($code) ? trim(wp_unslash($code)) : '', $token);
 
             if ($codes !== null) {
                 // Sessions opened with the password alone end here.
@@ -244,7 +244,7 @@ final class SecondFactorScreen
 
         if ($asked === 'start' || $asked === 'confirm') {
             try {
-                $secret = $this->enrol->key($user->ID);
+                $secret = $this->enrol->key($user->ID, $token);
                 $this->draw($this->enrolment->scan($this->url(), $hidden, $secret, OtpauthUri::for($secret, $this->siteName(), $user->user_login)), $errors, $login);
             } catch (MissingEncryptionKeyException) {
                 $errors->add('portcullis_unavailable', __('Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator.', 'portcullis'));

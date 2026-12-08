@@ -526,7 +526,9 @@ final class Portcullis
     {
         $secret = (new EnvironmentReader)->string(EnvironmentThrottleSettings::SECRET);
 
-        return $secret !== null && strlen($secret) >= DeriveSubjects::MINIMUM_SECRET_LENGTH ? $secret : EnvironmentThrottleSettings::derivedSecret();
+        return $secret !== null && strlen($secret) >= DeriveSubjects::MINIMUM_SECRET_LENGTH
+            ? $secret
+            : SodiumSecretCipher::keyFromWordPress() ?? EnvironmentThrottleSettings::derivedSecret();
     }
 
     /**

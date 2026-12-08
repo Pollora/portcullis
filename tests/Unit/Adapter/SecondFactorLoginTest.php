@@ -182,8 +182,12 @@ it('leaves the sign-on alone', function (Closure $arrange): void {
     'when it was never switched on' => [function (): void {
         unset($_ENV['PORTCULLIS_2FA']);
     }],
-    'after an application password' => [function (): void {
-        do_action('application_password_did_authenticate', $this->user, []);
+    'after its application password' => [function (): void {
+        add_filter('authenticate', function (mixed $user): mixed {
+            do_action('application_password_did_authenticate', $this->user, []);
+
+            return $user;
+        }, 20);
     }],
     'for the user already signed in' => [function (): void {
         Login::$currentUser = 7;
@@ -524,7 +528,7 @@ it('sets the app up before opening the session', function (): void {
     signOn($this->user);
 
     $scan = wizard($this->step, 'start');
-    $secret = $this->enrol->key(7);
+    $secret = $this->enrol->key(7, (string) $this->step->cookie);
 
     expect($scan)->toContain('data-uri="otpauth://totp/Bee%20%26%20Co:ada?secret='.$secret->toBase32())
         ->toContain(implode(' ', str_split($secret->toBase32(), 4)))
@@ -560,13 +564,13 @@ it('says when no key can be made', function (): void {
     $broken = new SodiumSecretCipher(null);
     $enrol = new EnrolAuthenticator($this->factors, $broken, new ActivateTotp($this->factors, $broken, $this->clock), new GenerateRecoveryCodes($this->factors, new WordPressRecoveryCodeHasher), $this->events);
 
-    expect(fn () => $enrol->key(7))->toThrow(MissingEncryptionKeyException::class);
+    expect(fn () => $enrol->key(7, 'flow'))->toThrow(MissingEncryptionKeyException::class);
 });
 
 it('starts again from a key made under other keys', function (): void {
     $this->factors->saveCandidate(7, 'v1:AAAA');
 
-    expect($this->enrol->key(7)->toBase32())->toHaveLength(32)
+    expect($this->enrol->key(7, 'flow')->toBase32())->toHaveLength(32)
         ->and($this->factors->candidate(7))->not->toBe('v1:AAAA');
 });
 
@@ -605,7 +609,7 @@ it('asks for the password before showing a key', function (): void {
     expect(security(['portcullis_do' => 'confirm', 'portcullis_mark' => 'forged', 'portcullis_code' => '000000']))->toContain('portcullis_password');
 
     $scan = security(['portcullis_do' => 'start', 'portcullis_password' => 's3cret']);
-    $secret = $this->enrol->key(7);
+    $secret = $this->enrol->key(7, 'token-of-this-session');
     $mark = wp_hash('7|'.$this->factors->candidate(7), 'nonce');
     expect($scan)->toContain('portcullis_qr')->toContain($mark);
 
@@ -683,7 +687,7 @@ function pinned(string $html): string
 it('draws the screens of account security', function (): void {
     signedIn($this->user);
     $this->factors->forget(7);
-    $this->factors->saveCandidate(7, (new SodiumSecretCipher(LOGIN_SECRET))->seal($this->secret->toBase32(), 7));
+    $this->factors->saveCandidate(7, (new SodiumSecretCipher(LOGIN_SECRET))->seal(hash('sha256', 'token-of-this-session').':'.$this->secret->toBase32(), 7));
 
     expect(pinned(security()))->toMatchSnapshot()
         ->and(pinned(security(['portcullis_do' => 'start', 'portcullis_password' => 'wrong'])))->toMatchSnapshot();
@@ -1027,7 +1031,7 @@ it('moves from email to an authenticator app after a code', function (): void {
     expect($scan)->toContain('portcullis_qr')
         ->and($this->factors->usesEmail(7))->toBeTrue();
 
-    $code = Totp::codeAt($this->enrol->key(7), intdiv($this->clock->now(), 30));
+    $code = Totp::codeAt($this->enrol->key(7, 'token-of-this-session'), intdiv($this->clock->now(), 30));
     security(['portcullis_do' => 'confirm', 'portcullis_mark' => markOf($scan), 'portcullis_code' => $code]);
 
     expect($this->factors->totpSecret(7))->not->toBeNull()
@@ -1468,7 +1472,7 @@ it('tells a method to forget an account that moves to an authenticator app', fun
     $method = usesAddedMethod($this->user, $this->factors);
 
     $mark = markOf(security(['portcullis_do' => 'app', 'portcullis_code' => 'open sesame']));
-    $secret = TotpSecret::fromBase32((new SodiumSecretCipher(LOGIN_SECRET))->open((string) $this->factors->candidate(7), 7));
+    $secret = $this->enrol->key(7, 'token-of-this-session');
     security(['portcullis_do' => 'confirm', 'portcullis_mark' => $mark, 'portcullis_code' => Totp::codeAt($secret, intdiv($this->clock->now(), 30))]);
 
     expect($this->factors->method(7))->toBeNull()
@@ -1569,4 +1573,45 @@ it('does not offer a registered method the settings do not allow', function (): 
     security(['portcullis_do' => 'start_method:sms', 'portcullis_password' => 's3cret']);
 
     expect($method->heard)->toBe([])->and($this->factors->method(7))->toBeNull();
+});
+
+it('holds the session a password reset would open', function (string $protected): void {
+    if ($protected === 'no') {
+        $this->factors->forget(7);
+    }
+
+    do_action('password_reset', $this->user, 'new password');
+    wp_set_auth_cookie(7);
+
+    expect(Login::$cookies)->toBe($protected === 'yes' ? [] : [[7, false]]);
+})->with(['yes', 'no']);
+
+it('does not let one application password vouch for the next sign-on of the request', function (): void {
+    $other = new WP_User(8, 'mallory');
+    Login::$ajax = true;
+
+    do_action('application_password_did_authenticate', $other, []);
+
+    expect(apply_filters('authenticate', $this->user, 'ada', 'correct horse'))->toBeInstanceOf(WP_Error::class);
+});
+
+it('does not take the application password of another account for this one', function (): void {
+    Login::$ajax = true;
+    add_filter('authenticate', function (mixed $user): mixed {
+        do_action('application_password_did_authenticate', new WP_User(8, 'mallory'), []);
+
+        return $user;
+    }, 20);
+
+    expect(apply_filters('authenticate', $this->user, 'ada', 'correct horse'))->toBeInstanceOf(WP_Error::class);
+});
+
+it('never proves in one sign-on a key shown in another', function (): void {
+    $noted = $this->enrol->key(7, 'sign-on of somebody else');
+    $mine = $this->enrol->key(7, 'my sign-on');
+
+    expect($mine->toBase32())->not->toBe($noted->toBase32())
+        ->and($this->enrol->key(7, 'my sign-on')->toBase32())->toBe($mine->toBase32())
+        ->and($this->enrol->confirm(7, Totp::codeAt($noted, intdiv($this->clock->now(), 30)), 'my sign-on'))->toBeNull()
+        ->and($this->enrol->confirm(7, Totp::codeAt($mine, intdiv($this->clock->now(), 30)), 'sign-on of somebody else'))->toBeNull();
 });

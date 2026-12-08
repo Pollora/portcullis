@@ -188,6 +188,13 @@ if (! function_exists('wp_nonce_field')) {
         return Wp::$usersById[Login::$currentUser] ?? new WP_User;
     }
 
+    function wp_get_session_token(): string
+    {
+        return 'token-of-this-session';
+    }
+}
+
+if (! function_exists('wp_destroy_other_sessions')) {
     function wp_destroy_other_sessions(): void
     {
         Login::$sessions = ['current'];

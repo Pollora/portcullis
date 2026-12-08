@@ -39,13 +39,25 @@ final class SodiumSecretCipher implements SecretCipherPort
      */
     public static function fromEnvironment(EnvironmentReader $reader = new EnvironmentReader): self
     {
-        $secret = $reader->string(EnvironmentThrottleSettings::SECRET);
+        return new self($reader->string(EnvironmentThrottleSettings::SECRET) ?? self::keyFromWordPress($reader));
+    }
 
-        if ($secret === null && $reader->string(...self::WORDPRESS_KEYS) !== null) {
-            return new self(EnvironmentThrottleSettings::derivedSecret());
+    /**
+     * Key material derived from the keys of WordPress, wherever they are set,
+     * `null` when there is nothing secret among them.
+     */
+    public static function keyFromWordPress(EnvironmentReader $reader = new EnvironmentReader): ?string
+    {
+        $material = '';
+
+        foreach (self::WORDPRESS_KEYS as $key) {
+            // Untrimmed: the value as WordPress uses it.
+            $value = $reader->raw($key);
+            // The placeholder of wp-config-sample.php is known to everybody.
+            $material .= is_string($value) && $value !== 'put your unique phrase here' ? $value : '';
         }
 
-        return new self($secret);
+        return $material === '' ? null : hash('sha256', 'portcullis-subjects|'.$material);
     }
 
     public function seal(#[SensitiveParameter] string $plain, int $userId): string

@@ -512,7 +512,13 @@ What to know before turning it on:
   [application password](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/).
 - **Code that calls `wp_set_auth_cookie()` itself** (single sign-on, social login,
   magic links) is not asked for a code: that provider is then responsible for the
-  second factor.
+  second factor. WooCommerce does it after registration and checkout: a new
+  customer is signed in until their next sign-in with a password, which is then
+  held. After a password reset, no session is opened for who owes a code.
+- **Code that only checks a password** with `wp_authenticate()`, without opening a
+  session (Pollora's `Auth::once()` and `Auth::validate()`, some JWT or GraphQL
+  login plugins), is satisfied by the password outside XML-RPC, REST and AJAX.
+  Do not grant access on that check alone.
 - **Sessions already open** are not ended when two-factor authentication is
   turned on.
 - **An account protected by the Two Factor plugin** is left to that plugin.

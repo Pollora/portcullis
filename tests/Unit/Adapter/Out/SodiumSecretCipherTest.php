@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentThrottleSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
@@ -71,14 +70,20 @@ it('takes the configured secret from the environment', function (): void {
     expect((new SodiumSecretCipher(CIPHER_SECRET))->open($sealed, 1))->toBe('KEY');
 });
 
-it('falls back to the WordPress keys', function (): void {
-    $_ENV['AUTH_KEY'] = 'an auth key';
+it('falls back to the WordPress keys, wherever they are set', function (): void {
+    $code = <<<'PHP'
+        $_ENV['AUTH_KEY'] = 'an auth key';
+        $cipher = Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher::fromEnvironment();
+        $expected = new Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher(hash('sha256', 'portcullis-subjects|an auth key'));
+        echo $expected->open($cipher->seal('KEY', 1), 1);
+        PHP;
 
-    try {
-        $sealed = SodiumSecretCipher::fromEnvironment()->seal('KEY', 1);
-    } finally {
-        unset($_ENV['AUTH_KEY']);
-    }
-
-    expect((new SodiumSecretCipher(EnvironmentThrottleSettings::derivedSecret()))->open($sealed, 1))->toBe('KEY');
+    expect(runInSubprocess($code)['stdout'])->toBe('KEY');
 });
+
+it('derives nothing from keys everybody knows', function (string $value): void {
+    $code = '$_ENV["AUTH_KEY"] = '.var_export($value, true).'; $_ENV["SECURE_AUTH_SALT"] = '.var_export($value, true).';'
+        .'var_export(Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher::keyFromWordPress());';
+
+    expect(runInSubprocess($code)['stdout'])->toBe('NULL');
+})->with(['put your unique phrase here', '   ']);
