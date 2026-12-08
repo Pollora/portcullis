@@ -27,6 +27,15 @@ if (! function_exists('get_user_meta')) {
     }
 }
 
+if (! function_exists('wp_cache_delete')) {
+    function wp_cache_delete(int|string $key, string $group = ''): bool
+    {
+        UserMeta::$cacheDropped[] = [$key, $group];
+
+        return true;
+    }
+}
+
 if (! function_exists('add_user_meta')) {
     function add_user_meta(int $user_id, string $meta_key, string $meta_value, bool $unique = false): int
     {

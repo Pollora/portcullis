@@ -16,8 +16,15 @@ final class RecordingMailbox implements EmailCodeSenderPort
 
     public bool $undeliverable = false;
 
+    /** @var (\Closure(): mixed)|null Runs while a code is being sent, to play a concurrent request. */
+    public ?\Closure $whileSending = null;
+
     public function send(int $userId, string $code, int $minutes): bool
     {
+        if ($this->whileSending !== null) {
+            ($this->whileSending)();
+        }
+
         if ($this->undeliverable) {
             return false;
         }

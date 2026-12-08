@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Tests\Support;
 
+use Pollora\Portcullis\Port\Out\EmailSendLockPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 
 /**
  * Reference implementation of the second factor store.
  */
-final class InMemorySecondFactorStore implements SecondFactorStorePort
+final class InMemorySecondFactorStore implements EmailSendLockPort, SecondFactorStorePort
 {
     /** @var array<int, array{string, int}> */
     private array $totp = [];
@@ -31,6 +32,9 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
 
     /** @var array<int, string> */
     private array $emailCodes = [];
+
+    /** @var array<int, true> */
+    private array $sending = [];
 
     /** @var array<int, list<int>> */
     private array $emailSends = [];
@@ -82,6 +86,20 @@ final class InMemorySecondFactorStore implements SecondFactorStorePort
     {
         $this->emailCodes[$userId] = $hash;
         $this->emailSends[$userId] = $sends;
+    }
+
+    public function lockEmailSend(int $userId): bool
+    {
+        if (isset($this->sending[$userId])) {
+            return false;
+        }
+
+        return $this->sending[$userId] = true;
+    }
+
+    public function unlockEmailSend(int $userId): void
+    {
+        unset($this->sending[$userId]);
     }
 
     public function consumeEmailCode(int $userId, string $hash): bool

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\Out\WordPress;
 
+use Pollora\Portcullis\Port\Out\EmailSendLockPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
+use wpdb;
 
 /**
  * Second factors in user meta: they follow the account, across the sites of a
@@ -14,7 +16,7 @@ use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
  * holds the expected value: the update carries the previous value in its WHERE
  * clause, and a deletion reports whether it removed anything.
  */
-final class UserMetaSecondFactorStore implements SecondFactorStorePort
+final class UserMetaSecondFactorStore implements EmailSendLockPort, SecondFactorStorePort
 {
     public const string SECRET = '_portcullis_totp_secret';
 
@@ -144,6 +146,27 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
         return delete_user_meta($userId, self::EMAIL_CODE, wp_slash($hash));
     }
 
+    /**
+     * A named lock of MySQL and MariaDB: it leaves with the connection, so a
+     * request that dies while sending blocks nobody.
+     */
+    public function lockEmailSend(int $userId): bool
+    {
+        // Only a clear "taken" stops the sending: a server without named locks
+        // must still deliver the codes people sign in with.
+        $free = $this->namedLock('SELECT GET_LOCK(%s, 0)', $userId) !== '0';
+
+        // Meta read before the lock may miss what its last holder saved.
+        wp_cache_delete($userId, 'user_meta');
+
+        return $free;
+    }
+
+    public function unlockEmailSend(int $userId): void
+    {
+        $this->namedLock('SELECT RELEASE_LOCK(%s)', $userId);
+    }
+
     public function totpSecret(int $userId): ?string
     {
         $value = get_user_meta($userId, self::SECRET, true);
@@ -257,6 +280,23 @@ final class UserMetaSecondFactorStore implements SecondFactorStorePort
         delete_user_meta($userId, self::SECRET);
         delete_user_meta($userId, self::LAST_STEP);
         delete_user_meta($userId, self::RECOVERY_CODE);
+    }
+
+    /**
+     * Locks are named across the whole database server: the name carries the
+     * database and the prefix, shared by the sites of a network as accounts are.
+     */
+    private function namedLock(string $query, int $userId): mixed
+    {
+        global $wpdb;
+
+        if (! $wpdb instanceof wpdb) {
+            return null;
+        }
+
+        $name = 'portcullis_'.md5((defined('DB_NAME') ? constant('DB_NAME') : '').'|'.$wpdb->base_prefix.'|'.$userId);
+
+        return $wpdb->get_var($wpdb->prepare($query, $name));
     }
 
     /**
