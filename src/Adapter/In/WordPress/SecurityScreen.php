@@ -360,7 +360,7 @@ final class SecurityScreen
             // Enter submits the first button of a form: not the one asking for a code.
             .($sends
                 ? '<button type="submit" name="portcullis_do" value="codes" hidden></button>'
-                    .'<p style="margin:-8px 0 16px"><button type="submit" name="portcullis_do" value="send" class="button-link" formnovalidate>'.esc_html__('Email me a code', 'portcullis').'</button></p>'
+                    .'<p style="margin:-8px 0 16px"><button type="submit" name="portcullis_do" value="send" class="button-link" formnovalidate>'.esc_html($byEmail ? __('Email me a code', 'portcullis') : __('Send a new code', 'portcullis')).'</button></p>'
                 : '')
             .$this->button('codes', __('New recovery codes', 'portcullis'), true)
             .($byEmail || $added !== null

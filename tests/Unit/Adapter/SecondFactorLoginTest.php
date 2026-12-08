@@ -1485,3 +1485,68 @@ it('says so when the method of the account is no longer there', function (): voi
         ->toContain('value="app"')
         ->and(str_contains($html, 'value="send"'))->toBeFalse();
 });
+
+it('pins the screens of an added method during the sign-on', function (): void {
+    $method = offersAddedMethod($this->user, $this->factors);
+    signOn($this->user);
+
+    expect(pinned(codeScreen()))->toMatchSnapshot()
+        ->and(pinned(wizard($this->step, 'method:sms')))->toMatchSnapshot()
+        ->and(pinned(wizard($this->step, 'method_confirm:sms', 'wrong')))->toMatchSnapshot();
+
+    $method->resends = false;
+
+    expect(pinned(wizard($this->step, 'method:sms')))->toMatchSnapshot()
+        ->and(pinned(wizard($this->step, 'method_confirm:sms', ' open sesame ')))->toMatchSnapshot();
+});
+
+it('pins the code screen of an account using an added method', function (): void {
+    $method = usesAddedMethod($this->user, $this->factors);
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+    signOn($this->user);
+
+    expect(pinned(codeScreen()))->toMatchSnapshot()
+        ->and(pinned(codeScreen('wrong', $this->step->cookie)))->toMatchSnapshot();
+
+    $method->resends = false;
+
+    expect(pinned(codeScreen()))->toMatchSnapshot();
+
+    $_GET['mode'] = 'recovery';
+
+    expect(pinned(codeScreen()))->toMatchSnapshot();
+
+    unset($_GET['mode']);
+    $this->factors->enableMethod(7, 'gone');
+
+    expect(pinned(codeScreen()))->toMatchSnapshot();
+});
+
+it('pins the account screen around an added method', function (): void {
+    $method = offersAddedMethod($this->user, $this->factors);
+    signedIn($this->user);
+
+    expect(pinned(security()))->toMatchSnapshot();
+
+    $page = security(['portcullis_do' => 'start_method:sms', 'portcullis_password' => 's3cret']);
+    $mark = markOf($page);
+
+    expect(pinned($page))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'method_resend:sms', 'portcullis_mark' => $mark])))->toMatchSnapshot()
+        ->and($method->heard[count($method->heard) - 1])->toBe(['prompt', 7, true])
+        ->and(pinned(security(['portcullis_do' => 'method_confirm:sms', 'portcullis_mark' => $mark, 'portcullis_code' => 'wrong'])))->toMatchSnapshot()
+        ->and(pinned(security(['portcullis_do' => 'method_confirm:sms', 'portcullis_mark' => $mark, 'portcullis_code' => ' open sesame '])))->toMatchSnapshot()
+        ->and(pinned(security()))->toMatchSnapshot();
+
+    $this->factors->replaceRecoveryCodes(7, ['a', 'b', 'c']);
+
+    expect(pinned(security(['portcullis_do' => 'send'])))->toMatchSnapshot();
+
+    $method->resends = false;
+
+    expect(pinned(security()))->toMatchSnapshot();
+
+    $this->factors->enableMethod(7, 'gone');
+
+    expect(pinned(security()))->toMatchSnapshot();
+});
