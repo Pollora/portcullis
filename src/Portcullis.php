@@ -294,7 +294,7 @@ final class Portcullis
         $page = new LoginPage($step);
         $forms = new EnrolmentForms;
         $session = new SessionGrant($pending, $step, $page, $registrar);
-        $enrolMethod = new EnrolMethod($factors, new FilteredSecondFactorMethods($registrar), $codes, $events);
+        $enrolMethod = new EnrolMethod($factors, new FilteredSecondFactorMethods($registrar), $codes, $events, $policy);
         $enrolEmail = new EnrolEmail($factors, $emails, $codes, $events);
         $browsers = new TrustedBrowsers($factors, $policy, $clock);
 

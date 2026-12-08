@@ -30,11 +30,17 @@ final readonly class TwoFactorPolicy
     public const array METHODS = [self::TOTP, self::RECOVERY_CODES, self::EMAIL];
 
     /**
+     * What the name of a method added by a plugin or a theme looks like.
+     */
+    public const string METHOD_NAME = '/^[a-z0-9_-]{1,32}$/D';
+
+    /**
      * @param  bool  $enabled  Whether second factors are offered and asked for at all.
      * @param  list<string>  $requiredRoles  Roles whose accounts must set one up.
      * @param  int  $graceDays  Days an account may still sign in without one, from its first sign-in asked for it.
      * @param  bool  $emailCode  Whether accounts may choose codes sent by email.
      * @param  int  $trustedDays  Days a browser can be spared the second step, 0 for never.
+     * @param  list<string>  $addedMethods  Added methods accounts may choose, by identifier.
      */
     public function __construct(
         public bool $enabled = false,
@@ -42,6 +48,7 @@ final readonly class TwoFactorPolicy
         public int $graceDays = self::DEFAULT_GRACE_DAYS,
         public bool $emailCode = false,
         public int $trustedDays = 0,
+        public array $addedMethods = [],
     ) {}
 
     /**
@@ -49,7 +56,9 @@ final readonly class TwoFactorPolicy
      */
     public function methods(): array
     {
-        return $this->emailCode ? self::METHODS : [self::TOTP, self::RECOVERY_CODES];
+        $built = $this->emailCode ? self::METHODS : [self::TOTP, self::RECOVERY_CODES];
+
+        return [...$built, ...$this->addedMethods];
     }
 
     /**

@@ -103,6 +103,7 @@ final class SettingsRoutes
                 $this->view->isProtected($user),
                 array_keys($this->view->roles()),
                 fn (): ?PolicyRefusal => $this->confirm($user, $proof),
+                $this->view->registeredMethods(),
             );
         } catch (RefusedPolicyChangeException $refusedPolicyChangeException) {
             $code = match ($refusedPolicyChangeException->reason) {

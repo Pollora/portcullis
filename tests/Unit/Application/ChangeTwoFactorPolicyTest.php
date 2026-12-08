@@ -261,3 +261,35 @@ it('refuses a trust longer than allowed', function (): void {
         ->toBe([PolicyRefusal::UnusableValue, 'trusted_devices_days'])
         ->and($settings->saved)->toBe([]);
 });
+
+it('asks who is saving before allowing an added method, not before keeping or withdrawing it', function (array $stored, array $methods, bool $asks): void {
+    $settings = new RememberingSettings($stored);
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings);
+    $asked = false;
+
+    $change->change(['methods' => $methods], ['editor'], true, ['administrator'], function () use (&$asked): null {
+        $asked = true;
+
+        return null;
+    }, ['sms']);
+
+    expect($asked)->toBe($asks)->and($settings->saved)->toBe([['methods' => $methods]]);
+})->with([
+    'allowing' => [['enabled' => true], ['sms'], true],
+    'already allowed' => [['enabled' => true, 'methods' => ['sms']], ['sms', 'totp'], false],
+    'withdrawing' => [['enabled' => true, 'methods' => ['sms']], ['totp'], false],
+    'while off' => [['enabled' => false], ['sms'], false],
+]);
+
+it('refuses a method nothing registers, unless it was already allowed', function (): void {
+    $settings = new RememberingSettings(['enabled' => true, 'methods' => ['gone']]);
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings);
+
+    expect(refusalOf(fn () => $change->change(['methods' => ['gone', 'emial']], [], true, [], fn (): null => null, ['sms'])))
+        ->toBe([PolicyRefusal::UnusableValue, 'methods'])
+        ->and($settings->saved)->toBe([]);
+
+    $change->change(['methods' => ['gone', 'sms']], [], true, [], fn (): null => null, ['sms']);
+
+    expect($settings->saved)->toBe([['methods' => ['gone', 'sms']]]);
+});

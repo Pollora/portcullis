@@ -84,9 +84,9 @@ beforeEach(function (): void {
     $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers): SecondFactorScreen {
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
         $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
-        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events)))->register();
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings]))))->register();
 
-        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events));
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])));
     };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
@@ -1330,6 +1330,7 @@ it('lets nobody in when the added method fails', function (): void {
  */
 function offersAddedMethod(WP_User $user, InMemorySecondFactorStore $factors): FakeSecondFactorMethod
 {
+    $_ENV['PORTCULLIS_2FA_METHODS'] = 'sms';
     mustEnrol($user, $factors);
     $method = new FakeSecondFactorMethod;
     add_filter('pollora/portcullis/second_factor_methods', fn (): array => [$method]);
@@ -1549,4 +1550,23 @@ it('pins the account screen around an added method', function (): void {
     $this->factors->enableMethod(7, 'gone');
 
     expect(pinned(security()))->toMatchSnapshot();
+});
+
+it('does not offer a registered method the settings do not allow', function (): void {
+    $method = offersAddedMethod($this->user, $this->factors);
+    unset($_ENV['PORTCULLIS_2FA_METHODS']);
+    signOn($this->user);
+    $token = $this->step->cookie;
+
+    expect(str_contains(codeScreen(), 'value="method:sms"'))->toBeFalse();
+
+    pressDuringSignOn($token, 'method:sms');
+    pressDuringSignOn($token, 'method_confirm:sms', 'open sesame');
+    signedIn($this->user);
+
+    expect(str_contains(security(), 'start_method:sms'))->toBeFalse();
+
+    security(['portcullis_do' => 'start_method:sms', 'portcullis_password' => 's3cret']);
+
+    expect($method->heard)->toBe([])->and($this->factors->method(7))->toBeNull();
 });

@@ -15,8 +15,8 @@ use Pollora\Portcullis\Port\Out\TwoFactorSettingsWriterPort;
  *
  * Nothing the screen greys out is trusted: a locked setting is refused here.
  * A session alone does not lower the protection: turning it off, sparing a role
- * lengthening the grace, allowing codes by email or trusting browsers longer asks
- * for a proof of who is saving.
+ * lengthening the grace, allowing codes by email or an added method, or trusting
+ * browsers longer asks for a proof of who is saving.
  */
 final class ChangeTwoFactorPolicy
 {
@@ -34,10 +34,11 @@ final class ChangeTwoFactorPolicy
      * @param  list<string>  $knownRoles  Roles of the installation.
      * @param  Closure(): (PolicyRefusal|null)  $confirm  Asked only when the protection is lowered, once
      *                                                    everything else is accepted; `null` when proven.
+     * @param  list<string>  $knownMethods  Added methods registered on the installation.
      *
      * @throws RefusedPolicyChangeException
      */
-    public function change(array $changes, array $ownRoles, bool $protected, array $knownRoles, Closure $confirm): void
+    public function change(array $changes, array $ownRoles, bool $protected, array $knownRoles, Closure $confirm, array $knownMethods = []): void
     {
         if ($changes === []) {
             return;
@@ -48,6 +49,7 @@ final class ChangeTwoFactorPolicy
         $roles = $current->policy->requiredRoles;
         $email = $current->policy->emailCode;
         $trusted = $current->policy->trustedDays;
+        $added = $current->policy->addedMethods;
         $save = [];
 
         foreach ($changes as $key => $value) {
@@ -69,8 +71,9 @@ final class ChangeTwoFactorPolicy
             } elseif ($key === ResolveTwoFactorPolicy::REQUIRED_ROLES) {
                 $roles = $save[$key] = $this->roles($value, $current->policy->requiredRoles, $knownRoles);
             } elseif ($key === ResolveTwoFactorPolicy::METHODS) {
-                $save[$key] = $this->methods($value);
+                $save[$key] = $this->methods($value, [...$current->policy->addedMethods, ...$knownMethods]);
                 $email = in_array(TwoFactorPolicy::EMAIL, $save[$key], true);
+                $added = array_diff($save[$key], TwoFactorPolicy::METHODS);
             } elseif ($key === ResolveTwoFactorPolicy::TRUSTED_DAYS) {
                 $trusted = $save[$key] = $this->days($value, TwoFactorPolicy::MAX_TRUSTED_DAYS, $key);
             } else {
@@ -83,6 +86,7 @@ final class ChangeTwoFactorPolicy
             || array_diff(array_intersect($current->policy->requiredRoles, $knownRoles), $roles) !== []
             || $days > $current->policy->graceDays
             || ($email && ! $current->policy->emailCode)
+            || array_diff($added, $current->policy->addedMethods) !== []
             || $trusted > $current->policy->trustedDays);
 
         $next = new TwoFactorPolicy($enabled, $roles);
@@ -131,9 +135,13 @@ final class ChangeTwoFactorPolicy
     }
 
     /**
+     * A name nothing is registered under is a mistake, unless it was already
+     * allowed: a plugin switched off for a while must not block the screen.
+     *
+     * @param  list<string>  $added  Added methods that may be named.
      * @return list<string>
      */
-    private function methods(mixed $value): array
+    private function methods(mixed $value, array $added): array
     {
         if (! is_array($value)) {
             throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, ResolveTwoFactorPolicy::METHODS);
@@ -142,7 +150,7 @@ final class ChangeTwoFactorPolicy
         $methods = [];
 
         foreach ($value as $method) {
-            if (! in_array($method, TwoFactorPolicy::METHODS, true)) {
+            if (! in_array($method, [...TwoFactorPolicy::METHODS, ...$added], true)) {
                 throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, ResolveTwoFactorPolicy::METHODS);
             }
 

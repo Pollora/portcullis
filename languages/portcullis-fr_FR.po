@@ -74,6 +74,9 @@ msgstr "Autoriser aussi le code par e-mail"
 msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
 msgstr "Moins sûr qu’une application : qui lit la boîte aux lettres peut se connecter. Les comptes qui l’utilisent déjà le gardent."
 
+msgid "Added by a plugin or the theme. Accounts that already use it keep it."
+msgstr "Ajoutée par une extension ou par le thème. Les comptes qui l’utilisent déjà la conservent."
+
 msgid "Days a browser can be trusted"
 msgstr "Durée de confiance d’un navigateur, en jours"
 
@@ -152,6 +155,9 @@ msgstr "Aucun rôle ne s’appelle %s."
 msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
 msgstr "Configurez votre propre second facteur avant de l’imposer à votre rôle. Activez-le sans votre rôle, configurez le vôtre, puis ajoutez le rôle."
 
+msgid "Also allow %s"
+msgstr "Autoriser aussi : %s"
+
 msgid "Your password"
 msgstr "Votre mot de passe"
 
@@ -187,6 +193,9 @@ msgstr "Le réglage %s est incompréhensible et ignoré."
 
 msgid "A second factor is required for the role %s, which does not exist."
 msgstr "Un second facteur est imposé au rôle %s, qui n’existe pas."
+
+msgid "The method %s is allowed, but nothing registers it."
+msgstr "La méthode %s est autorisée, mais rien ne l’enregistre."
 
 msgid "Administrators protected: %1$d of %2$d"
 msgstr "Administrateurs protégés : %1$d sur %2$d"

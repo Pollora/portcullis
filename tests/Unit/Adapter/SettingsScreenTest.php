@@ -620,7 +620,7 @@ it('gives the script every word it shows', function (): void {
 it('gives the script every part of the screen', function (): void {
     $data = settingsView(['enabled' => true])->data(account(1));
 
-    expect(array_keys($data))->toBe(['settings', 'roles', 'maxGraceDays', 'maxTrustedDays', 'notices', 'adoption', 'status', 'me', 'protections'])
+    expect(array_keys($data))->toBe(['settings', 'roles', 'addedMethods', 'maxGraceDays', 'maxTrustedDays', 'notices', 'adoption', 'status', 'me', 'protections'])
         ->and($data)->toHaveKeys(['settings.enabled.value', 'settings.require_roles.value', 'settings.grace_days.value', 'adoption.total', 'adoption.protected', 'adoption.detail', 'protections.0.name', 'protections.1.detail']);
 });
 
@@ -704,4 +704,30 @@ it('only offers a recovery code to who lost the method of their account', functi
     (new UserMetaSecondFactorStore)->enableMethod(1, 'gone');
 
     expect(settingsView()->data($user)['me'])->toMatchArray(['proof' => ['label' => 'A recovery code', 'secret' => false]]);
+});
+
+it('offers a switch for each registered method, and warns about one nothing registers', function (): void {
+    $user = account(1);
+
+    expect(settingsView()->data($user)['addedMethods'])->toBe([]);
+
+    add_filter('pollora/portcullis/second_factor_methods', fn (): array => [new FakeSecondFactorMethod]);
+    $data = settingsView(['methods' => ['sms', 'emial']])->data($user);
+
+    expect($data['addedMethods'])->toBe([['id' => 'sms', 'label' => 'Also allow Text message']])
+        ->and($data['settings']['methods']['value'])->toBe(['totp', 'recovery_codes', 'sms', 'emial'])
+        ->and($data['notices'])->toBe(['The method emial is allowed, but nothing registers it.']);
+});
+
+it('saves a registered method once who allows it proved who they are', function (): void {
+    update_option('portcullis_two_factor', ['enabled' => true]);
+    account(1);
+    (new UserMetaSecondFactorStore)->enableMethod(1, 'sms');
+    Login::$currentUser = 1;
+    add_filter('pollora/portcullis/second_factor_methods', fn (): array => [new FakeSecondFactorMethod]);
+    $routes = settingsRoutes();
+
+    expect($routes->save(posting(['methods' => ['sms']])))->toBeInstanceOf(WP_Error::class)
+        ->and($routes->save(posting(['methods' => ['sms'], 'confirmation' => 'open sesame'])))->toBeArray()
+        ->and(get_site_option('portcullis_two_factor'))->toBe(['enabled' => true, 'methods' => ['sms']]);
 });

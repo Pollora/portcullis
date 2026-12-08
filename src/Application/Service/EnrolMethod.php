@@ -8,6 +8,7 @@ use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorMethod;
 use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
+use Pollora\Portcullis\Port\Out\TwoFactorPolicyPort;
 
 /**
  * Turns an added method on for an account, once an answer proves it works.
@@ -19,6 +20,7 @@ final class EnrolMethod
         private readonly SecondFactorMethodsPort $methods,
         private readonly GenerateRecoveryCodes $codes,
         private readonly SecondFactorEventsPort $events,
+        private readonly TwoFactorPolicyPort $policy,
     ) {}
 
     /**
@@ -26,7 +28,10 @@ final class EnrolMethod
      */
     public function offeredTo(int $userId): array
     {
-        return array_filter($this->methods->all(), static fn (SecondFactorMethod $method): bool => $method->isAvailableFor($userId));
+        $allowed = $this->policy->policy()->addedMethods;
+
+        return array_filter($this->methods->all(), static fn (SecondFactorMethod $method): bool => in_array($method->id(), $allowed, true)
+            && $method->isAvailableFor($userId));
     }
 
     /**

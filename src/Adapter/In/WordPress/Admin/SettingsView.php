@@ -65,6 +65,7 @@ final class SettingsView
             'graceHelp' => __('Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down.', 'portcullis'),
             'email' => __('Also allow codes by email', 'portcullis'),
             'emailHelp' => __('Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it.', 'portcullis'),
+            'addedHelp' => __('Added by a plugin or the theme. Accounts that already use it keep it.', 'portcullis'),
             'trusted' => __('Days a browser can be trusted', 'portcullis'),
             'trustedHelp' => __('Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in.', 'portcullis'),
             'save' => __('Save changes', 'portcullis'),
@@ -148,6 +149,7 @@ final class SettingsView
                 'trusted_devices_days' => $this->setting($policy->trustedDays, $resolved->trustedDays),
             ],
             'roles' => array_map(static fn (string $slug, string $name): array => ['slug' => $slug, 'name' => $name], array_keys($roles), $roles),
+            'addedMethods' => $this->addedMethods(),
             'maxGraceDays' => ChangeTwoFactorPolicy::MAX_GRACE_DAYS,
             'maxTrustedDays' => TwoFactorPolicy::MAX_TRUSTED_DAYS,
             'notices' => $this->notices($resolved, $roles),
@@ -164,6 +166,16 @@ final class SettingsView
             ],
             'protections' => [$this->bruteForce(), $this->hiddenLogin()],
         ];
+    }
+
+    /**
+     * Identifiers of the added methods registered here.
+     *
+     * @return list<string>
+     */
+    public function registeredMethods(): array
+    {
+        return array_map(strval(...), array_keys($this->methods?->all() ?? []));
     }
 
     /**
@@ -207,6 +219,21 @@ final class SettingsView
             PolicyRefusal::UnknownRole => sprintf(__('There is no role named %s.', 'portcullis'), $refusal->setting),
             PolicyRefusal::WouldRequireYouFirst => __('Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role.', 'portcullis'),
         };
+    }
+
+    /**
+     * @return list<array{id: string, label: string}>
+     */
+    private function addedMethods(): array
+    {
+        $added = [];
+
+        foreach ($this->methods?->all() ?? [] as $method) {
+            /* translators: %s: name of a second factor method */
+            $added[] = ['id' => $method->id(), 'label' => sprintf(__('Also allow %s', 'portcullis'), $method->label())];
+        }
+
+        return $added;
     }
 
     /**
@@ -276,6 +303,11 @@ final class SettingsView
         foreach (array_diff($resolved->policy->requiredRoles, array_keys($roles)) as $unknown) {
             /* translators: %s: role slug. */
             $notices[] = sprintf(__('A second factor is required for the role %s, which does not exist.', 'portcullis'), $unknown);
+        }
+
+        foreach (array_diff($resolved->policy->addedMethods, $this->registeredMethods()) as $unknown) {
+            /* translators: %s: name of a second factor method */
+            $notices[] = sprintf(__('The method %s is allowed, but nothing registers it.', 'portcullis'), $unknown);
         }
 
         return array_values($notices);

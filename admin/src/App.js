@@ -173,6 +173,17 @@ export default function App( { strings } ) {
 								disabled={ settings.methods.locked }
 								onChange={ ( on ) => set( 'methods', toggle( form.methods, 'email', on ) ) }
 							/>
+							{ view.addedMethods.map( ( method ) => (
+								<ToggleControl
+									__nextHasNoMarginBottom
+									key={ method.id }
+									label={ method.label }
+									help={ strings.addedHelp }
+									checked={ form.methods.includes( method.id ) }
+									disabled={ settings.methods.locked }
+									onChange={ ( on ) => set( 'methods', toggle( form.methods, method.id, on ) ) }
+								/>
+							) ) }
 							<Source setting={ settings.methods } />
 						</div>
 

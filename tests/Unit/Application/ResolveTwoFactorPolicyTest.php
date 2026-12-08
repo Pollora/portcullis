@@ -138,7 +138,7 @@ it('allows codes by email only when a layer lists them', function (mixed $writte
 
 it('ignores a list naming a method that does not exist', function (): void {
     $resolved = (new ResolveTwoFactorPolicy([
-        layer(SettingSource::Environment, ['methods' => 'email,sms']),
+        layer(SettingSource::Environment, ['methods' => 'email,Sms!']),
         layer(SettingSource::Database, ['methods' => ['totp']]),
     ]))->resolve();
 
@@ -161,3 +161,23 @@ it('reads how long a browser can be trusted, never by default', function (mixed 
     'negative' => [-1, 0, false],
     'words' => ['always', 0, true],
 ]);
+
+it('allows added methods by name, next to the built-in ones, a typo included', function (mixed $written, array $added): void {
+    $policy = (new ResolveTwoFactorPolicy([layer(SettingSource::File, ['methods' => $written])]))->policy();
+
+    expect($policy->addedMethods)->toBe($added)
+        ->and($policy->methods())->toBe([...($policy->emailCode ? ['totp', 'recovery_codes', 'email'] : ['totp', 'recovery_codes']), ...$added]);
+})->with([
+    'none' => [['totp'], []],
+    'one, twice' => ['sms, sms', ['sms']],
+    'after the built-in ones' => [['sms', 'email', 'hardware_key-2'], ['sms', 'hardware_key-2']],
+    'a typo' => ['emial', ['emial']],
+    'the longest name' => [[str_repeat('a', 32)], [str_repeat('a', 32)]],
+]);
+
+it('ignores methods holding something that cannot be a name', function (string $written): void {
+    $resolved = (new ResolveTwoFactorPolicy([layer(SettingSource::File, ['methods' => ['sms', $written]])]))->resolve();
+
+    expect($resolved->policy->addedMethods)->toBe([])
+        ->and($resolved->ignored)->toEqual([new IgnoredSetting(SettingSource::File, 'methods')]);
+})->with([str_repeat('a', 33), 'Sms', 'two words', "sms\n!"]);

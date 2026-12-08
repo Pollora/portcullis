@@ -13,7 +13,7 @@ final readonly class ResolvedTwoFactorPolicy
      * @param  SettingSource  $enabled  Source of {@see TwoFactorPolicy::$enabled}.
      * @param  SettingSource  $requiredRoles  Source of {@see TwoFactorPolicy::$requiredRoles}.
      * @param  SettingSource  $graceDays  Source of {@see TwoFactorPolicy::$graceDays}.
-     * @param  SettingSource  $methods  Source of {@see TwoFactorPolicy::$emailCode}.
+     * @param  SettingSource  $methods  Source of {@see TwoFactorPolicy::methods()}.
      * @param  SettingSource  $trustedDays  Source of {@see TwoFactorPolicy::$trustedDays}.
      * @param  list<IgnoredSetting>  $ignored  Settings written somewhere that could not be used.
      */

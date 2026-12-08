@@ -72,6 +72,9 @@ msgstr ""
 msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
 msgstr ""
 
+msgid "Added by a plugin or the theme. Accounts that already use it keep it."
+msgstr ""
+
 msgid "Days a browser can be trusted"
 msgstr ""
 
@@ -150,6 +153,9 @@ msgstr ""
 msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
 msgstr ""
 
+msgid "Also allow %s"
+msgstr ""
+
 msgid "Your password"
 msgstr ""
 
@@ -184,6 +190,9 @@ msgid "The setting %s cannot be understood and is ignored."
 msgstr ""
 
 msgid "A second factor is required for the role %s, which does not exist."
+msgstr ""
+
+msgid "The method %s is allowed, but nothing registers it."
 msgstr ""
 
 msgid "Administrators protected: %1$d of %2$d"

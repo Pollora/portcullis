@@ -457,6 +457,17 @@ add_filter('pollora/portcullis/second_factor_methods', function (array $methods)
 });
 ```
 
+Registering a method does not offer it. Name it in `methods`, as codes by email
+are named — from the settings screen, the configuration file or the environment:
+
+```dotenv
+PORTCULLIS_2FA_METHODS=email,sms   # leave `email` out to keep codes by email off
+```
+
+Accounts that already use a method keep it when it is withdrawn from the list.
+On a multisite, register it for the whole network (a must-use or
+network-activated plugin): sign-on can happen on any site.
+
 Registered methods are offered at setup next to the authenticator app, to the
 accounts `isAvailableFor()` accepts. Portcullis keeps which method an account
 uses, counts the wrong answers and hands out the recovery codes. Remove the code

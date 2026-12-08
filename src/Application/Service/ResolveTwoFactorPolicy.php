@@ -98,6 +98,7 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
                 is_int($days) ? $days : TwoFactorPolicy::DEFAULT_GRACE_DAYS,
                 is_array($methods) && in_array(TwoFactorPolicy::EMAIL, $methods, true),
                 is_int($trusted) ? $trusted : 0,
+                is_array($methods) ? array_values(array_unique(array_diff($methods, TwoFactorPolicy::METHODS))) : [],
             ),
             $sources[self::ENABLED] ?? SettingSource::Default,
             $sources[self::REQUIRED_ROLES] ?? SettingSource::Default,
@@ -136,7 +137,9 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
     }
 
     /**
-     * Names of methods, all of them known: a typo must not pass for a choice.
+     * Names of methods, built in or added: one that cannot be a name makes the
+     * whole value unusable. An added method may be registered later than this is
+     * read, so the settings screen says which names nothing answers to.
      *
      * @return list<string>|null
      */
@@ -144,7 +147,9 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
     {
         $methods = $this->roles($raw);
 
-        return $methods === null || array_diff($methods, TwoFactorPolicy::METHODS) !== [] ? null : $methods;
+        return $methods === null || preg_grep(TwoFactorPolicy::METHOD_NAME, $methods, PREG_GREP_INVERT) !== []
+            ? null
+            : $methods;
     }
 
     /**
