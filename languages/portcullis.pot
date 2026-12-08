@@ -438,7 +438,7 @@ msgstr ""
 msgid "Your second factor is not available on this site at the moment."
 msgstr ""
 
-msgid "Codes sent by email protect your account."
+msgid "Codes sent by email protect your account. An authenticator app protects it better."
 msgstr ""
 
 msgid "An authenticator app protects your account."

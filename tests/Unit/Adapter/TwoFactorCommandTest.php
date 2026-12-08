@@ -6,8 +6,10 @@ use Pollora\Portcullis\Adapter\In\WordPress\Cli\PortcullisCommand;
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\TwoFactorCommand;
 use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
+use Pollora\Portcullis\Adapter\Out\WordPress\TwoFactorPluginFactors;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\ImportLegacyFactors;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
 use Pollora\Portcullis\Tests\Support\CliHalt;
 use Pollora\Portcullis\Tests\Support\ExplodingAttemptStore;
@@ -38,7 +40,7 @@ beforeEach(function (): void {
 
 function twoFactorCommand(InMemorySecondFactorStore $factors, SodiumSecretCipher $cipher, AttemptStorePort $attempts = new InMemoryAttemptStore, RecordingSecondFactorEvents $events = new RecordingSecondFactorEvents): TwoFactorCommand
 {
-    return new TwoFactorCommand($factors, $cipher, $attempts, new DeriveSubjects(TWO_FACTOR_CLI_SECRET), $events, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
+    return new TwoFactorCommand($factors, $cipher, $attempts, new DeriveSubjects(TWO_FACTOR_CLI_SECRET), $events, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new ImportLegacyFactors(new TwoFactorPluginFactors, $factors, $cipher, new FrozenClock(3_000_000)));
 }
 
 it('says what an account has set up, found by ID, login or email', function (string $user): void {
@@ -103,6 +105,12 @@ it('registers under wp portcullis 2fa, and only under WP-CLI', function (): void
             new Pollora\Portcullis\Application\Service\DeriveSubjects(str_repeat('a', 32)),
             new Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents,
             new Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods(new Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar),
+            new Pollora\Portcullis\Application\Service\ImportLegacyFactors(
+                new Pollora\Portcullis\Adapter\Out\WordPress\TwoFactorPluginFactors,
+                new Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore,
+                new Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher(null),
+                new Pollora\Portcullis\Tests\Support\FrozenClock(1),
+            ),
         );
         $command::register($command);
         echo count(WP_CLI::$commands), ' ';

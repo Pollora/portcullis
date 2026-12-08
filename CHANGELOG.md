@@ -4,6 +4,8 @@
 
 ### Added
 
+- `wp portcullis 2fa import` takes over what was set up with the Two Factor
+  plugin: authenticator keys, backup codes and codes by email.
 - On a multisite, the second factor is asked of an account according to the roles
   it holds on any site, and of super administrators; the settings screen counts,
   lists and offers roles across the whole network.

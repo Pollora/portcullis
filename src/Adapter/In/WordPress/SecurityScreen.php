@@ -330,7 +330,7 @@ final class SecurityScreen
             /* translators: %s: name of a second factor method */
             $label !== null => sprintf(__('%s protects your account.', 'portcullis'), $label),
             $added !== null => __('Your second factor is not available on this site at the moment.', 'portcullis'),
-            $byEmail => __('Codes sent by email protect your account.', 'portcullis'),
+            $byEmail => __('Codes sent by email protect your account. An authenticator app protects it better.', 'portcullis'),
             default => __('An authenticator app protects your account.', 'portcullis'),
         }
         /* translators: %d: number of recovery codes */

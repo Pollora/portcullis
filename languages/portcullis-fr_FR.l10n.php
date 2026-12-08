@@ -149,7 +149,7 @@ return [
         'Two-factor authentication is now off for your account.' => 'La double authentification est maintenant désactivée pour votre compte.',
         '%s protects your account.' => '%s protège votre compte.',
         'Your second factor is not available on this site at the moment.' => 'Votre second facteur est indisponible sur ce site pour le moment.',
-        'Codes sent by email protect your account.' => 'Des codes envoyés par e-mail protègent votre compte.',
+        'Codes sent by email protect your account. An authenticator app protects it better.' => 'Des codes envoyés par e-mail protègent votre compte. Une application d’authentification le protège mieux.',
         'An authenticator app protects your account.' => 'Une application d\'authentification protège votre compte.',
         '%d recovery code left.' => 'Il reste %d code de secours.'."\0".'Il reste %d codes de secours.',
         'Create new ones before you run out.' => 'Créez-en de nouveaux avant d\'en manquer.',

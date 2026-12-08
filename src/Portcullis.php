@@ -50,6 +50,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalRequestContext;
 use Pollora\Portcullis\Adapter\Out\WordPress\SystemClock;
 use Pollora\Portcullis\Adapter\Out\WordPress\ThemeNotFoundResponder;
 use Pollora\Portcullis\Adapter\Out\WordPress\TransientPendingLoginStore;
+use Pollora\Portcullis\Adapter\Out\WordPress\TwoFactorPluginFactors;
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressAccountDirectory;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
@@ -72,6 +73,7 @@ use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
+use Pollora\Portcullis\Application\Service\ImportLegacyFactors;
 use Pollora\Portcullis\Application\Service\MatchHiddenLoginRequest;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RecordFailedAttempt;
@@ -481,13 +483,17 @@ final class Portcullis
             return;
         }
 
+        $factors = new UserMetaSecondFactorStore;
+        $cipher = SodiumSecretCipher::fromEnvironment();
+
         TwoFactorCommand::register(new TwoFactorCommand(
-            new UserMetaSecondFactorStore,
-            SodiumSecretCipher::fromEnvironment(),
+            $factors,
+            $cipher,
             $store,
             self::secondFactorSubjects(),
             new WordPressSecondFactorEvents($registrar),
             new FilteredSecondFactorMethods($registrar),
+            new ImportLegacyFactors(new TwoFactorPluginFactors, $factors, $cipher, new SystemClock),
         ));
     }
 

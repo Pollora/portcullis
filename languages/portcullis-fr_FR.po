@@ -440,8 +440,8 @@ msgstr "%s protège votre compte."
 msgid "Your second factor is not available on this site at the moment."
 msgstr "Votre second facteur est indisponible sur ce site pour le moment."
 
-msgid "Codes sent by email protect your account."
-msgstr "Des codes envoyés par e-mail protègent votre compte."
+msgid "Codes sent by email protect your account. An authenticator app protects it better."
+msgstr "Des codes envoyés par e-mail protègent votre compte. Une application d’authentification le protège mieux."
 
 msgid "An authenticator app protects your account."
 msgstr "Une application d'authentification protège votre compte."

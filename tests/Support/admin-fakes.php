@@ -51,14 +51,20 @@ if (! class_exists('WP_User_Query')) {
             return count($this->matching());
         }
 
-        /** @return list<WP_User> */
+        /** @return list<WP_User|string> */
         public function get_results(): array
         {
             $users = $this->matching();
+
+            if (($this->query['fields'] ?? null) === 'ID') {
+                // WordPress gives the identifiers as strings.
+                return array_map(static fn (WP_User $user): string => (string) $user->ID, $users);
+            }
+
             usort($users, static fn (WP_User $a, WP_User $b): int => $a->user_login <=> $b->user_login);
             $number = $this->query['number'] ?? null;
 
-            return array_slice($users, 0, is_int($number) ? $number : null);
+            return array_slice($users, 0, is_int($number) && $number >= 0 ? $number : null);
         }
 
         /** @return list<WP_User> */
@@ -89,6 +95,7 @@ if (! class_exists('WP_User_Query')) {
 
                 return match ($clause['compare'] ?? '=') {
                     'NOT EXISTS' => $value === '',
+                    'EXISTS' => $value !== '',
                     '<=' => is_numeric($value) && $value <= $clause['value'],
                     'LIKE' => $value !== '' && is_string($clause['value']) && str_contains(serialize($value), $clause['value']),
                     default => $value === $clause['value'],

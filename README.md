@@ -565,6 +565,32 @@ Every adapter can be replaced through `Portcullis::boot()`: `SlugProviderPort`,
 `FeatureTogglePort`, `HookRegistrarPort`, `ThrottleSettingsPort`,
 `AttemptStorePort` and `AccountEnumerationSettingsPort`.
 
+## Coming from the Two Factor plugin
+
+Nobody sets anything up again: authenticator keys and backup codes are taken over
+and keep working. Set `PORTCULLIS_SECRET` first, as before anyone enrols, turn
+`PORTCULLIS_2FA` on, then:
+
+```bash
+wp portcullis 2fa import --dry-run   # says who can be taken over, writes nothing
+wp portcullis 2fa import
+wp plugin deactivate two-factor      # from then on, portcullis asks for the codes
+```
+
+Sign in to check, then delete the plugin: that erases the keys it kept
+unencrypted. Deleting it **before** importing loses them.
+
+- Accounts that only received codes by email keep receiving them, even though
+  email is off by default; their security screen invites them to switch to an app.
+- Accounts with nothing but backup codes, or a method from another plugin, cannot
+  be taken over. The command names them and fails: deal with them first, or they
+  are left with their password alone.
+- The plugin tolerates a phone clock two minutes off; portcullis tolerates thirty
+  seconds.
+- Roles that must have a second factor are not a setting of the plugin: set
+  `require_roles` here.
+- On a multisite, run it once: accounts are shared by the network.
+
 ## Hook system
 
 The package never calls `add_action()` or `apply_filters()` itself. Hook
