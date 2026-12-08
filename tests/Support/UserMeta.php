@@ -9,7 +9,7 @@ namespace Pollora\Portcullis\Tests\Support;
  */
 final class UserMeta
 {
-    /** @var array<int, array<string, list<string>>> */
+    /** @var array<int, array<string, list<mixed>>> Strings, or arrays as WordPress unserialises them. */
     public static array $rows = [];
 
     /** @var (\Closure(): void)|null Runs inside update_user_meta(), to play a concurrent request. */

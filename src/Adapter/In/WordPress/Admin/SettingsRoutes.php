@@ -99,7 +99,7 @@ final class SettingsRoutes
         try {
             $this->change->change(
                 $changes,
-                array_values($user->roles),
+                Account::roles($user),
                 $this->view->isProtected($user),
                 array_keys($this->view->roles()),
                 fn (): ?PolicyRefusal => $this->confirm($user, $proof),

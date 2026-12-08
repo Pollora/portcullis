@@ -69,7 +69,7 @@ if (! function_exists('delete_user_meta')) {
     function delete_user_meta(int $user_id, string $meta_key, string $meta_value = ''): bool
     {
         $values = UserMeta::$rows[$user_id][$meta_key] ?? [];
-        $kept = $meta_value === '' ? [] : array_values(array_filter($values, static fn (string $stored): bool => $stored !== stripslashes($meta_value)));
+        $kept = $meta_value === '' ? [] : array_values(array_filter($values, static fn (mixed $stored): bool => $stored !== stripslashes($meta_value)));
 
         UserMeta::$rows[$user_id][$meta_key] = $kept;
 

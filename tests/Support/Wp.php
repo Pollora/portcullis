@@ -28,6 +28,9 @@ final class Wp
     /** @var array<string, mixed> */
     public static array $transients = [];
 
+    /** @var array<int, array<int, bool>> Sites of each user: whether each is closed. */
+    public static array $sitesOfUser = [];
+
     public static bool $multisite = false;
 
     public static bool $admin = false;
@@ -94,6 +97,7 @@ final class Wp
         self::$networkOptions = [];
         self::$transients = [];
         self::$multisite = false;
+        self::$sitesOfUser = [];
         self::$admin = false;
         self::$loggedIn = false;
         self::$doingCron = false;

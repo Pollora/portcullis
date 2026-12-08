@@ -184,6 +184,11 @@ if (! class_exists('wpdb')) {
         /** @var list<int|bool> */
         public array $queryResults = [];
 
+        public function get_blog_prefix(?int $blog_id = null): string
+        {
+            return $blog_id === null || $blog_id <= 1 ? 'wp_' : 'wp_'.$blog_id.'_';
+        }
+
         public function prepare(string $query, mixed ...$args): string
         {
             $args = isset($args[0]) && is_array($args[0]) && count($args) === 1 ? $args[0] : $args;
@@ -460,6 +465,24 @@ if (! function_exists('is_multisite')) {
     function is_multisite(): bool
     {
         return Wp::$multisite;
+    }
+}
+
+if (! function_exists('get_blogs_of_user')) {
+    /**
+     * @return array<int, object{userblog_id: int}>
+     */
+    function get_blogs_of_user(int $user_id, bool $all = false): array
+    {
+        $sites = [];
+
+        foreach (Wp::$sitesOfUser[$user_id] ?? [] as $id => $closed) {
+            if ($all || ! $closed) {
+                $sites[$id] = (object) ['userblog_id' => $id];
+            }
+        }
+
+        return $sites;
     }
 }
 
