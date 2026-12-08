@@ -195,9 +195,9 @@ final class TwoFactorCommand
         $count = static fn (ImportOutcome $sought): int => count(array_filter($outcomes, static fn (ImportOutcome $outcome): bool => $outcome === $sought));
         $verb = $dryRun ? 'to take over' : 'taken over';
 
-        WP_CLI::line(sprintf('Authenticator apps %s: %d.', $verb, $count(ImportOutcome::App)));
-        WP_CLI::line(sprintf('Codes by email %s:     %d.', $verb, $count(ImportOutcome::Email)));
-        WP_CLI::line(sprintf('Already protected here:      %d.', $count(ImportOutcome::AlreadyProtected)));
+        WP_CLI::line(sprintf('Authenticator apps:     %d %s.', $count(ImportOutcome::App), $verb));
+        WP_CLI::line(sprintf('Codes by email:         %d %s.', $count(ImportOutcome::Email), $verb));
+        WP_CLI::line(sprintf('Already protected here: %d.', $count(ImportOutcome::AlreadyProtected)));
 
         $refused = array_filter($outcomes, static fn (ImportOutcome $outcome): bool => $outcome->isRefusal());
 

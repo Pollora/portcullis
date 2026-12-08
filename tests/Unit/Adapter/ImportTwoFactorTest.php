@@ -158,8 +158,8 @@ it('reports what it took over and what to do next', function (array $options, ar
         ->and(WP_CLI::$warnings)->toBe([])
         ->and($this->factors->hasSecondFactor(7))->toBe($options === []);
 })->with([
-    'for real' => [[], ['Authenticator apps taken over: 1.', 'Codes by email taken over:     2.', 'Already protected here:      0.'], 'Done. Deactivate the Two Factor plugin, check you can sign in, then delete it: that erases the keys it kept unencrypted.'],
-    'dry run' => [['dry-run' => true], ['Authenticator apps to take over: 1.', 'Codes by email to take over:     2.', 'Already protected here:      0.'], 'Every account can be taken over. Run it again without --dry-run.'],
+    'for real' => [[], ['Authenticator apps:     1 taken over.', 'Codes by email:         2 taken over.', 'Already protected here: 0.'], 'Done. Deactivate the Two Factor plugin, check you can sign in, then delete it: that erases the keys it kept unencrypted.'],
+    'dry run' => [['dry-run' => true], ['Authenticator apps:     1 to take over.', 'Codes by email:         2 to take over.', 'Already protected here: 0.'], 'Every account can be taken over. Run it again without --dry-run.'],
 ]);
 
 it('fails, naming who would be left with a password alone', function (): void {
