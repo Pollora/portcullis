@@ -64,12 +64,19 @@ if (! class_exists('WP_User_Query')) {
         /** @return list<WP_User> */
         private function matching(): array
         {
-            $roles = $this->query['role__in'];
+            $roles = $this->query['role__in'] ?? null;
+            $logins = $this->query['login__in'] ?? null;
             $meta = $this->query['meta_query'] ?? [];
 
-            return array_values(array_filter(Wp::$usersById, fn (WP_User $user): bool => is_array($roles)
-                && array_filter($roles, static fn (mixed $role): bool => in_array($role, $user->roles, true)) !== []
-                && (! is_array($meta) || $this->satisfies($user->ID, $meta))));
+            // As WordPress does: without a site, the roles filter nothing.
+            if (($this->query['blog_id'] ?? null) === 0) {
+                $roles = null;
+            }
+
+            return array_values(array_filter(Wp::$usersById, fn (WP_User $user): bool => (! is_array($roles)
+                    || array_filter($roles, static fn (mixed $role): bool => in_array($role, $user->roles, true)) !== [])
+                && (! is_array($logins) || in_array($user->user_login, $logins, true))
+                && (! is_array($meta) || $meta === [] || $this->satisfies($user->ID, $meta))));
         }
 
         /** @param array<mixed> $clause */
@@ -83,6 +90,7 @@ if (! class_exists('WP_User_Query')) {
                 return match ($clause['compare'] ?? '=') {
                     'NOT EXISTS' => $value === '',
                     '<=' => is_numeric($value) && $value <= $clause['value'],
+                    'LIKE' => $value !== '' && is_string($clause['value']) && str_contains(serialize($value), $clause['value']),
                     default => $value === $clause['value'],
                 };
             }

@@ -33,6 +33,15 @@ final class Wp
 
     public static bool $multisite = false;
 
+    /** @var list<int> */
+    public static array $sites = [1];
+
+    /** @var list<string> */
+    public static array $superAdmins = [];
+
+    /** @var array<int, array<string, mixed>> */
+    public static array $blogOptions = [];
+
     public static bool $admin = false;
 
     public static bool $loggedIn = false;
@@ -98,6 +107,9 @@ final class Wp
         self::$transients = [];
         self::$multisite = false;
         self::$sitesOfUser = [];
+        self::$sites = [1];
+        self::$superAdmins = [];
+        self::$blogOptions = [];
         self::$admin = false;
         self::$loggedIn = false;
         self::$doingCron = false;

@@ -10,7 +10,7 @@ use WP_User;
 use WP_User_Query;
 
 /**
- * Looks accounts up with user queries. On a multisite, those of the current site.
+ * Looks accounts up with user queries. On a multisite, those of the whole network.
  *
  * An account protected by the Two Factor plugin counts as protected.
  */
@@ -29,12 +29,9 @@ final class WordPressAccountDirectory implements AccountDirectoryPort
             return 0;
         }
 
-        $query = ['role__in' => $roles, 'fields' => 'ID', 'number' => 1, 'count_total' => true];
-        $total = (new WP_User_Query($query))->get_total();
+        $total = $this->total($roles);
 
-        return $protectedOnly
-            ? $total - (new WP_User_Query($query + ['meta_query' => $this->withoutFactor()]))->get_total()
-            : $total;
+        return $protectedOnly ? $total - $this->total($roles, $this->withoutFactor()) : $total;
     }
 
     public function unprotected(array $roles, int $limit, ?int $remindedBefore = null): array
@@ -53,16 +50,78 @@ final class WordPressAccountDirectory implements AccountDirectoryPort
             ];
         }
 
-        $query = new WP_User_Query(['role__in' => $roles, 'meta_query' => $clauses, 'number' => $limit, 'orderby' => 'login', 'count_total' => false]);
+        $page = ['number' => $limit, 'orderby' => 'login', 'count_total' => false];
+        $users = (new WP_User_Query($this->holding($roles, $clauses) + $page))->get_results();
+        $supers = $this->superAdministrators($roles);
+
+        if ($supers !== []) {
+            // Two lists in one: no query matches "holds a role or is one of these".
+            $users = array_merge($users, (new WP_User_Query(['blog_id' => 0, 'login__in' => $supers, 'meta_query' => $clauses] + $page))->get_results());
+        }
+
         $accounts = [];
 
-        foreach ($query->get_results() as $user) {
+        foreach ($users as $user) {
             if ($user instanceof WP_User) {
-                $accounts[] = new PendingAccount($user->ID, $user->display_name, $user->user_login, array_values($user->roles));
+                $accounts[$user->ID] = new PendingAccount($user->ID, $user->display_name, $user->user_login, Network::rolesOf($user));
             }
         }
 
-        return $accounts;
+        if ($supers !== []) {
+            usort($accounts, static fn (PendingAccount $a, PendingAccount $b): int => strcasecmp($a->login, $b->login));
+        }
+
+        return array_slice(array_values($accounts), 0, $limit);
+    }
+
+    /**
+     * @param  list<string>  $roles
+     * @param  array<int|string, mixed>  $clauses  What else the accounts must match.
+     */
+    private function total(array $roles, array $clauses = []): int
+    {
+        $count = ['fields' => 'ID', 'number' => 1, 'count_total' => true];
+        $total = (new WP_User_Query($this->holding($roles, $clauses) + $count))->get_total();
+        $supers = $this->superAdministrators($roles);
+
+        if ($supers === []) {
+            return $total;
+        }
+
+        // Add the super administrators the role query did not already count.
+        $named = ['login__in' => $supers] + $count;
+
+        return $total
+            + (new WP_User_Query(['blog_id' => 0, 'meta_query' => $clauses] + $named))->get_total()
+            - (new WP_User_Query($this->holding($roles, $clauses) + $named))->get_total();
+    }
+
+    /**
+     * @param  list<string>  $roles
+     * @param  array<int|string, mixed>  $clauses
+     * @return array<string, mixed> Query arguments for the accounts holding one of the roles.
+     */
+    private function holding(array $roles, array $clauses): array
+    {
+        if (! is_multisite()) {
+            return ['role__in' => $roles] + ($clauses === [] ? [] : ['meta_query' => $clauses]);
+        }
+
+        // Without a site, WordPress ignores `role__in`: the roles are matched here.
+        $held = Network::holding($roles);
+
+        return ['blog_id' => 0, 'meta_query' => $clauses === [] ? $held : ['relation' => 'AND', $held, $clauses]];
+    }
+
+    /**
+     * @param  list<string>  $roles
+     * @return list<string> Logins counting as administrators whatever role they hold.
+     */
+    private function superAdministrators(array $roles): array
+    {
+        return is_multisite() && in_array('administrator', $roles, true)
+            ? array_values(array_filter(get_super_admins(), is_string(...)))
+            : [];
     }
 
     /**

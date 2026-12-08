@@ -184,8 +184,12 @@ stands: days left, or compulsory at the next sign-in. **Send a reminder** emails
 those not reminded in the last 24 hours, at most fifty per click. The email says
 what to do and holds no sign-in link; it goes through the
 `pollora/portcullis/second_factor_email` filter as `reminder`. An account
-protected by the Two Factor plugin counts as protected. On a multisite the screen
-only sees the accounts of the main site.
+protected by the Two Factor plugin counts as protected.
+
+On a multisite the requirement follows the roles an account holds on **any** site,
+and super administrators count as administrators: the figures, the list and the
+roles offered by the screen cover the whole network. On a network of thousands of
+sites, expect that screen to be slow.
 
 #### Where the policy is written
 

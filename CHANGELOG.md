@@ -4,6 +4,9 @@
 
 ### Added
 
+- On a multisite, the second factor is asked of an account according to the roles
+  it holds on any site, and of super administrators; the settings screen counts,
+  lists and offers roles across the whole network.
 - Other second factors can be added with the
   `pollora/portcullis/second_factor_methods` filter, by implementing
   `SecondFactorMethod`, then named in `methods` to be offered, like codes by

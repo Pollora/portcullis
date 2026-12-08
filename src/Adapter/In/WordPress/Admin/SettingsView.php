@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Pollora\Portcullis\Adapter\In\WordPress\Account;
 use Pollora\Portcullis\Adapter\In\WordPress\SecurityScreen;
 use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
+use Pollora\Portcullis\Adapter\Out\WordPress\Network;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
@@ -90,13 +91,7 @@ final class SettingsView
      */
     public function roles(): array
     {
-        $roles = [];
-
-        foreach (wp_roles()->get_names() as $slug => $name) {
-            $roles[(string) $slug] = translate_user_role($name);
-        }
-
-        return $roles;
+        return array_map(translate_user_role(...), Network::roleNames());
     }
 
     /**

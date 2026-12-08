@@ -486,6 +486,31 @@ if (! function_exists('get_blogs_of_user')) {
     }
 }
 
+if (! function_exists('get_sites')) {
+    /**
+     * @param  array<string, mixed>  $args
+     * @return list<int>
+     */
+    function get_sites(array $args = []): array
+    {
+        // WordPress stops at a hundred unless told otherwise.
+        return ($args['number'] ?? 100) === 0 ? Wp::$sites : array_slice(Wp::$sites, 0, 100);
+    }
+
+    /**
+     * @return list<string>
+     */
+    function get_super_admins(): array
+    {
+        return Wp::$superAdmins;
+    }
+
+    function get_blog_option(int $id, string $option, mixed $default = false): mixed
+    {
+        return Wp::$blogOptions[$id][$option] ?? $default;
+    }
+}
+
 if (! function_exists('is_admin')) {
     function is_admin(): bool
     {
