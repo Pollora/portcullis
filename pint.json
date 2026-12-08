@@ -28,6 +28,8 @@
         "no_unused_imports": true
     },
     "exclude": [
-        "vendor"
+        "vendor",
+        "node_modules",
+        "assets"
     ]
 }

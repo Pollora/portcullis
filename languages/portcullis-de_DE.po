@@ -1,0 +1,644 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: portcullis\n"
+
+msgid "The Two Factor plugin holds second factors that can be taken over."
+msgstr "Das Plugin Two Factor enthält zweite Faktoren, die übernommen werden können."
+
+msgid "%d account can keep its second factor, with nothing to set up again."
+msgid_plural "%d accounts can keep their second factor, with nothing to set up again."
+msgstr[0] "%d Konto kann seinen zweiten Faktor behalten, ohne etwas neu einzurichten."
+msgstr[1] "%d Konten können ihren zweiten Faktor behalten, ohne etwas neu einzurichten."
+
+msgid "%d account cannot be taken over."
+msgid_plural "%d accounts cannot be taken over."
+msgstr[0] "%d Konto kann nicht übernommen werden."
+msgstr[1] "%d Konten können nicht übernommen werden."
+
+msgid "Every second factor of the plugin has been taken over."
+msgstr "Alle zweiten Faktoren des Plugins wurden übernommen."
+
+msgid "Deal with the accounts below before deactivating Two Factor, or they will sign in with their password alone."
+msgstr "Kümmern Sie sich um die folgenden Konten, bevor Sie Two Factor deaktivieren, sonst melden sie sich allein mit ihrem Passwort an."
+
+msgid "Ask the accounts below to set a second factor up: until then their password is all it takes."
+msgstr "Bitten Sie die folgenden Konten, einen zweiten Faktor einzurichten: Bis dahin genügt ihr Passwort."
+
+msgid "Deactivate Two Factor: the codes are then asked here. Sign in to check, then delete the plugin, which erases the keys it kept unencrypted."
+msgstr "Deaktivieren Sie Two Factor: Die Codes werden dann hier abgefragt. Melden Sie sich zur Kontrolle an und löschen Sie dann das Plugin, wodurch die unverschlüsselt gespeicherten Schlüssel gelöscht werden."
+
+msgid "Take them over first, then deactivate Two Factor."
+msgstr "Übernehmen Sie sie zuerst und deaktivieren Sie dann Two Factor."
+
+msgid "And %d more account."
+msgid_plural "And %d more accounts."
+msgstr[0] "Und %d weiteres Konto."
+msgstr[1] "Und %d weitere Konten."
+
+msgid "Nothing was left to take over."
+msgstr "Es gab nichts mehr zu übernehmen."
+
+msgid "%d account taken over."
+msgid_plural "%d accounts taken over."
+msgstr[0] "%d Konto übernommen."
+msgstr[1] "%d Konten übernommen."
+
+msgid "Only has backup codes"
+msgstr "Hat nur Backup-Codes"
+
+msgid "Its authenticator key cannot be used"
+msgstr "Der Authenticator-Schlüssel ist nicht verwendbar"
+
+msgid "Uses a method that cannot be taken over"
+msgstr "Verwendet eine Methode, die nicht übernommen werden kann"
+
+msgid "Turn the second step on first, and keep Two Factor active until then: nothing is asked here while it is off."
+msgstr "Schalten Sie zuerst den zweiten Schritt ein und lassen Sie Two Factor bis dahin aktiv: Solange er ausgeschaltet ist, wird hier nichts abgefragt."
+
+msgid "Set a long enough PORTCULLIS_SECRET first: the authenticator keys are stored encrypted with it."
+msgstr "Legen Sie zuerst ein ausreichend langes PORTCULLIS_SECRET fest: Die Authenticator-Schlüssel werden damit verschlüsselt gespeichert."
+
+msgid "No reminder was sent: everyone listed was reminded in the last 24 hours, or the email could not leave."
+msgstr "Keine Erinnerung gesendet: Alle aufgeführten wurden in den letzten 24 Stunden bereits erinnert, oder die E-Mail konnte nicht versendet werden."
+
+msgid "%d reminder sent."
+msgid_plural "%d reminders sent."
+msgstr[0] "%d Erinnerung gesendet."
+msgstr[1] "%d Erinnerungen gesendet."
+
+msgid "Not compulsory"
+msgstr "Nicht verpflichtend"
+
+msgid "Not signed in since it became compulsory"
+msgstr "Seit Beginn der Pflicht nicht angemeldet"
+
+msgid "%d day left"
+msgid_plural "%d days left"
+msgstr[0] "Noch %d Tag"
+msgstr[1] "Noch %d Tage"
+
+msgid "Must set it up at next sign-in"
+msgstr "Muss ihn bei der nächsten Anmeldung einrichten"
+
+msgid "Reminded %s ago"
+msgstr "Vor %s erinnert"
+
+msgid "Secure login"
+msgstr "Sichere Anmeldung"
+
+msgid "This screen needs JavaScript. The same settings can be written in the environment or the configuration file."
+msgstr "Dieser Bildschirm benötigt JavaScript. Dieselben Einstellungen können in der Umgebung oder in der Konfigurationsdatei festgelegt werden."
+
+msgid "You are not allowed to see this file."
+msgstr "Sie dürfen diese Datei nicht ansehen."
+
+msgid "Two-factor authentication"
+msgstr "Zwei-Faktor-Authentifizierung"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Ask for a second factor at sign-in"
+msgstr "Bei der Anmeldung einen zweiten Faktor abfragen"
+
+msgid "Accounts can then set one up, and are asked for its code."
+msgstr "Konten können dann einen einrichten und werden nach dessen Code gefragt."
+
+msgid "Required for"
+msgstr "Erforderlich für"
+
+msgid "Accounts with one of these roles must set a second factor up."
+msgstr "Konten mit einer dieser Rollen müssen einen zweiten Faktor einrichten."
+
+msgid "Days before it is compulsory"
+msgstr "Tage, bis er verpflichtend ist"
+
+msgid "Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down."
+msgstr "Gezählt ab der ersten Anmeldung, bei der danach gefragt wird. Eine Änderung gilt auch für Konten, deren Frist bereits läuft."
+
+msgid "Also allow codes by email"
+msgstr "Auch Codes per E-Mail erlauben"
+
+msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
+msgstr "Schwächer als eine App: Wer das Postfach lesen kann, kann sich anmelden. Konten, die dies bereits verwenden, behalten es."
+
+msgid "Added by a plugin or the theme. Accounts that already use it keep it."
+msgstr "Von einem Plugin oder dem Theme hinzugefügt. Konten, die diese Methode bereits verwenden, behalten sie."
+
+msgid "Days a browser can be trusted"
+msgstr "Tage, für die einem Browser vertraut werden kann"
+
+msgid "Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in."
+msgstr "Erlaubt es, den Code in einem Browser zu überspringen, dem man bewusst vertraut. Bei 0 wird er bei jeder Anmeldung abgefragt."
+
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+msgid "The settings could not be reached. Reload the page."
+msgstr "Die Einstellungen konnten nicht erreicht werden. Laden Sie die Seite neu."
+
+msgid "Set up my second factor"
+msgstr "Meinen zweiten Faktor einrichten"
+
+msgid "Other protections"
+msgstr "Weitere Schutzmaßnahmen"
+
+msgid "See who is missing"
+msgstr "Anzeigen, wer noch fehlt"
+
+msgid "Hide the list"
+msgstr "Liste ausblenden"
+
+msgid "Accounts without a second factor"
+msgstr "Konten ohne zweiten Faktor"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Where it stands"
+msgstr "Stand"
+
+msgid "Send a reminder"
+msgstr "Erinnerung senden"
+
+msgid "An email, without a link, to those not reminded in the last 24 hours."
+msgstr "Eine E-Mail ohne Link an alle, die in den letzten 24 Stunden nicht erinnert wurden."
+
+msgid "Coming from the Two Factor plugin"
+msgstr "Umstieg vom Plugin Two Factor"
+
+msgid "Take them over"
+msgstr "Übernehmen"
+
+msgid "Why"
+msgstr "Grund"
+
+msgid "Go to the plugins"
+msgstr "Zu den Plugins"
+
+msgid "The second step is on"
+msgstr "Der zweite Schritt ist eingeschaltet"
+
+msgid "Accounts that set a second factor up are asked for its code."
+msgstr "Konten, die einen zweiten Faktor eingerichtet haben, werden nach dessen Code gefragt."
+
+msgid "The second step is off"
+msgstr "Der zweite Schritt ist ausgeschaltet"
+
+msgid "A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one."
+msgstr "Zum Anmelden genügt ein Passwort. Schalten Sie den zweiten Schritt ein, richten Sie Ihren eigenen Faktor ein und legen Sie dann fest, wer einen haben muss."
+
+msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
+msgstr "Sie haben noch keinen zweiten Faktor. Richten Sie zuerst Ihren ein: Erst danach können Sie ihn für Ihre eigene Rolle vorschreiben."
+
+msgid "This lowers the protection of the site: confirm it is you."
+msgstr "Dies verringert den Schutz der Website: Bestätigen Sie, dass Sie es sind."
+
+msgid "That is not right. Nothing was saved."
+msgstr "Das ist nicht korrekt. Es wurde nichts gespeichert."
+
+msgid "Too many wrong answers. Wait before trying again."
+msgstr "Zu viele falsche Eingaben. Warten Sie, bevor Sie es erneut versuchen."
+
+msgid "This setting is decided by the environment or the configuration file."
+msgstr "Diese Einstellung wird durch die Umgebung oder die Konfigurationsdatei festgelegt."
+
+msgid "One of the values cannot be used."
+msgstr "Einer der Werte ist nicht verwendbar."
+
+msgid "There is no role named %s."
+msgstr "Es gibt keine Rolle namens %s."
+
+msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
+msgstr "Richten Sie Ihren eigenen zweiten Faktor ein, bevor Sie ihn für Ihre Rolle vorschreiben. Schalten Sie ihn ohne Ihre Rolle ein, richten Sie Ihren ein und fügen Sie dann die Rolle hinzu."
+
+msgid "Also allow %s"
+msgstr "Auch %s erlauben"
+
+msgid "Your password"
+msgstr "Ihr Passwort"
+
+msgid "%s, or a recovery code"
+msgstr "%s oder ein Wiederherstellungscode"
+
+msgid "Code just sent to you by email, or a recovery code"
+msgstr "Gerade per E-Mail an Sie gesendeter Code oder ein Wiederherstellungscode"
+
+msgid "A recovery code"
+msgstr "Ein Wiederherstellungscode"
+
+msgid "Code of your authenticator app, or a recovery code"
+msgstr "Code Ihrer Authenticator-App oder ein Wiederherstellungscode"
+
+msgid "Set by an environment variable or a constant"
+msgstr "Durch eine Umgebungsvariable oder eine Konstante festgelegt"
+
+msgid "Set in %s"
+msgstr "Festgelegt in %s"
+
+msgid "Saved from this screen"
+msgstr "Von diesem Bildschirm aus gespeichert"
+
+msgid "Default value"
+msgstr "Standardwert"
+
+msgid "Some two-factor settings are not written as a list and are ignored: see the error log."
+msgstr "Einige Zwei-Faktor-Einstellungen sind nicht als Liste geschrieben und werden ignoriert: Siehe Fehlerprotokoll."
+
+msgid "The setting %s cannot be understood and is ignored."
+msgstr "Die Einstellung %s ist nicht verständlich und wird ignoriert."
+
+msgid "A second factor is required for the role %s, which does not exist."
+msgstr "Für die Rolle %s ist ein zweiter Faktor vorgeschrieben, sie existiert jedoch nicht."
+
+msgid "The method %s is allowed, but nothing registers it."
+msgstr "Die Methode %s ist erlaubt, wird aber von nichts registriert."
+
+msgid "Administrators protected: %1$d of %2$d"
+msgstr "Geschützte Administratoren: %1$d von %2$d"
+
+msgid "Accounts protected: %1$d of %2$d"
+msgstr "Geschützte Konten: %1$d von %2$d"
+
+msgid "Everyone concerned is protected."
+msgstr "Alle betroffenen Konten sind geschützt."
+
+msgid "%d account has yet to set one up."
+msgid_plural "%d accounts have yet to set one up."
+msgstr[0] "%d Konto muss noch einen einrichten."
+msgstr[1] "%d Konten müssen noch einen einrichten."
+
+msgid "Switched off with PORTCULLIS_THROTTLE_ENABLED."
+msgstr "Mit PORTCULLIS_THROTTLE_ENABLED ausgeschaltet."
+
+msgid "%1$d failures from an address lock it for %2$s."
+msgstr "%1$d Fehlversuche von einer Adresse sperren diese für %2$s."
+
+msgid "Failed sign-ins are counted."
+msgstr "Fehlgeschlagene Anmeldungen werden gezählt."
+
+msgid "Blocking of repeated attempts"
+msgstr "Sperre bei wiederholten Versuchen"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Hidden login address"
+msgstr "Versteckte Anmeldeadresse"
+
+msgid "Set with PORTCULLIS_LOGIN_SLUG."
+msgstr "Wird mit PORTCULLIS_LOGIN_SLUG festgelegt."
+
+msgid "Not set up"
+msgstr "Nicht eingerichtet"
+
+msgid "The code could not be sent. Use a recovery code, or ask an administrator of the site."
+msgstr "Der Code konnte nicht gesendet werden. Verwenden Sie einen Wiederherstellungscode oder wenden Sie sich an einen Administrator der Website."
+
+msgid "Several codes were already sent. Use the last one, or wait before asking for another."
+msgstr "Es wurden bereits mehrere Codes gesendet. Verwenden Sie den letzten oder warten Sie, bevor Sie einen weiteren anfordern."
+
+msgid "A new code is on its way."
+msgstr "Ein neuer Code ist unterwegs."
+
+msgid "A code was sent less than a minute ago: give it time to arrive."
+msgstr "Vor weniger als einer Minute wurde ein Code gesendet: Geben Sie ihm Zeit anzukommen."
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
+msgstr "Ihr Konto erfordert bei der Anmeldung eine zweite Überprüfung. Das dauert etwa 2 Minuten, mit einer Authenticator-App auf Ihrem Telefon (Google Authenticator, 1Password, Bitwarden…)."
+
+msgid "You have %d day left."
+msgid_plural "You have %d days left."
+msgstr[0] "Sie haben noch %d Tag."
+msgstr[1] "Sie haben noch %d Tage."
+
+msgid "Later"
+msgstr "Später"
+
+msgid "Receive codes by email instead"
+msgstr "Codes stattdessen per E-Mail erhalten"
+
+msgid "Weaker protection: whoever can read your mailbox can sign in."
+msgstr "Schwächerer Schutz: Wer Ihr Postfach lesen kann, kann sich anmelden."
+
+msgid "Use %s instead"
+msgstr "Stattdessen %s verwenden"
+
+msgid "Protect your account"
+msgstr "Schützen Sie Ihr Konto"
+
+msgid "Continue"
+msgstr "Weiter"
+
+msgid "Scan, then confirm"
+msgstr "Scannen, dann bestätigen"
+
+msgid "1. In your authenticator app, add an account and scan this code."
+msgstr "1. Fügen Sie in Ihrer Authenticator-App ein Konto hinzu und scannen Sie diesen Code."
+
+msgid "QR code to scan"
+msgstr "QR-Code zum Scannen"
+
+msgid "I cannot scan: show the key"
+msgstr "Ich kann nicht scannen: Schlüssel anzeigen"
+
+msgid "2. Type the 6-digit code the app shows."
+msgstr "2. Geben Sie den 6-stelligen Code ein, den die App anzeigt."
+
+msgid "Verify and continue"
+msgstr "Prüfen und fortfahren"
+
+msgid "Check your mailbox"
+msgstr "Sehen Sie in Ihrem Postfach nach"
+
+msgid "Type the 6-digit code sent to %s. It works for 10 minutes."
+msgstr "Geben Sie den an %s gesendeten 6-stelligen Code ein. Er ist 10 Minuten lang gültig."
+
+msgid "Send a new code"
+msgstr "Neuen Code senden"
+
+msgid "I have saved them somewhere safe"
+msgstr "Ich habe sie an einem sicheren Ort gespeichert"
+
+msgid "Finish"
+msgstr "Abschließen"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Keep these recovery codes"
+msgstr "Bewahren Sie diese Wiederherstellungscodes auf"
+
+msgid "They sign you in when %s is not at hand. Each one works once. They will not be shown again."
+msgstr "Damit melden Sie sich an, wenn %s nicht zur Hand ist. Jeder Code funktioniert nur einmal. Sie werden nicht erneut angezeigt."
+
+msgid "They sign you in when an email does not arrive. Each one works once. They will not be shown again."
+msgstr "Damit melden Sie sich an, wenn eine E-Mail nicht ankommt. Jeder Code funktioniert nur einmal. Sie werden nicht erneut angezeigt."
+
+msgid "They sign you in if you lose your phone. Each one works once. They will not be shown again."
+msgstr "Damit melden Sie sich an, wenn Sie Ihr Telefon verlieren. Jeder Code funktioniert nur einmal. Sie werden nicht erneut angezeigt."
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Download"
+msgstr "Herunterladen"
+
+msgid "Your account is protected"
+msgstr "Ihr Konto ist geschützt"
+
+msgid "Your recovery codes were shown once. If you did not save them, create new ones from your account security screen."
+msgstr "Ihre Wiederherstellungscodes wurden einmal angezeigt. Falls Sie sie nicht gespeichert haben, erstellen Sie neue auf dem Bildschirm zur Kontosicherheit."
+
+msgid "Step %d of 3"
+msgstr "Schritt %d von 3"
+
+msgid "<strong>Error:</strong> Invalid username, email address or incorrect password."
+msgstr "<strong>Fehler:</strong> Ungültiger Benutzername, ungültige E-Mail-Adresse oder falsches Passwort."
+
+msgid "You have logged in successfully."
+msgstr "Sie haben sich erfolgreich angemeldet."
+
+msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in %s."
+msgstr "<strong>Fehler:</strong> Zu viele fehlgeschlagene Anmeldeversuche. Bitte versuchen Sie es in %s erneut."
+
+msgid "Enter a recovery code"
+msgstr "Wiederherstellungscode eingeben"
+
+msgid "Enter the 6-digit code"
+msgstr "6-stelligen Code eingeben"
+
+msgid "Type one of the recovery codes you saved. Each code works once."
+msgstr "Geben Sie einen der gespeicherten Wiederherstellungscodes ein. Jeder Code funktioniert nur einmal."
+
+msgid "Open your authenticator app and copy the code shown for “%s”."
+msgstr "Öffnen Sie Ihre Authenticator-App und geben Sie den Code ein, der für „%s“ angezeigt wird."
+
+msgid "Enter the code sent by email"
+msgstr "Per E-Mail gesendeten Code eingeben"
+
+msgid "Use a recovery code"
+msgstr "Wiederherstellungscode verwenden"
+
+msgid "Use %s"
+msgstr "%s verwenden"
+
+msgid "Receive a code by email"
+msgstr "Code per E-Mail erhalten"
+
+msgid "Use my authenticator app"
+msgstr "Meine Authenticator-App verwenden"
+
+msgid "Do not ask again on this browser for %d day"
+msgid_plural "Do not ask again on this browser for %d days"
+msgstr[0] "In diesem Browser %d Tag lang nicht erneut fragen"
+msgstr[1] "In diesem Browser %d Tage lang nicht erneut fragen"
+
+msgid "Verify"
+msgstr "Prüfen"
+
+msgid "Sign in with another account"
+msgstr "Mit einem anderen Konto anmelden"
+
+msgid "<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password."
+msgstr "<strong>Fehler:</strong> Dieses Konto ist durch Zwei-Faktor-Authentifizierung geschützt. Melden Sie sich über den Anmeldebildschirm an oder verwenden Sie ein Anwendungspasswort."
+
+msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Die Codes Ihrer Authenticator-App können auf dieser Website nicht geprüft werden. Verwenden Sie einen Wiederherstellungscode oder bitten Sie einen Administrator, Ihren zweiten Faktor zurückzusetzen."
+
+msgid "Your second factor is not available on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Ihr zweiter Faktor ist auf dieser Website derzeit nicht verfügbar. Verwenden Sie einen Wiederherstellungscode oder bitten Sie einen Administrator, Ihren zweiten Faktor zurückzusetzen."
+
+msgid "The code could not be checked. Please try again."
+msgstr "Der Code konnte nicht geprüft werden. Bitte versuchen Sie es erneut."
+
+msgid "Too many wrong codes. Wait 15 minutes before trying again."
+msgstr "Zu viele falsche Codes. Warten Sie 15 Minuten, bevor Sie es erneut versuchen."
+
+msgid "That code is not valid."
+msgstr "Dieser Code ist ungültig."
+
+msgid "That code is not valid. Type the one in the latest email."
+msgstr "Dieser Code ist ungültig. Geben Sie den Code aus der neuesten E-Mail ein."
+
+msgid "That code is not valid. Check that the clock of your phone is right, then type the code currently shown."
+msgstr "Dieser Code ist ungültig. Prüfen Sie, ob die Uhrzeit Ihres Telefons stimmt, und geben Sie dann den aktuell angezeigten Code ein."
+
+msgid "Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator."
+msgstr "Die Zwei-Faktor-Authentifizierung kann auf dieser Website nicht eingerichtet werden: Der Verschlüsselungsschlüssel fehlt. Wenden Sie sich an einen Administrator."
+
+msgid "Manage my second factor"
+msgstr "Meinen zweiten Faktor verwalten"
+
+msgid "Your account is protected by the Two Factor plugin: manage it from your profile."
+msgstr "Ihr Konto ist durch das Plugin Two Factor geschützt: Verwalten Sie es in Ihrem Profil."
+
+msgid "That password is not right."
+msgstr "Dieses Passwort ist falsch."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes."
+msgstr "Fügen Sie mit einer Authenticator-App auf Ihrem Telefon eine zweite Überprüfung bei der Anmeldung hinzu. Das dauert etwa 2 Minuten."
+
+msgid "Set it up"
+msgstr "Einrichten"
+
+msgid "Every browser will be asked for a code again."
+msgstr "Jeder Browser wird wieder nach einem Code gefragt."
+
+msgid "Two-factor authentication is now off for your account."
+msgstr "Die Zwei-Faktor-Authentifizierung ist jetzt für Ihr Konto ausgeschaltet."
+
+msgid "%s protects your account."
+msgstr "%s schützt Ihr Konto."
+
+msgid "Your second factor is not available on this site at the moment."
+msgstr "Ihr zweiter Faktor ist auf dieser Website derzeit nicht verfügbar."
+
+msgid "Codes sent by email protect your account. An authenticator app protects it better."
+msgstr "Per E-Mail gesendete Codes schützen Ihr Konto. Eine Authenticator-App schützt es besser."
+
+msgid "An authenticator app protects your account."
+msgstr "Eine Authenticator-App schützt Ihr Konto."
+
+msgid "%d recovery code left."
+msgid_plural "%d recovery codes left."
+msgstr[0] "Noch %d Wiederherstellungscode übrig."
+msgstr[1] "Noch %d Wiederherstellungscodes übrig."
+
+msgid "Create new ones before you run out."
+msgstr "Erstellen Sie neue, bevor Ihnen die Codes ausgehen."
+
+msgid "%d trusted browser."
+msgid_plural "%d trusted browsers."
+msgstr[0] "%d vertrauenswürdiger Browser."
+msgstr[1] "%d vertrauenswürdige Browser."
+
+msgid "Ask for a code everywhere again"
+msgstr "Überall wieder einen Code abfragen"
+
+msgid "To change something, confirm with your second factor or a recovery code."
+msgstr "Um etwas zu ändern, bestätigen Sie mit Ihrem zweiten Faktor oder einem Wiederherstellungscode."
+
+msgid "To change something, type a code received by email or a recovery code."
+msgstr "Um etwas zu ändern, geben Sie einen per E-Mail erhaltenen Code oder einen Wiederherstellungscode ein."
+
+msgid "To change something, type a code from your app or a recovery code."
+msgstr "Um etwas zu ändern, geben Sie einen Code aus Ihrer App oder einen Wiederherstellungscode ein."
+
+msgid "Email me a code"
+msgstr "Code per E-Mail senden"
+
+msgid "New recovery codes"
+msgstr "Neue Wiederherstellungscodes"
+
+msgid "Use an authenticator app instead"
+msgstr "Stattdessen eine Authenticator-App verwenden"
+
+msgid "Your role requires two-factor authentication: it cannot be turned off."
+msgstr "Ihre Rolle schreibt die Zwei-Faktor-Authentifizierung vor: Sie kann nicht ausgeschaltet werden."
+
+msgid "Turn off"
+msgstr "Ausschalten"
+
+msgid "Account security"
+msgstr "Kontosicherheit"
+
+msgid "Back to my account"
+msgstr "Zurück zu meinem Konto"
+
+msgid "The content \"%1$s\" uses the slug \"%2$s\", which is reserved for the login screen: it can no longer be reached from the front end. Rename it, or change PORTCULLIS_LOGIN_SLUG."
+msgstr "Der Inhalt „%1$s“ verwendet die Titelform „%2$s“, die für den Anmeldebildschirm reserviert ist: Er ist im Frontend nicht mehr erreichbar. Benennen Sie ihn um oder ändern Sie PORTCULLIS_LOGIN_SLUG."
+
+msgid "Brute-force protection is not active: the table failed login attempts are counted in could not be created."
+msgstr "Der Brute-Force-Schutz ist nicht aktiv: Die Tabelle, in der fehlgeschlagene Anmeldeversuche gezählt werden, konnte nicht erstellt werden."
+
+msgid "Grant the database user the CREATE privilege, then run `wp portcullis install` or wait %d minutes for the next automatic attempt."
+msgstr "Geben Sie dem Datenbankbenutzer das Recht CREATE und führen Sie dann `wp portcullis install` aus oder warten Sie %d Minuten auf den nächsten automatischen Versuch."
+
+msgid "Your sign-in code"
+msgstr "Ihr Anmeldecode"
+
+msgid "Your sign-in code: %s"
+msgstr "Ihr Anmeldecode: %s"
+
+msgid "It works once, for %d minute."
+msgid_plural "It works once, for %d minutes."
+msgstr[0] "Er funktioniert einmal und ist %d Minute lang gültig."
+msgstr[1] "Er funktioniert einmal und ist %d Minuten lang gültig."
+
+msgid "If you are not signing in, someone knows your password: change it."
+msgstr "Wenn Sie sich nicht gerade anmelden, kennt jemand Ihr Passwort: Ändern Sie es."
+
+msgid "Two-factor authentication is on"
+msgstr "Zwei-Faktor-Authentifizierung ist eingeschaltet"
+
+msgid "%s now protects your account."
+msgstr "%s schützt jetzt Ihr Konto."
+
+msgid "Codes sent by email now protect your account."
+msgstr "Per E-Mail gesendete Codes schützen jetzt Ihr Konto."
+
+msgid "An authenticator app now protects your account."
+msgstr "Eine Authenticator-App schützt jetzt Ihr Konto."
+
+msgid "Two-factor authentication is off"
+msgstr "Zwei-Faktor-Authentifizierung ist ausgeschaltet"
+
+msgid "An administrator removed two-factor authentication from your account."
+msgstr "Ein Administrator hat die Zwei-Faktor-Authentifizierung von Ihrem Konto entfernt."
+
+msgid "Two-factor authentication was turned off for your account."
+msgstr "Die Zwei-Faktor-Authentifizierung wurde für Ihr Konto ausgeschaltet."
+
+msgid "New recovery codes were created for your account. The old ones no longer work."
+msgstr "Für Ihr Konto wurden neue Wiederherstellungscodes erstellt. Die alten funktionieren nicht mehr."
+
+msgid "A recovery code of your account was used."
+msgstr "Ein Wiederherstellungscode Ihres Kontos wurde verwendet."
+
+msgid "Create new ones from your account security screen before you run out."
+msgstr "Erstellen Sie auf dem Bildschirm zur Kontosicherheit neue, bevor Ihnen die Codes ausgehen."
+
+msgid "A recovery code was used"
+msgstr "Ein Wiederherstellungscode wurde verwendet"
+
+msgid "Too many wrong codes"
+msgstr "Zu viele falsche Codes"
+
+msgid "The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session."
+msgstr "Die zweite Überprüfung Ihres Kontos ist zu oft fehlgeschlagen. Sie ist bis %s (UTC) gesperrt. Wer es versucht hat, kennt bereits Ihr Passwort oder benutzt Ihre Sitzung."
+
+msgid "It is not compulsory for your account, and it is strongly advised."
+msgstr "Für Ihr Konto ist dies nicht verpflichtend, wird aber dringend empfohlen."
+
+msgid "It will be asked of you at your next sign-in."
+msgstr "Bei Ihrer nächsten Anmeldung werden Sie dazu aufgefordert."
+
+msgid "You have %d day left before it is compulsory."
+msgid_plural "You have %d days left before it is compulsory."
+msgstr[0] "Sie haben noch %d Tag, bevor es verpflichtend wird."
+msgstr[1] "Sie haben noch %d Tage, bevor es verpflichtend wird."
+
+msgid "It is now compulsory: you will have to set it up at your next sign-in."
+msgstr "Es ist jetzt verpflichtend: Sie müssen es bei Ihrer nächsten Anmeldung einrichten."
+
+msgid "Set up your second factor"
+msgstr "Richten Sie Ihren zweiten Faktor ein"
+
+msgid "An administrator asks you to protect your account with an authenticator app."
+msgstr "Ein Administrator bittet Sie, Ihr Konto mit einer Authenticator-App zu schützen."
+
+msgid "Sign in as you usually do, then open your profile and choose Account security."
+msgstr "Melden Sie sich wie gewohnt an, öffnen Sie dann Ihr Profil und wählen Sie „Kontosicherheit“."
+
+msgid "If it was not you, change your password and contact an administrator of the site."
+msgstr "Wenn Sie das nicht waren, ändern Sie Ihr Passwort und wenden Sie sich an einen Administrator der Website."

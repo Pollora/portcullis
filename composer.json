@@ -20,7 +20,8 @@
         }
     ],
     "require": {
-        "php": "^8.3"
+        "php": "^8.3",
+        "ext-sodium": "*"
     },
     "conflict": {
         "pollora/hidden-login": "*"

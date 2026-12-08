@@ -86,6 +86,16 @@ final class DeriveSubjects
     }
 
     /**
+     * The subject of the second factor attempts of an account.
+     */
+    public function forSecondFactor(int $userId): Subject
+    {
+        // Stored with the accounts, under a key of its own: the prefix hashed in
+        // is not the one of a login, so nothing typed in the form can reach it.
+        return new Subject(SubjectScope::Account, $this->hash('second_factor', (string) $userId));
+    }
+
+    /**
      * Computes the keyed digest.
      *
      * The scope is part of the message so that an address and a login spelling
@@ -96,6 +106,11 @@ final class DeriveSubjects
      */
     private function derive(SubjectScope $scope, string $value): Subject
     {
-        return new Subject($scope, hash_hmac('sha256', $scope->label()."\0".$value, $this->secret, true));
+        return new Subject($scope, $this->hash($scope->label(), $value));
+    }
+
+    private function hash(string $prefix, string $value): string
+    {
+        return hash_hmac('sha256', $prefix."\0".$value, $this->secret, true);
     }
 }

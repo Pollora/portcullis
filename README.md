@@ -61,9 +61,12 @@ fallback. On Bedrock, expose the ones you set as constants in
 Config::define('PORTCULLIS_LOGIN_SLUG', env('PORTCULLIS_LOGIN_SLUG') ?: null);
 ```
 
-**Nothing is stored in the database, on purpose.** Options would travel with
-production dumps restored on staging and local machines, where they would either
-leak production secrets or lock developers out.
+**Neither the login slug, nor the throttle settings, nor any secret is stored in
+the database, on purpose.** Options would travel with production dumps restored on
+staging and local machines, where they would either leak production secrets or
+lock developers out. The [two-factor policy](#two-factor-authentication) is the
+exception: it can be saved there, and constants, the environment and the
+configuration file all win over it.
 
 ### Package
 
@@ -135,6 +138,90 @@ can keep it with `PORTCULLIS_HIDE_ACCOUNTS=false` and still close the archives.
 Author archives that list posts stay public unless `PORTCULLIS_AUTHOR_ARCHIVES`
 is set to a falsy value: closing them changes public URLs, so it has to be asked
 for. An unrecognized value keeps them public.
+
+### Two-factor authentication
+
+Off by default. Needs `ext-sodium`.
+
+```dotenv
+PORTCULLIS_2FA=true
+PORTCULLIS_2FA_REQUIRE_ROLES=administrator,editor   # roles that must have a second factor, none by default
+PORTCULLIS_2FA_GRACE_DAYS=14                        # days they can put it off, from their first sign-in
+PORTCULLIS_2FA_METHODS=totp,email                   # add `email` to allow codes by email, off by default
+PORTCULLIS_2FA_TRUSTED_DAYS=0                       # days a browser can be trusted, 90 at most, 0 for never
+PORTCULLIS_SECRET=                                  # 32 random characters or more; derived from the WordPress keys when unset
+```
+
+Set `PORTCULLIS_SECRET` before anyone enrols. Authenticator keys are encrypted
+with it; without it they are encrypted with a key derived from the WordPress keys
+and salts, so **rotating those then breaks every enrolment**. The same happens
+when a database is copied to an installation with other keys. Recovery codes keep
+working in both cases, and `wp portcullis 2fa status <user>` says so.
+
+#### The settings screen
+
+**Settings › Secure login** shows the policy, where each setting comes from, how
+many of the accounts concerned have a second factor, and the state of the other
+protections. It saves to the database what the environment and the configuration
+file leave open; the rest is shown locked.
+
+It is reserved to administrators, to network administrators on a multisite, and
+cannot be reached with an application password. Nobody can require a second
+factor for their own role before having one: turn it on, set yours up, then add
+the role.
+
+A session alone does not lower the protection. Turning the second step off,
+removing a required role, lengthening the grace period, allowing codes by email or
+trusting browsers longer asks for a code of the
+person saving, or their password when they have no second factor, under the same
+limit of wrong answers as the sign-in. This covers the screen: code and plugins
+that write the option are not stopped. Settings written in the environment or the
+file cannot be changed from the screen at all.
+
+**See who is missing** lists, fifty at a time, the accounts of the required roles
+(the administrators while none is) that have no second factor, and where each
+stands: days left, or compulsory at the next sign-in. **Send a reminder** emails
+those not reminded in the last 24 hours, at most fifty per click. The email says
+what to do and holds no sign-in link; it goes through the
+`pollora/portcullis/second_factor_email` filter as `reminder`. An account
+protected by the Two Factor plugin counts as protected.
+
+On a multisite the requirement follows the roles an account holds on **any** site,
+and super administrators count as administrators: the figures, the list and the
+roles offered by the screen cover the whole network. On a network of thousands of
+sites, expect that screen to be slow.
+
+#### Where the policy is written
+
+The five settings above (not the secret) can also be written in a file. On
+Pollora, `config/pollora/portcullis.php`:
+
+```php
+return [
+    'two_factor' => [
+        'enabled' => true,
+        'require_roles' => ['administrator'],
+        'grace_days' => 14,
+        'methods' => ['totp'], // add 'email' to allow codes by email
+        'trusted_devices_days' => 0,
+    ],
+];
+```
+
+Elsewhere, define the same array as `PORTCULLIS_CONFIG` before WordPress loads;
+when it is defined, it replaces the application's file.
+
+Each setting is looked up on its own, and the first place that has it wins:
+
+1. the constant or environment variable;
+2. the configuration file;
+3. the `portcullis_two_factor` option in the database, network-wide on a multisite;
+4. the default: off, no required role, 14 days, no codes by email,
+   no trusted browser.
+
+`PORTCULLIS_2FA=false` therefore turns the second step off whatever the other
+places say. A name or a value that cannot be understood is ignored, with a log
+line and a notice to administrators.
 
 ## Behavior
 
@@ -289,6 +376,154 @@ Two disclosures are out of the package's reach:
 - **SEO plugins' author sitemaps and archives.** Yoast SEO, for instance, has its
   own author sitemap: switch it off from the plugin's settings.
 
+### Two-factor authentication
+
+An account with an authenticator app (any TOTP app: Google Authenticator,
+1Password, Bitwarden…) is asked for its 6-digit code after its password, and
+**gets no session before it**. Ten single-use recovery codes replace a lost
+phone.
+
+An account of a required role without one is walked through the setup at sign-in:
+scan a QR code, confirm with a code, keep the recovery codes. It can choose
+*Later* until the grace period ends. Anyone signed in can also set it up, renew
+the recovery codes or turn it off (unless their role requires it) on
+`wp-login.php?action=portcullis_security`, linked from the profile.
+
+#### Trusted browsers
+
+Off by default. When allowed, the code screen offers not to ask again on this
+browser for the number of days set (never after a recovery code). The password is
+still asked. Trust ends with a new password or a new second factor, from the
+account security screen, with `wp portcullis 2fa reset`, and for everyone as soon
+as the setting goes back to 0; shortening it shortens the trust already given.
+The browser keeps a random token in an `HttpOnly` cookie, the database only its
+hash; an account holds ten at most.
+
+#### Adding a method
+
+A plugin or a theme can add a second factor proven by something typed into one
+field: a code by SMS, a hardware token that types one. Implement
+`Pollora\Portcullis\Port\Out\SecondFactorMethod` and register it:
+
+```php
+use Pollora\Portcullis\Port\Out\SecondFactorMethod;
+
+add_filter('pollora/portcullis/second_factor_methods', function (array $methods): array {
+    $methods[] = new class implements SecondFactorMethod
+    {
+        public function id(): string
+        {
+            return 'sms';
+        }
+
+        public function label(): string
+        {
+            return 'Text message';
+        }
+
+        public function isAvailableFor(int $userId): bool
+        {
+            return get_user_meta($userId, 'phone', true) !== '';
+        }
+
+        public function prompt(int $userId, bool $again): string
+        {
+            // Called whenever the field is shown: keep the code already sent.
+            if ($again || get_transient('sms_code_'.$userId) === false) {
+                $code = (string) random_int(100000, 999999);
+                set_transient('sms_code_'.$userId, wp_hash($code), 600);
+                my_send_sms(get_user_meta($userId, 'phone', true), $code); // limit how often
+            }
+
+            return 'Type the code sent to your phone.';
+        }
+
+        public function canResend(): bool
+        {
+            return true;
+        }
+
+        public function verify(int $userId, string $answer): bool
+        {
+            $hash = get_transient('sms_code_'.$userId);
+
+            // Deleting says whether this request is the one that used the code up.
+            return is_string($hash) && hash_equals($hash, wp_hash($answer)) && delete_transient('sms_code_'.$userId);
+        }
+
+        public function forget(int $userId): void
+        {
+            delete_transient('sms_code_'.$userId);
+        }
+    };
+
+    return $methods;
+});
+```
+
+Registering a method does not offer it. Name it in `methods`, as codes by email
+are named — from the settings screen, the configuration file or the environment:
+
+```dotenv
+PORTCULLIS_2FA_METHODS=email,sms   # leave `email` out to keep codes by email off
+```
+
+Accounts that already use a method keep it when it is withdrawn from the list.
+On a multisite, register it for the whole network (a must-use or
+network-activated plugin): sign-on can happen on any site.
+
+Registered methods are offered at setup next to the authenticator app, to the
+accounts `isAvailableFor()` accepts. Portcullis keeps which method an account
+uses, counts the wrong answers and hands out the recovery codes. Remove the code
+that registers a method and its accounts are still asked for a second step: they
+get in with a recovery code, or after `wp portcullis 2fa reset`.
+
+#### Codes by email
+
+Off by default, and **weaker than an app**: whoever reads the mailbox can sign in,
+and the same mailbox usually resets the password. Allow them for people without a
+smartphone. Once allowed, an account can choose them instead of an app, after
+proving that a code reaches it, and can move to an app later. An account using an
+app is never offered a code by email.
+
+A code has 6 digits, works once and for 10 minutes. A new one can be asked for
+after a minute, five an hour at most. Withdrawing the permission stops new
+accounts from choosing email; those that already use it keep being asked, so none
+falls back to its password alone. If the email cannot be sent, the account gets in
+with a recovery code only. Check that the site delivers its emails before allowing
+this.
+
+Five wrong codes hold the account for 15 minutes; the fourth hold lasts a day.
+These thresholds are fixed. The account owner is written to by email when the
+second factor is turned on or off, when recovery codes are used or renewed, and
+when the account is held. The sign-in code goes through the same
+`pollora/portcullis/second_factor_email` filter, as `sign_in_code`: a filter that
+returns `false` for every event stops the sign-in of the accounts using email.
+
+Unlike the rest of the package, **this fails closed**: if the attempts cannot be
+counted or a key cannot be read, nobody gets in on the password alone. The ways
+back are a recovery code, `wp portcullis 2fa reset <user>`, or
+`PORTCULLIS_2FA=false`.
+
+What to know before turning it on:
+
+- **XML-RPC, REST and AJAX** refuse the main password of an account that has a
+  second factor, or whose grace period has ended. Give integrations an
+  [application password](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/).
+- **Code that calls `wp_set_auth_cookie()` itself** (single sign-on, social login,
+  magic links) is not asked for a code: that provider is then responsible for the
+  second factor. WooCommerce does it after registration and checkout: a new
+  customer is signed in until their next sign-in with a password, which is then
+  held. After a password reset, no session is opened for who owes a code.
+- **Code that only checks a password** with `wp_authenticate()`, without opening a
+  session (Pollora's `Auth::once()` and `Auth::validate()`, some JWT or GraphQL
+  login plugins), is satisfied by the password outside XML-RPC, REST and AJAX.
+  Do not grant access on that check alone.
+- **Sessions already open** are not ended when two-factor authentication is
+  turned on.
+- **An account protected by the Two Factor plugin** is left to that plugin.
+- **With a hidden login**, whoever has to type a code sees the secret address.
+
 ## Operations
 
 WP-CLI is never intercepted — it is the way back in when the slug is lost or an
@@ -301,7 +536,14 @@ wp portcullis lockouts              # lists running lockouts
 wp portcullis unlock 203.0.113.7    # lifts a lockout: an address, a login or a key
 wp portcullis install               # creates or upgrades the table, for deployment scripts
 wp portcullis purge                 # deletes expired counters now
+wp portcullis 2fa status <user>     # what the account has set up
+wp portcullis 2fa unlock <user>     # lifts a hold after wrong codes
+wp portcullis 2fa reset <user>      # removes the second factor, and tells its owner
 ```
+
+`<user>` is an ID, a login or an email. `wp portcullis lockouts` lists the
+accounts held after wrong codes with the `account` scope; the error log tells them
+apart (`scope=second_factor user=12`).
 
 `wp hidden-login` remains available as an alias.
 
@@ -316,10 +558,64 @@ wp portcullis purge                 # deletes expired counters now
 | `portcullis/locked_out` | action | Fires on every lockout with the `Lockout`, the `ClientIp` and the submitted login — for emails, a SIEM, a chat channel. |
 | `portcullis/account_listing_capability` | filter | Capability that keeps `/wp/v2/users` reachable. `edit_posts` by default. |
 | `portcullis/author_link` | filter | Where author links point once `PORTCULLIS_AUTHOR_ARCHIVES=false` closes the archives. Receives the home URL and the author ID. |
+| `pollora/portcullis/second_factor_enabled` | action | A second factor was set up. Receives the user ID and its kind: `totp`, `email` or `added`. |
+| `pollora/portcullis/second_factor_passed` | action | An account got through the second step. Receives the user ID and how: `totp`, `email`, `recovery_code` or the identifier of an added method. |
+| `pollora/portcullis/second_factor_failed` | action | A code was refused at sign-in, by someone who knew the password. Receives the user ID. |
+| `pollora/portcullis/second_factor_disabled` | action | It was removed. Receives the user ID and whether an operator did it from the command line. |
+| `pollora/portcullis/second_factor_recovery_code_used` | action | Receives the user ID and the number of codes left. |
+| `pollora/portcullis/second_factor_recovery_codes_renewed` | action | Receives the user ID. |
+| `pollora/portcullis/second_factor_locked_out` | action | Too many wrong codes. Receives the user ID, the timestamp the hold ends at and whether it is the long one. |
+| `pollora/portcullis/second_factor_reminder_sent` | action | An administrator reminded an account to set one up. Receives the user ID. |
+| `pollora/portcullis/second_factor_methods` | filter | Methods added to the second factor, see [Adding a method](#adding-a-method). Empty by default. |
+| `pollora/portcullis/second_factor_email` | filter | The email about to be sent (`to`, `subject`, `message`), with the event name and the user ID. Return `false` to send nothing. |
 
 Every adapter can be replaced through `Portcullis::boot()`: `SlugProviderPort`,
 `FeatureTogglePort`, `HookRegistrarPort`, `ThrottleSettingsPort`,
 `AttemptStorePort` and `AccountEnumerationSettingsPort`.
+
+### Asking about the second factor
+
+Another package or a theme can read the state of the second factor through
+`Pollora\Portcullis\TwoFactor`, once WordPress has loaded:
+
+| Method | Answers |
+| --- | --- |
+| `TwoFactor::isEnabled()` | whether this site asks for a second factor |
+| `TwoFactor::isEnrolled($userId)` | whether the account has set one up with Portcullis |
+| `TwoFactor::requiredRoles()` | the roles that must have one, none while it is off |
+| `TwoFactor::isRequiredFor($userId)` | whether the policy forbids it to go without |
+| `TwoFactor::setupUrl()` | the account security screen, where it sets one up |
+
+None of them changes anything: asking does not start a grace period.
+
+## Coming from the Two Factor plugin
+
+Nobody sets anything up again: authenticator keys and backup codes are taken over
+and keep working. Set `PORTCULLIS_SECRET` first, as before anyone enrols, turn
+`PORTCULLIS_2FA` on, then:
+
+```bash
+wp portcullis 2fa import --dry-run   # says who can be taken over, writes nothing
+wp portcullis 2fa import
+wp plugin deactivate two-factor      # from then on, portcullis asks for the codes
+```
+
+Without a terminal, **Settings › Secure login** proposes the same take-over once
+the second step is on, and says what to do next.
+
+Sign in to check, then delete the plugin: that erases the keys it kept
+unencrypted. Deleting it **before** importing loses them.
+
+- Accounts that only received codes by email keep receiving them, even though
+  email is off by default; their security screen invites them to switch to an app.
+- Accounts with nothing but backup codes, or a method from another plugin, cannot
+  be taken over. The command names them and fails: deal with them first, or they
+  are left with their password alone.
+- The plugin tolerates a phone clock two minutes off; portcullis tolerates thirty
+  seconds.
+- Roles that must have a second factor are not a setting of the plugin: set
+  `require_roles` here.
+- On a multisite, run it once: accounts are shared by the network.
 
 ## Hook system
 

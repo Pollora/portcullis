@@ -1,0 +1,657 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru_RU\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Domain: portcullis\n"
+
+msgid "The Two Factor plugin holds second factors that can be taken over."
+msgstr "Плагин Two Factor хранит вторые факторы, которые можно перенести."
+
+msgid "%d account can keep its second factor, with nothing to set up again."
+msgid_plural "%d accounts can keep their second factor, with nothing to set up again."
+msgstr[0] "%d учётная запись может сохранить свой второй фактор без повторной настройки."
+msgstr[1] "%d учётные записи могут сохранить свой второй фактор без повторной настройки."
+msgstr[2] "%d учётных записей могут сохранить свой второй фактор без повторной настройки."
+
+msgid "%d account cannot be taken over."
+msgid_plural "%d accounts cannot be taken over."
+msgstr[0] "%d учётную запись нельзя перенести."
+msgstr[1] "%d учётные записи нельзя перенести."
+msgstr[2] "%d учётных записей нельзя перенести."
+
+msgid "Every second factor of the plugin has been taken over."
+msgstr "Все вторые факторы плагина перенесены."
+
+msgid "Deal with the accounts below before deactivating Two Factor, or they will sign in with their password alone."
+msgstr "Разберитесь с учётными записями ниже до деактивации Two Factor, иначе для входа в них будет достаточно одного пароля."
+
+msgid "Ask the accounts below to set a second factor up: until then their password is all it takes."
+msgstr "Попросите владельцев учётных записей ниже настроить второй фактор: до тех пор для входа достаточно одного пароля."
+
+msgid "Deactivate Two Factor: the codes are then asked here. Sign in to check, then delete the plugin, which erases the keys it kept unencrypted."
+msgstr "Деактивируйте Two Factor: после этого коды будут запрашиваться здесь. Войдите для проверки, затем удалите плагин — это сотрёт ключи, которые он хранил в незашифрованном виде."
+
+msgid "Take them over first, then deactivate Two Factor."
+msgstr "Сначала перенесите их, затем деактивируйте Two Factor."
+
+msgid "And %d more account."
+msgid_plural "And %d more accounts."
+msgstr[0] "И ещё %d учётная запись."
+msgstr[1] "И ещё %d учётные записи."
+msgstr[2] "И ещё %d учётных записей."
+
+msgid "Nothing was left to take over."
+msgstr "Переносить больше нечего."
+
+msgid "%d account taken over."
+msgid_plural "%d accounts taken over."
+msgstr[0] "Перенесена %d учётная запись."
+msgstr[1] "Перенесены %d учётные записи."
+msgstr[2] "Перенесено %d учётных записей."
+
+msgid "Only has backup codes"
+msgstr "Есть только резервные коды"
+
+msgid "Its authenticator key cannot be used"
+msgstr "Ключ приложения-аутентификатора нельзя использовать"
+
+msgid "Uses a method that cannot be taken over"
+msgstr "Использует способ, который нельзя перенести"
+
+msgid "Turn the second step on first, and keep Two Factor active until then: nothing is asked here while it is off."
+msgstr "Сначала включите второй шаг и не отключайте Two Factor до тех пор: пока второй шаг выключен, здесь ничего не запрашивается."
+
+msgid "Set a long enough PORTCULLIS_SECRET first: the authenticator keys are stored encrypted with it."
+msgstr "Сначала задайте достаточно длинный PORTCULLIS_SECRET: ключи приложений-аутентификаторов хранятся зашифрованными с его помощью."
+
+msgid "No reminder was sent: everyone listed was reminded in the last 24 hours, or the email could not leave."
+msgstr "Ни одно напоминание не отправлено: всем из списка уже напоминали за последние 24 часа или письмо не удалось отправить."
+
+msgid "%d reminder sent."
+msgid_plural "%d reminders sent."
+msgstr[0] "Отправлено %d напоминание."
+msgstr[1] "Отправлено %d напоминания."
+msgstr[2] "Отправлено %d напоминаний."
+
+msgid "Not compulsory"
+msgstr "Не обязательно"
+
+msgid "Not signed in since it became compulsory"
+msgstr "Входа не было с тех пор, как это стало обязательным"
+
+msgid "%d day left"
+msgid_plural "%d days left"
+msgstr[0] "Остался %d день"
+msgstr[1] "Осталось %d дня"
+msgstr[2] "Осталось %d дней"
+
+msgid "Must set it up at next sign-in"
+msgstr "Настройка потребуется при следующем входе"
+
+msgid "Reminded %s ago"
+msgstr "Напоминание отправлено %s назад"
+
+msgid "Secure login"
+msgstr "Безопасный вход"
+
+msgid "This screen needs JavaScript. The same settings can be written in the environment or the configuration file."
+msgstr "Для этого экрана нужен JavaScript. Те же настройки можно задать в окружении или в файле конфигурации."
+
+msgid "You are not allowed to see this file."
+msgstr "Вам не разрешено просматривать этот файл."
+
+msgid "Two-factor authentication"
+msgstr "Двухфакторная аутентификация"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Ask for a second factor at sign-in"
+msgstr "Запрашивать второй фактор при входе"
+
+msgid "Accounts can then set one up, and are asked for its code."
+msgstr "Тогда пользователи смогут настроить его, и при входе у них будет запрашиваться код."
+
+msgid "Required for"
+msgstr "Обязательно для"
+
+msgid "Accounts with one of these roles must set a second factor up."
+msgstr "Учётные записи с одной из этих ролей должны настроить второй фактор."
+
+msgid "Days before it is compulsory"
+msgstr "Через сколько дней это станет обязательным"
+
+msgid "Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down."
+msgstr "Отсчитывается с первого входа, при котором появляется это требование. Изменение действует и на учётные записи, для которых отсчёт уже идёт."
+
+msgid "Also allow codes by email"
+msgstr "Разрешить также коды по электронной почте"
+
+msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
+msgstr "Слабее, чем приложение: тот, кто читает почтовый ящик, может войти. Учётные записи, уже использующие этот способ, сохраняют его."
+
+msgid "Added by a plugin or the theme. Accounts that already use it keep it."
+msgstr "Добавлен плагином или темой. Учётные записи, уже использующие его, сохраняют его."
+
+msgid "Days a browser can be trusted"
+msgstr "Сколько дней можно доверять браузеру"
+
+msgid "Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in."
+msgstr "Позволяет не вводить код в браузере, который пользователь решил считать доверенным. При значении 0 код запрашивается при каждом входе."
+
+msgid "Save changes"
+msgstr "Сохранить изменения"
+
+msgid "Settings saved."
+msgstr "Настройки сохранены."
+
+msgid "The settings could not be reached. Reload the page."
+msgstr "Не удалось получить доступ к настройкам. Перезагрузите страницу."
+
+msgid "Set up my second factor"
+msgstr "Настроить мой второй фактор"
+
+msgid "Other protections"
+msgstr "Другие средства защиты"
+
+msgid "See who is missing"
+msgstr "Показать, у кого его нет"
+
+msgid "Hide the list"
+msgstr "Скрыть список"
+
+msgid "Accounts without a second factor"
+msgstr "Учётные записи без второго фактора"
+
+msgid "Account"
+msgstr "Учётная запись"
+
+msgid "Where it stands"
+msgstr "Состояние"
+
+msgid "Send a reminder"
+msgstr "Отправить напоминание"
+
+msgid "An email, without a link, to those not reminded in the last 24 hours."
+msgstr "Письмо без ссылки тем, кому не напоминали за последние 24 часа."
+
+msgid "Coming from the Two Factor plugin"
+msgstr "Переход с плагина Two Factor"
+
+msgid "Take them over"
+msgstr "Перенести их"
+
+msgid "Why"
+msgstr "Причина"
+
+msgid "Go to the plugins"
+msgstr "Перейти к плагинам"
+
+msgid "The second step is on"
+msgstr "Второй шаг включён"
+
+msgid "Accounts that set a second factor up are asked for its code."
+msgstr "У учётных записей с настроенным вторым фактором запрашивается его код."
+
+msgid "The second step is off"
+msgstr "Второй шаг выключен"
+
+msgid "A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one."
+msgstr "Для входа достаточно одного пароля. Включите второй шаг, настройте свой второй фактор, а затем выберите, кому он обязателен."
+
+msgid "You have no second factor yet. Set yours up first: you can only require it for your own role afterwards."
+msgstr "У вас ещё нет второго фактора. Сначала настройте свой: только после этого его можно сделать обязательным для вашей роли."
+
+msgid "This lowers the protection of the site: confirm it is you."
+msgstr "Это снижает защиту сайта: подтвердите, что это вы."
+
+msgid "That is not right. Nothing was saved."
+msgstr "Неверно. Ничего не сохранено."
+
+msgid "Too many wrong answers. Wait before trying again."
+msgstr "Слишком много неверных ответов. Подождите перед следующей попыткой."
+
+msgid "This setting is decided by the environment or the configuration file."
+msgstr "Эта настройка задаётся окружением или файлом конфигурации."
+
+msgid "One of the values cannot be used."
+msgstr "Одно из значений использовать нельзя."
+
+msgid "There is no role named %s."
+msgstr "Роли с названием %s не существует."
+
+msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
+msgstr "Настройте свой второй фактор, прежде чем делать его обязательным для своей роли. Включите функцию без своей роли, настройте свой фактор, а затем добавьте роль."
+
+msgid "Also allow %s"
+msgstr "Разрешить также: %s"
+
+msgid "Your password"
+msgstr "Ваш пароль"
+
+msgid "%s, or a recovery code"
+msgstr "%s или код восстановления"
+
+msgid "Code just sent to you by email, or a recovery code"
+msgstr "Код, только что отправленный вам по почте, или код восстановления"
+
+msgid "A recovery code"
+msgstr "Код восстановления"
+
+msgid "Code of your authenticator app, or a recovery code"
+msgstr "Код из вашего приложения-аутентификатора или код восстановления"
+
+msgid "Set by an environment variable or a constant"
+msgstr "Задано переменной окружения или константой"
+
+msgid "Set in %s"
+msgstr "Задано в: %s"
+
+msgid "Saved from this screen"
+msgstr "Сохранено с этого экрана"
+
+msgid "Default value"
+msgstr "Значение по умолчанию"
+
+msgid "Some two-factor settings are not written as a list and are ignored: see the error log."
+msgstr "Некоторые настройки двухфакторной аутентификации записаны не в виде списка и игнорируются: см. журнал ошибок."
+
+msgid "The setting %s cannot be understood and is ignored."
+msgstr "Настройку %s невозможно распознать, она игнорируется."
+
+msgid "A second factor is required for the role %s, which does not exist."
+msgstr "Второй фактор требуется для роли %s, которой не существует."
+
+msgid "The method %s is allowed, but nothing registers it."
+msgstr "Способ %s разрешён, но ничто его не регистрирует."
+
+msgid "Administrators protected: %1$d of %2$d"
+msgstr "Защищённые администраторы: %1$d из %2$d"
+
+msgid "Accounts protected: %1$d of %2$d"
+msgstr "Защищённые учётные записи: %1$d из %2$d"
+
+msgid "Everyone concerned is protected."
+msgstr "Все, кого это касается, защищены."
+
+msgid "%d account has yet to set one up."
+msgid_plural "%d accounts have yet to set one up."
+msgstr[0] "%d учётной записи ещё предстоит настроить его."
+msgstr[1] "%d учётным записям ещё предстоит настроить его."
+msgstr[2] "%d учётным записям ещё предстоит настроить его."
+
+msgid "Switched off with PORTCULLIS_THROTTLE_ENABLED."
+msgstr "Отключено с помощью PORTCULLIS_THROTTLE_ENABLED."
+
+msgid "%1$d failures from an address lock it for %2$s."
+msgstr "Число неудачных попыток с одного адреса, после которого он блокируется: %1$d. Срок блокировки: %2$s."
+
+msgid "Failed sign-ins are counted."
+msgstr "Неудачные попытки входа подсчитываются."
+
+msgid "Blocking of repeated attempts"
+msgstr "Блокировка повторных попыток"
+
+msgid "Active"
+msgstr "Включено"
+
+msgid "Off"
+msgstr "Выключено"
+
+msgid "Hidden login address"
+msgstr "Скрытый адрес входа"
+
+msgid "Set with PORTCULLIS_LOGIN_SLUG."
+msgstr "Задаётся с помощью PORTCULLIS_LOGIN_SLUG."
+
+msgid "Not set up"
+msgstr "Не настроено"
+
+msgid "The code could not be sent. Use a recovery code, or ask an administrator of the site."
+msgstr "Не удалось отправить код. Используйте код восстановления или обратитесь к администратору сайта."
+
+msgid "Several codes were already sent. Use the last one, or wait before asking for another."
+msgstr "Уже отправлено несколько кодов. Используйте последний или подождите, прежде чем запрашивать ещё один."
+
+msgid "A new code is on its way."
+msgstr "Новый код уже в пути."
+
+msgid "A code was sent less than a minute ago: give it time to arrive."
+msgstr "Код отправлен меньше минуты назад: дайте ему время дойти."
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
+msgstr "Для вашей учётной записи нужна вторая проверка при входе. Это займёт около 2 минут, понадобится приложение-аутентификатор на телефоне (Google Authenticator, 1Password, Bitwarden…)."
+
+msgid "You have %d day left."
+msgid_plural "You have %d days left."
+msgstr[0] "У вас остался %d день."
+msgstr[1] "У вас осталось %d дня."
+msgstr[2] "У вас осталось %d дней."
+
+msgid "Later"
+msgstr "Позже"
+
+msgid "Receive codes by email instead"
+msgstr "Получать вместо этого коды по почте"
+
+msgid "Weaker protection: whoever can read your mailbox can sign in."
+msgstr "Более слабая защита: тот, кто может читать ваш почтовый ящик, может войти."
+
+msgid "Use %s instead"
+msgstr "Использовать вместо этого: %s"
+
+msgid "Protect your account"
+msgstr "Защитите свою учётную запись"
+
+msgid "Continue"
+msgstr "Продолжить"
+
+msgid "Scan, then confirm"
+msgstr "Отсканируйте и подтвердите"
+
+msgid "1. In your authenticator app, add an account and scan this code."
+msgstr "1. В приложении-аутентификаторе добавьте учётную запись и отсканируйте этот код."
+
+msgid "QR code to scan"
+msgstr "QR-код для сканирования"
+
+msgid "I cannot scan: show the key"
+msgstr "Не могу отсканировать: показать ключ"
+
+msgid "2. Type the 6-digit code the app shows."
+msgstr "2. Введите 6-значный код, который показывает приложение."
+
+msgid "Verify and continue"
+msgstr "Проверить и продолжить"
+
+msgid "Check your mailbox"
+msgstr "Проверьте почту"
+
+msgid "Type the 6-digit code sent to %s. It works for 10 minutes."
+msgstr "Введите 6-значный код, отправленный на %s. Он действует 10 минут."
+
+msgid "Send a new code"
+msgstr "Отправить новый код"
+
+msgid "I have saved them somewhere safe"
+msgstr "Коды сохранены в надёжном месте"
+
+msgid "Finish"
+msgstr "Завершить"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Keep these recovery codes"
+msgstr "Сохраните эти коды восстановления"
+
+msgid "They sign you in when %s is not at hand. Each one works once. They will not be shown again."
+msgstr "Они позволяют войти, когда способ «%s» недоступен. Каждый действует один раз. Повторно они показаны не будут."
+
+msgid "They sign you in when an email does not arrive. Each one works once. They will not be shown again."
+msgstr "Они позволяют войти, когда письмо не приходит. Каждый действует один раз. Повторно они показаны не будут."
+
+msgid "They sign you in if you lose your phone. Each one works once. They will not be shown again."
+msgstr "Они позволяют войти, если вы потеряете телефон. Каждый действует один раз. Повторно они показаны не будут."
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "Download"
+msgstr "Скачать"
+
+msgid "Your account is protected"
+msgstr "Ваша учётная запись защищена"
+
+msgid "Your recovery codes were shown once. If you did not save them, create new ones from your account security screen."
+msgstr "Коды восстановления были показаны один раз. Если вы их не сохранили, создайте новые на экране безопасности учётной записи."
+
+msgid "Step %d of 3"
+msgstr "Шаг %d из 3"
+
+msgid "<strong>Error:</strong> Invalid username, email address or incorrect password."
+msgstr "<strong>Ошибка:</strong> неверное имя пользователя, адрес электронной почты или пароль."
+
+msgid "You have logged in successfully."
+msgstr "Вы успешно вошли."
+
+msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in %s."
+msgstr "<strong>Ошибка:</strong> слишком много неудачных попыток входа. Повторите попытку через %s."
+
+msgid "Enter a recovery code"
+msgstr "Введите код восстановления"
+
+msgid "Enter the 6-digit code"
+msgstr "Введите 6-значный код"
+
+msgid "Type one of the recovery codes you saved. Each code works once."
+msgstr "Введите один из сохранённых кодов восстановления. Каждый код действует один раз."
+
+msgid "Open your authenticator app and copy the code shown for “%s”."
+msgstr "Откройте приложение-аутентификатор и перепишите код, показанный для «%s»."
+
+msgid "Enter the code sent by email"
+msgstr "Введите код из письма"
+
+msgid "Use a recovery code"
+msgstr "Использовать код восстановления"
+
+msgid "Use %s"
+msgstr "Использовать: %s"
+
+msgid "Receive a code by email"
+msgstr "Получить код по почте"
+
+msgid "Use my authenticator app"
+msgstr "Использовать моё приложение-аутентификатор"
+
+msgid "Do not ask again on this browser for %d day"
+msgid_plural "Do not ask again on this browser for %d days"
+msgstr[0] "Не спрашивать снова в этом браузере %d день"
+msgstr[1] "Не спрашивать снова в этом браузере %d дня"
+msgstr[2] "Не спрашивать снова в этом браузере %d дней"
+
+msgid "Verify"
+msgstr "Проверить"
+
+msgid "Sign in with another account"
+msgstr "Войти под другой учётной записью"
+
+msgid "<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password."
+msgstr "<strong>Ошибка:</strong> эта учётная запись защищена двухфакторной аутентификацией. Войдите через экран входа или используйте пароль приложения."
+
+msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Коды вашего приложения-аутентификатора нельзя проверить на этом сайте. Используйте код восстановления или попросите администратора сбросить ваш второй фактор."
+
+msgid "Your second factor is not available on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Ваш второй фактор сейчас недоступен на этом сайте. Используйте код восстановления или попросите администратора сбросить ваш второй фактор."
+
+msgid "The code could not be checked. Please try again."
+msgstr "Не удалось проверить код. Попробуйте ещё раз."
+
+msgid "Too many wrong codes. Wait 15 minutes before trying again."
+msgstr "Слишком много неверных кодов. Подождите 15 минут перед следующей попыткой."
+
+msgid "That code is not valid."
+msgstr "Этот код недействителен."
+
+msgid "That code is not valid. Type the one in the latest email."
+msgstr "Этот код недействителен. Введите код из последнего письма."
+
+msgid "That code is not valid. Check that the clock of your phone is right, then type the code currently shown."
+msgstr "Этот код недействителен. Проверьте, что часы на телефоне идут правильно, затем введите код, который показан сейчас."
+
+msgid "Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator."
+msgstr "Двухфакторную аутентификацию нельзя настроить на этом сайте: отсутствует ключ шифрования. Обратитесь к администратору."
+
+msgid "Manage my second factor"
+msgstr "Управлять моим вторым фактором"
+
+msgid "Your account is protected by the Two Factor plugin: manage it from your profile."
+msgstr "Вашу учётную запись защищает плагин Two Factor: управляйте этим в своём профиле."
+
+msgid "That password is not right."
+msgstr "Неверный пароль."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes."
+msgstr "Добавьте вторую проверку при входе с помощью приложения-аутентификатора на телефоне. Это займёт около 2 минут."
+
+msgid "Set it up"
+msgstr "Настроить"
+
+msgid "Every browser will be asked for a code again."
+msgstr "В каждом браузере снова будет запрошен код."
+
+msgid "Two-factor authentication is now off for your account."
+msgstr "Двухфакторная аутентификация для вашей учётной записи теперь выключена."
+
+msgid "%s protects your account."
+msgstr "Вашу учётную запись защищает: %s."
+
+msgid "Your second factor is not available on this site at the moment."
+msgstr "Ваш второй фактор сейчас недоступен на этом сайте."
+
+msgid "Codes sent by email protect your account. An authenticator app protects it better."
+msgstr "Вашу учётную запись защищают коды, отправляемые по почте. Приложение-аутентификатор защищает её лучше."
+
+msgid "An authenticator app protects your account."
+msgstr "Вашу учётную запись защищает приложение-аутентификатор."
+
+msgid "%d recovery code left."
+msgid_plural "%d recovery codes left."
+msgstr[0] "Остался %d код восстановления."
+msgstr[1] "Осталось %d кода восстановления."
+msgstr[2] "Осталось %d кодов восстановления."
+
+msgid "Create new ones before you run out."
+msgstr "Создайте новые, пока они не закончились."
+
+msgid "%d trusted browser."
+msgid_plural "%d trusted browsers."
+msgstr[0] "%d доверенный браузер."
+msgstr[1] "%d доверенных браузера."
+msgstr[2] "%d доверенных браузеров."
+
+msgid "Ask for a code everywhere again"
+msgstr "Снова запрашивать код везде"
+
+msgid "To change something, confirm with your second factor or a recovery code."
+msgstr "Чтобы что-то изменить, подтвердите это вторым фактором или кодом восстановления."
+
+msgid "To change something, type a code received by email or a recovery code."
+msgstr "Чтобы что-то изменить, введите код из письма или код восстановления."
+
+msgid "To change something, type a code from your app or a recovery code."
+msgstr "Чтобы что-то изменить, введите код из приложения или код восстановления."
+
+msgid "Email me a code"
+msgstr "Отправить мне код по почте"
+
+msgid "New recovery codes"
+msgstr "Новые коды восстановления"
+
+msgid "Use an authenticator app instead"
+msgstr "Использовать вместо этого приложение-аутентификатор"
+
+msgid "Your role requires two-factor authentication: it cannot be turned off."
+msgstr "Ваша роль требует двухфакторной аутентификации: отключить её нельзя."
+
+msgid "Turn off"
+msgstr "Отключить"
+
+msgid "Account security"
+msgstr "Безопасность учётной записи"
+
+msgid "Back to my account"
+msgstr "Вернуться к моей учётной записи"
+
+msgid "The content \"%1$s\" uses the slug \"%2$s\", which is reserved for the login screen: it can no longer be reached from the front end. Rename it, or change PORTCULLIS_LOGIN_SLUG."
+msgstr "Материал «%1$s» использует ярлык «%2$s», зарезервированный для экрана входа: он больше не доступен на сайте. Переименуйте его или измените PORTCULLIS_LOGIN_SLUG."
+
+msgid "Brute-force protection is not active: the table failed login attempts are counted in could not be created."
+msgstr "Защита от перебора паролей не работает: не удалось создать таблицу, в которой подсчитываются неудачные попытки входа."
+
+msgid "Grant the database user the CREATE privilege, then run `wp portcullis install` or wait %d minutes for the next automatic attempt."
+msgstr "Предоставьте пользователю базы данных право CREATE, затем выполните `wp portcullis install` или дождитесь следующей автоматической попытки (ожидание в минутах: %d)."
+
+msgid "Your sign-in code"
+msgstr "Ваш код для входа"
+
+msgid "Your sign-in code: %s"
+msgstr "Ваш код для входа: %s"
+
+msgid "It works once, for %d minute."
+msgid_plural "It works once, for %d minutes."
+msgstr[0] "Он действует один раз, в течение %d минуты."
+msgstr[1] "Он действует один раз, в течение %d минут."
+msgstr[2] "Он действует один раз, в течение %d минут."
+
+msgid "If you are not signing in, someone knows your password: change it."
+msgstr "Если это не вы входите на сайт, значит, кто-то знает ваш пароль: смените его."
+
+msgid "Two-factor authentication is on"
+msgstr "Двухфакторная аутентификация включена"
+
+msgid "%s now protects your account."
+msgstr "Теперь вашу учётную запись защищает: %s."
+
+msgid "Codes sent by email now protect your account."
+msgstr "Теперь вашу учётную запись защищают коды, отправляемые по почте."
+
+msgid "An authenticator app now protects your account."
+msgstr "Теперь вашу учётную запись защищает приложение-аутентификатор."
+
+msgid "Two-factor authentication is off"
+msgstr "Двухфакторная аутентификация выключена"
+
+msgid "An administrator removed two-factor authentication from your account."
+msgstr "Администратор удалил двухфакторную аутентификацию из вашей учётной записи."
+
+msgid "Two-factor authentication was turned off for your account."
+msgstr "Двухфакторная аутентификация для вашей учётной записи отключена."
+
+msgid "New recovery codes were created for your account. The old ones no longer work."
+msgstr "Для вашей учётной записи созданы новые коды восстановления. Старые больше не действуют."
+
+msgid "A recovery code of your account was used."
+msgstr "Использован код восстановления вашей учётной записи."
+
+msgid "Create new ones from your account security screen before you run out."
+msgstr "Создайте новые на экране безопасности учётной записи, пока они не закончились."
+
+msgid "A recovery code was used"
+msgstr "Использован код восстановления"
+
+msgid "Too many wrong codes"
+msgstr "Слишком много неверных кодов"
+
+msgid "The second check of your account failed too many times. It is on hold until %s (UTC). Whoever tried already knows your password, or is using your session."
+msgstr "Вторая проверка вашей учётной записи не пройдена слишком много раз. Она заблокирована до %s (UTC). Тот, кто пытался, уже знает ваш пароль или использует ваш сеанс."
+
+msgid "It is not compulsory for your account, and it is strongly advised."
+msgstr "Для вашей учётной записи это не обязательно, но настоятельно рекомендуется."
+
+msgid "It will be asked of you at your next sign-in."
+msgstr "Это потребуется от вас при следующем входе."
+
+msgid "You have %d day left before it is compulsory."
+msgid_plural "You have %d days left before it is compulsory."
+msgstr[0] "У вас остался %d день, прежде чем это станет обязательным."
+msgstr[1] "У вас осталось %d дня, прежде чем это станет обязательным."
+msgstr[2] "У вас осталось %d дней, прежде чем это станет обязательным."
+
+msgid "It is now compulsory: you will have to set it up at your next sign-in."
+msgstr "Теперь это обязательно: при следующем входе вам придётся это настроить."
+
+msgid "Set up your second factor"
+msgstr "Настройте свой второй фактор"
+
+msgid "An administrator asks you to protect your account with an authenticator app."
+msgstr "Администратор просит вас защитить учётную запись с помощью приложения-аутентификатора."
+
+msgid "Sign in as you usually do, then open your profile and choose Account security."
+msgstr "Войдите как обычно, затем откройте свой профиль и выберите «Безопасность учётной записи»."
+
+msgid "If it was not you, change your password and contact an administrator of the site."
+msgstr "Если это были не вы, смените пароль и обратитесь к администратору сайта."

@@ -1,0 +1,12 @@
+["Two-factor authentication","",[]]
+<form id="loginform" action="https://example.test/wp/wp-login.php?action=portcullis_2fa" method="post"><input type="hidden" name="portcullis_proof" value="HASH"><p role="img" aria-label="Step 3 of 3" style="margin-bottom:12px"><span style="display:inline-block;width:32px;height:4px;margin-right:6px;border-radius:2px;background:#3858e9"></span><span style="display:inline-block;width:32px;height:4px;margin-right:6px;border-radius:2px;background:#3858e9"></span><span style="display:inline-block;width:32px;height:4px;margin-right:6px;border-radius:2px;background:#3858e9"></span></p><h2 style="font-size:18px;line-height:1.3;margin:0 0 8px">Keep these recovery codes</h2><p>They sign you in when an email does not arrive. Each one works once. They will not be shown again.</p><ul id="portcullis_codes" data-codes="XXXX-XXXX-XXXX-XXXX
+XXXX-XXXX-XXXX-XXXX
+XXXX-XXXX-XXXX-XXXX
+XXXX-XXXX-XXXX-XXXX
+XXXX-XXXX-XXXX-XXXX
+XXXX-XXXX-XXXX-XXXX
+XXXX-XXXX-XXXX-XXXX
+XXXX-XXXX-XXXX-XXXX
+XXXX-XXXX-XXXX-XXXX
+XXXX-XXXX-XXXX-XXXX
+" style="list-style:none;margin:12px 0;text-align:center;line-height:1.8"><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li><li style="margin:0"><code>XXXX-XXXX-XXXX-XXXX</code></li></ul><p style="margin-bottom:16px"><button type="button" id="portcullis_copy" class="button" hidden>Copy</button> <a class="button" download="recovery-codes.txt" href="data:text/plain;charset=utf-8,XXXX-XXXX-XXXX-XXXX%0AXXXX-XXXX-XXXX-XXXX%0AXXXX-XXXX-XXXX-XXXX%0AXXXX-XXXX-XXXX-XXXX%0AXXXX-XXXX-XXXX-XXXX%0AXXXX-XXXX-XXXX-XXXX%0AXXXX-XXXX-XXXX-XXXX%0AXXXX-XXXX-XXXX-XXXX%0AXXXX-XXXX-XXXX-XXXX%0AXXXX-XXXX-XXXX-XXXX%0A">Download</a></p><p><label><input type="checkbox" required> I have saved them somewhere safe</label></p><button type="submit" name="portcullis_do" value="finish" class="button button-primary button-large" style="width:100%;margin-top:8px">Finish</button></form><script></script>

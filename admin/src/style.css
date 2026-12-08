@@ -1,0 +1,349 @@
+@import url("./fonts.css");
+
+/*
+ * The Portcullis screen, in the colours of Pollora: night, and a gradient from pink to orange. Everything is scoped to
+ * #portcullis-settings, so that nothing else of the dashboard changes. Colours only help: every state is also written.
+ */
+#portcullis-settings {
+	--pc-pink: #fb196d;
+	--pc-orange: #ff8c12;
+	--pc-amber: #feb017;
+	--pc-teal: #49c7b9;
+	--pc-night: #1d142a;
+	--pc-ink: #1a1426;
+	--pc-ink-2: #5d5670;
+	--pc-rule: #ece4e4;
+	--pc-gradient: linear-gradient(135deg, var(--pc-pink), #ff5334 55%, var(--pc-orange));
+	--pc-display: "Portcullis Grotesk", ui-sans-serif, system-ui, sans-serif;
+	max-width: 880px;
+	margin-top: 16px;
+	color: var(--pc-ink);
+}
+
+.portcullis-screen {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.portcullis-screen p {
+	margin: 0;
+}
+
+.portcullis-brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.portcullis-brand__name {
+	font-family: var(--pc-display);
+	font-size: 32px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+	background: var(--pc-gradient);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
+.portcullis-brand__by {
+	align-self: flex-end;
+	padding-bottom: 9px;
+	color: var(--pc-ink-2);
+	font-size: 13px;
+}
+
+/* Where the site stands */
+.portcullis-hero {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 32px;
+	padding: 32px 36px;
+	border-radius: 20px;
+	color: #cfc8da;
+	background:
+		radial-gradient(600px 280px at 90% 0%, rgba(255, 83, 52, 0.3), transparent 70%),
+		radial-gradient(420px 260px at 0% 100%, rgba(251, 25, 109, 0.24), transparent 70%),
+		var(--pc-night);
+}
+
+.portcullis-hero__text {
+	flex: 1;
+	min-width: 240px;
+	font-size: 14px;
+}
+
+.portcullis-screen .portcullis-eyebrow {
+	margin-bottom: 8px;
+	color: var(--pc-amber);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.portcullis-screen .portcullis-headline {
+	margin: 0 0 8px;
+	color: #fff;
+	font-size: 30px;
+}
+
+.portcullis-screen h2 {
+	margin: 0 0 20px;
+	font-family: var(--pc-display);
+	font-size: 20px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	line-height: 1.25;
+}
+
+.portcullis-ring {
+	position: relative;
+	width: 160px;
+	height: 160px;
+}
+
+.portcullis-ring__track,
+.portcullis-ring__arc {
+	fill: none;
+	stroke-width: 12;
+}
+
+.portcullis-ring__track {
+	stroke: rgba(255, 255, 255, 0.1);
+}
+
+.portcullis-ring__arc {
+	stroke: url(#portcullis-ring-g);
+	stroke-linecap: round;
+}
+
+.portcullis-ring--full .portcullis-ring__arc {
+	stroke: var(--pc-teal);
+}
+
+.portcullis-ring__value {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	font-family: var(--pc-display);
+	font-size: 34px;
+	font-weight: 700;
+}
+
+/* Panels */
+.portcullis-panel {
+	padding: 28px 32px;
+	border: 1px solid var(--pc-rule);
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(29, 20, 42, 0.04);
+}
+
+.portcullis-screen .portcullis-title {
+	margin: 8px 0 14px;
+}
+
+#portcullis-settings .components-notice {
+	margin: 0 0 20px;
+	border-radius: 12px;
+}
+
+#portcullis-settings .portcullis-screen > .components-notice {
+	margin: 0;
+}
+
+.portcullis-row {
+	margin: 0 0 24px;
+	padding: 0 0 24px;
+	border: 0;
+	border-bottom: 1px solid var(--pc-rule);
+}
+
+.portcullis-row > .components-toggle-control + .components-toggle-control {
+	margin-top: 16px;
+}
+
+.portcullis-row legend,
+#portcullis-settings .components-toggle-control__label,
+#portcullis-settings .portcullis-days .components-base-control__label {
+	padding: 0;
+	font-size: 14px;
+	font-weight: 700;
+	text-transform: none;
+}
+
+.portcullis-screen .portcullis-help {
+	margin: 4px 0 12px;
+	color: var(--pc-ink-2);
+}
+
+#portcullis-settings .components-form-toggle.is-checked .components-form-toggle__track {
+	background: var(--pc-pink);
+	border-color: var(--pc-pink);
+}
+
+/* Roles as chips; the checkbox stays, for the keyboard and the screen readers */
+.portcullis-roles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.portcullis-roles .components-checkbox-control {
+	padding: 8px 14px 8px 12px;
+	border: 1px solid var(--pc-rule);
+	border-radius: 999px;
+}
+
+.portcullis-roles .components-checkbox-control:has(input:checked) {
+	border-color: var(--pc-pink);
+	background: #fff0f6;
+}
+
+#portcullis-settings .portcullis-roles input:checked {
+	background: var(--pc-pink);
+	border-color: var(--pc-pink);
+}
+
+.portcullis-days {
+	max-width: 340px;
+}
+
+#portcullis-settings .portcullis-proof {
+	margin-bottom: 16px;
+}
+
+#portcullis-settings .portcullis-days input {
+	border-radius: 10px;
+}
+
+.portcullis-screen .portcullis-source {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-top: 12px;
+	color: #8b849b;
+	font-size: 12px;
+}
+
+.portcullis-screen .portcullis-source--locked {
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: #fff6e3;
+	color: #7a4f00;
+}
+
+.portcullis-source .dashicons {
+	width: 14px;
+	height: 14px;
+	font-size: 14px;
+}
+
+#portcullis-settings .components-button.is-primary {
+	height: 42px;
+	padding: 0 24px;
+	border: 0;
+	border-radius: 12px;
+	background: var(--pc-gradient);
+	color: #fff;
+	font-weight: 700;
+}
+
+#portcullis-settings .components-button.is-primary:disabled {
+	opacity: 0.45;
+}
+
+/* The other protections */
+.portcullis-protections {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 16px;
+}
+
+.portcullis-protection {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 22px 24px;
+}
+
+.portcullis-protection strong {
+	font-family: var(--pc-display);
+	font-size: 16px;
+}
+
+.portcullis-protection p {
+	color: var(--pc-ink-2);
+}
+
+.portcullis-state {
+	padding: 3px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.portcullis-state--on {
+	background: #e6f7f4;
+	color: #0f6b61;
+}
+
+.portcullis-state--off {
+	background: #f0eef2;
+	color: var(--pc-ink-2);
+}
+
+/* The components bring a font stack of their own: one font for the whole screen, that of the dashboard */
+#portcullis-settings .components-base-control,
+#portcullis-settings .components-base-control *:not(.dashicons),
+#portcullis-settings .components-notice * {
+	font-family: inherit;
+}
+
+#portcullis-settings {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+/* Who is missing */
+#portcullis-settings .portcullis-hero .portcullis-who {
+	margin-top: 12px;
+	color: #fff;
+	font-weight: 600;
+}
+
+.portcullis-accounts {
+	width: 100%;
+	margin: 0 0 16px;
+	border-collapse: collapse;
+	text-align: start;
+}
+
+.portcullis-accounts th,
+.portcullis-accounts td {
+	padding: 10px 12px 10px 0;
+	border-bottom: 1px solid var(--pc-rule);
+	text-align: start;
+	vertical-align: top;
+}
+
+.portcullis-accounts th {
+	color: var(--pc-ink-2);
+	font-weight: 600;
+}
+
+.portcullis-accounts span {
+	display: block;
+	color: var(--pc-ink-2);
+}
+
+.portcullis-accounts .portcullis-overdue {
+	font-weight: 700;
+}

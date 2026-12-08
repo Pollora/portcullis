@@ -1,0 +1,426 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Portcullis\Adapter\In\WordPress;
+
+use Pollora\Portcullis\Application\Service\EmailCodes;
+use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
+use Pollora\Portcullis\Application\Service\EnrolEmail;
+use Pollora\Portcullis\Application\Service\EnrolMethod;
+use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
+use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
+use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\TrustedBrowsers;
+use Pollora\Portcullis\Application\Service\VerifySecondFactor;
+use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
+use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
+use Pollora\Portcullis\Domain\Model\OtpauthUri;
+use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
+use Pollora\Portcullis\Port\Out\HookRegistrarPort;
+use Pollora\Portcullis\Port\Out\LoginStepPort;
+use Pollora\Portcullis\Port\Out\SecondFactorMethod;
+use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
+use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
+use WP_Error;
+use WP_User;
+
+/**
+ * Where signed-in users look after their own second factor.
+ *
+ * Served by `wp-login.php` rather than by the administration, so that customers
+ * who never see it can use it too.
+ *
+ * A session alone changes nothing: setting a factor up asks for the password,
+ * changing one asks for a code.
+ */
+final class SecurityScreen
+{
+    public const string ACTION = 'portcullis_security';
+
+    public function __construct(
+        private readonly SecondFactorRequirement $requirement,
+        private readonly SecondFactorStorePort $factors,
+        private readonly VerifySecondFactor $verify,
+        private readonly EnrolAuthenticator $enrol,
+        private readonly RenewRecoveryCodes $codes,
+        private readonly RemoveSecondFactor $remove,
+        private readonly EnrolmentForms $forms,
+        private readonly LoginPage $page,
+        private readonly LoginStepPort $step,
+        private readonly HookRegistrarPort $hooks,
+        private readonly EmailCodes $emails,
+        private readonly EnrolEmail $enrolEmail,
+        private readonly TrustedBrowsers $browsers,
+        private readonly SecondFactorMethodsPort $methods,
+        private readonly EnrolMethod $enrolMethod,
+    ) {}
+
+    public function register(): void
+    {
+        $this->hooks->addAction('login_form_'.self::ACTION, [$this, 'show'], 10, 0);
+        $this->hooks->addAction('show_user_profile', [$this, 'linkFromProfile'], 10, 0);
+    }
+
+    /**
+     * @internal Hooked on `show_user_profile`.
+     */
+    public function linkFromProfile(): void
+    {
+        echo '<h2>'.esc_html__('Two-factor authentication', 'portcullis').'</h2>'
+            .'<p><a class="button" href="'.esc_url(self::url()).'">'.esc_html__('Manage my second factor', 'portcullis').'</a></p>';
+    }
+
+    /**
+     * @internal Hooked on `login_form_portcullis_security`.
+     */
+    public function show(): void
+    {
+        if (! is_user_logged_in()) {
+            $this->step->redirect(wp_login_url(self::url()));
+        }
+
+        $user = wp_get_current_user();
+
+        if (Account::protectedElsewhere($user)) {
+            $this->draw($this->message(__('Your account is protected by the Two Factor plugin: manage it from your profile.', 'portcullis'), $user));
+        }
+
+        $nonce = $_POST['_wpnonce'] ?? null;
+        $asked = is_string($nonce) && wp_verify_nonce($nonce, self::ACTION) && is_string($_POST['portcullis_do'] ?? null)
+            ? $_POST['portcullis_do']
+            : '';
+
+        $protected = $this->factors->hasSecondFactor($user->ID);
+        // Only a page drawn after the password or a code was checked carries this
+        // mark, so a setup cannot be resumed by merely holding the session.
+        $mark = $_POST['portcullis_mark'] ?? null;
+        $marked = is_string($mark) && hash_equals($this->mark($user), $mark);
+
+        if ($marked && $asked === 'confirm' && $this->factors->totpSecret($user->ID) === null) {
+            $this->confirmApp($user);
+        }
+
+        if (! $protected) {
+            if ($marked && str_starts_with($asked, 'email_') && $this->requirement->offersEmail()) {
+                $this->setUpEmail($user, $asked);
+            }
+
+            if ($marked && str_starts_with($asked, 'method_')) {
+                $this->setUpMethod($user, $asked);
+            }
+
+            $this->setUp($user, $asked);
+        }
+
+        $this->manage($user, $asked);
+    }
+
+    public static function url(): string
+    {
+        return site_url('wp-login.php?action='.self::ACTION, 'login_post');
+    }
+
+    private function setUp(WP_User $user, string $asked): never
+    {
+        $errors = new WP_Error;
+
+        $email = $this->requirement->offersEmail();
+
+        $offered = $this->enrolMethod->offeredTo($user->ID);
+        $chosen = str_starts_with($asked, 'start_method:') ? substr($asked, strlen('start_method:')) : null;
+
+        if ($asked === 'start' || ($asked === 'start_email' && $email) || ($chosen !== null && isset($offered[$chosen]))) {
+            // Not unslashed: WordPress compares passwords as they were posted.
+            $password = $_POST['portcullis_password'] ?? null;
+            $password = is_string($password) ? trim($password) : '';
+            $outcome = $this->verify->counted($user->ID, static fn (): bool => $password !== '' && wp_check_password($password, Account::passwordHash($user), $user->ID));
+
+            if ($outcome === SecondFactorOutcome::Passed) {
+                match (true) {
+                    $asked === 'start' => $this->scan($user, $errors),
+                    $chosen !== null => $this->setUpMethod($user, 'method:'.$chosen),
+                    default => $this->setUpEmail($user, $asked),
+                };
+            }
+
+            $this->refuse($outcome, __('That password is not right.', 'portcullis'), $errors);
+        }
+
+        $added = '';
+
+        foreach ($offered as $id => $method) {
+            /* translators: %s: name of a second factor method */
+            $added .= $this->button('start_method:'.$id, sprintf(__('Use %s instead', 'portcullis'), $method->label()), false);
+        }
+
+        $this->draw($this->form(
+            '<p style="margin-bottom:16px">'.esc_html__('Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes.', 'portcullis').'</p>'
+            .'<p><label for="portcullis_password">'.esc_html__('Your password', 'portcullis').'</label>'
+            .'<input type="password" name="portcullis_password" id="portcullis_password" class="input" required autocomplete="current-password"></p>'
+            .$this->button('start', __('Set it up', 'portcullis'), true)
+            .($email
+                ? $this->button('start_email', __('Receive codes by email instead', 'portcullis'), false)
+                    .'<p style="margin-top:4px;color:#646970">'.esc_html__('Weaker protection: whoever can read your mailbox can sign in.', 'portcullis').'</p>'
+                : '')
+            .$added,
+        ).$this->backLink($user), $errors);
+    }
+
+    private function setUpMethod(WP_User $user, string $asked): never
+    {
+        $errors = new WP_Error;
+        [$step, $id] = explode(':', $asked, 2) + [1 => ''];
+        $method = $this->enrolMethod->offeredTo($user->ID)[$id] ?? null;
+
+        if (! $method instanceof SecondFactorMethod) {
+            $this->setUp($user, '');
+        }
+
+        if ($step === 'method_confirm') {
+            $answer = $this->postedCode();
+            $codes = null;
+            $outcome = $this->verify->counted($user->ID, function () use ($user, $method, $answer, &$codes): bool {
+                $codes = $this->enrolMethod->confirm($user->ID, $method, $answer);
+
+                return $codes !== null;
+            });
+
+            if ($codes !== null) {
+                wp_destroy_other_sessions();
+                $this->draw($this->forms->codes(self::url(), '', $codes, $this->back($user), false, $method->label()));
+            }
+
+            $this->refuse($outcome, __('That code is not valid.', 'portcullis'), $errors);
+        }
+
+        $prompt = $this->verify->isLockedOut($user->ID) ? '' : $method->prompt($user->ID, $step === 'method_resend');
+
+        $this->draw($this->forms->method(self::url(), $this->hidden($user), $method->id(), $method->label(), $prompt, $method->canResend()), $errors);
+    }
+
+    private function setUpEmail(WP_User $user, string $asked): never
+    {
+        $errors = new WP_Error;
+
+        if ($asked === 'email_confirm') {
+            $code = $this->postedCode();
+            $codes = null;
+            $outcome = $this->verify->counted($user->ID, function () use ($user, $code, &$codes): bool {
+                $codes = $this->enrolEmail->confirm($user->ID, $code);
+
+                return $codes !== null;
+            });
+
+            if ($codes !== null) {
+                wp_destroy_other_sessions();
+                $this->draw($this->forms->codes(self::url(), '', $codes, $this->back($user), true));
+            }
+
+            $this->refuse($outcome, __('That code is not valid. Type the one in the latest email.', 'portcullis'), $errors);
+        }
+
+        $this->sendCode($user, $asked === 'email_resend', $errors);
+        $this->draw($this->forms->email(self::url(), $this->hidden($user), EmailCodeSending::masked($user->user_email)), $errors);
+    }
+
+    private function confirmApp(WP_User $user): never
+    {
+        $errors = new WP_Error;
+        $replaced = $this->factors->method($user->ID);
+        $codes = $this->enrol->confirm($user->ID, $this->postedCode(), wp_get_session_token());
+
+        if ($codes !== null) {
+            if ($replaced !== null) {
+                $this->methods->find($replaced)?->forget($user->ID);
+            }
+
+            wp_destroy_other_sessions();
+            $this->draw($this->forms->codes(self::url(), '', $codes, $this->back($user)));
+        }
+
+        $errors->add('portcullis_rejected', __('That code is not valid. Check that the clock of your phone is right, then type the code currently shown.', 'portcullis'));
+        $this->scan($user, $errors);
+    }
+
+    private function sendCode(WP_User $user, bool $asked, WP_Error $errors): void
+    {
+        if (! $this->verify->isLockedOut($user->ID)) {
+            EmailCodeSending::report($this->emails->send($user->ID, $asked), $asked, $errors);
+        }
+    }
+
+    private function postedCode(): string
+    {
+        $code = $_POST['portcullis_code'] ?? null;
+
+        return is_string($code) ? trim(wp_unslash($code)) : '';
+    }
+
+    private function hidden(WP_User $user): string
+    {
+        return wp_nonce_field(self::ACTION, '_wpnonce', true, false)
+            .'<input type="hidden" name="portcullis_mark" value="'.esc_attr($this->mark($user)).'">';
+    }
+
+    private function scan(WP_User $user, WP_Error $errors): never
+    {
+        try {
+            $secret = $this->enrol->key($user->ID, wp_get_session_token());
+        } catch (MissingEncryptionKeyException) {
+            $errors->add('portcullis_unavailable', __('Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator.', 'portcullis'));
+            $this->draw($this->message('', $user), $errors);
+        }
+
+        $hidden = $this->hidden($user);
+        $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+
+        $this->draw($this->forms->scan(self::url(), $hidden, $secret, OtpauthUri::for($secret, $site, $user->user_login)), $errors);
+    }
+
+    private function manage(WP_User $user, string $asked): never
+    {
+        $errors = new WP_Error;
+        $required = $this->requirement->isRequiredFor(Account::roles($user));
+        $byEmail = $this->factors->usesEmail($user->ID);
+        $added = $this->factors->method($user->ID);
+        $method = $added === null ? null : $this->methods->find($added);
+        $label = $method?->label();
+        $sends = $byEmail || $method?->canResend() === true;
+
+        // The nonce is enough: it only asks for more.
+        if ($asked === 'forget_browsers') {
+            $this->browsers->forget($user->ID);
+            $errors->add('portcullis_forgotten', __('Every browser will be asked for a code again.', 'portcullis'), 'message');
+        }
+
+        if ($byEmail && $asked === 'send') {
+            $this->sendCode($user, true, $errors);
+        }
+
+        if ($method instanceof SecondFactorMethod && $asked === 'send' && ! $this->verify->isLockedOut($user->ID)) {
+            $errors->add('portcullis_sent', esc_html($method->prompt($user->ID, true)), 'message');
+        }
+
+        if ($asked === 'codes' || ($asked === 'disable' && ! $required) || ($asked === 'app' && ($byEmail || $added !== null))) {
+            try {
+                $outcome = $this->verify->verify($user->ID, $this->postedCode());
+            } catch (MissingEncryptionKeyException|UndecryptableSecretException) {
+                $outcome = SecondFactorOutcome::Rejected;
+            }
+
+            if ($outcome === SecondFactorOutcome::Passed) {
+                if ($asked === 'codes') {
+                    $this->draw($this->forms->codes(self::url(), '', $this->codes->renew($user->ID), $this->back($user), $byEmail, $label));
+                }
+
+                if ($asked === 'app') {
+                    $this->scan($user, $errors);
+                }
+
+                $this->remove->remove($user->ID);
+                $this->draw($this->message(__('Two-factor authentication is now off for your account.', 'portcullis'), $user));
+            }
+
+            $this->refuse($outcome, __('That code is not valid.', 'portcullis'), $errors);
+        }
+
+        $left = count($this->factors->recoveryCodeHashes($user->ID));
+        $status = match (true) {
+            /* translators: %s: name of a second factor method */
+            $label !== null => sprintf(__('%s protects your account.', 'portcullis'), $label),
+            $added !== null => __('Your second factor is not available on this site at the moment.', 'portcullis'),
+            $byEmail => __('Codes sent by email protect your account. An authenticator app protects it better.', 'portcullis'),
+            default => __('An authenticator app protects your account.', 'portcullis'),
+        }
+        /* translators: %d: number of recovery codes */
+        .' '.sprintf(_n('%d recovery code left.', '%d recovery codes left.', $left, 'portcullis'), $left);
+
+        if ($left <= 3) {
+            $status .= ' '.__('Create new ones before you run out.', 'portcullis');
+        }
+
+        $trusted = $this->browsers->count($user->ID);
+        $forget = '';
+
+        if ($trusted > 0) {
+            /* translators: %d: number of browsers */
+            $forget = '<p style="margin-top:16px">'.esc_html(sprintf(_n('%d trusted browser.', '%d trusted browsers.', $trusted, 'portcullis'), $trusted))
+                .' <button type="submit" name="portcullis_do" value="forget_browsers" class="button-link" formnovalidate>'.esc_html__('Ask for a code everywhere again', 'portcullis').'</button></p>';
+        }
+
+        $this->draw($this->form(
+            '<p style="margin-bottom:16px">'.esc_html($status).'</p>'
+            .'<p><label for="portcullis_code">'.esc_html(match (true) {
+                $added !== null => __('To change something, confirm with your second factor or a recovery code.', 'portcullis'),
+                $byEmail => __('To change something, type a code received by email or a recovery code.', 'portcullis'),
+                default => __('To change something, type a code from your app or a recovery code.', 'portcullis'),
+            }).'</label>'
+            .'<input type="text" name="portcullis_code" id="portcullis_code" class="input" required autocomplete="one-time-code"></p>'
+            // Enter submits the first button of a form: not the one asking for a code.
+            .($sends
+                ? '<button type="submit" name="portcullis_do" value="codes" hidden></button>'
+                    .'<p style="margin:-8px 0 16px"><button type="submit" name="portcullis_do" value="send" class="button-link" formnovalidate>'.esc_html($byEmail ? __('Email me a code', 'portcullis') : __('Send a new code', 'portcullis')).'</button></p>'
+                : '')
+            .$this->button('codes', __('New recovery codes', 'portcullis'), true)
+            .($byEmail || $added !== null
+                ? $this->button('app', __('Use an authenticator app instead', 'portcullis'), false)
+                : '')
+            .($required
+                ? '<p style="margin-top:12px">'.esc_html__('Your role requires two-factor authentication: it cannot be turned off.', 'portcullis').'</p>'
+                : $this->button('disable', __('Turn off', 'portcullis'), false))
+            // Last: Enter in the field submits the first button.
+            .$forget,
+        ).$this->backLink($user), $errors);
+    }
+
+    private function refuse(SecondFactorOutcome $outcome, string $rejected, WP_Error $errors): void
+    {
+        if ($outcome === SecondFactorOutcome::LockedOut) {
+            status_header(429);
+            $errors->add('portcullis_locked_out', __('Too many wrong codes. Wait 15 minutes before trying again.', 'portcullis'));
+
+            return;
+        }
+
+        $errors->add('portcullis_rejected', $rejected);
+    }
+
+    private function draw(string $html, WP_Error $errors = new WP_Error): never
+    {
+        $this->page->draw(__('Account security', 'portcullis'), $html, $errors);
+    }
+
+    private function form(string $body): string
+    {
+        return '<form id="loginform" action="'.esc_url(self::url()).'" method="post">'
+            .wp_nonce_field(self::ACTION, '_wpnonce', true, false)
+            .'<h2 style="font-size:18px;line-height:1.3;margin:0 0 8px">'.esc_html__('Two-factor authentication', 'portcullis').'</h2>'
+            .$body.'</form>';
+    }
+
+    private function button(string $value, string $label, bool $primary): string
+    {
+        return '<button type="submit" name="portcullis_do" value="'.esc_attr($value).'" class="button button-large'.($primary ? ' button-primary' : '').'" style="width:100%;margin-top:8px">'.esc_html($label).'</button>';
+    }
+
+    private function message(string $text, WP_User $user): string
+    {
+        return ($text === '' ? '' : '<p class="message">'.esc_html($text).'</p>').$this->backLink($user);
+    }
+
+    private function backLink(WP_User $user): string
+    {
+        return '<p id="nav"><a href="'.esc_url($this->back($user)).'">'.esc_html__('Back to my account', 'portcullis').'</a></p>';
+    }
+
+    private function back(WP_User $user): string
+    {
+        return user_can($user, 'read') ? admin_url('profile.php') : home_url();
+    }
+
+    private function mark(WP_User $user): string
+    {
+        return wp_hash($user->ID.'|'.($this->factors->candidate($user->ID) ?? ''), 'nonce');
+    }
+}

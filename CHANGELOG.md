@@ -2,6 +2,81 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-08
+
+Two-factor authentication. It is off until you turn it on: updating changes
+nothing about how anybody signs in.
+
+### Added
+
+- `Pollora\Portcullis\TwoFactor` lets other code ask whether the second factor is
+  on, whether an account has set one up or must, and where it does so.
+- Actions `pollora/portcullis/second_factor_passed` and
+  `pollora/portcullis/second_factor_failed` report what happens at the second step
+  of a sign-on.
+- `wp portcullis 2fa import` takes over what was set up with the Two Factor
+  plugin: authenticator keys, backup codes and codes by email.
+- Settings › Secure login proposes the same on a site coming from that plugin,
+  names the accounts that cannot be taken over, and says when to deactivate it.
+- On a multisite, the second factor is asked of an account according to the roles
+  it holds on any site, and of super administrators; the settings screen counts,
+  lists and offers roles across the whole network.
+- Other second factors can be added with the
+  `pollora/portcullis/second_factor_methods` filter, by implementing
+  `SecondFactorMethod`, then named in `methods` to be offered, like codes by
+  email. An account keeps being asked for a second step when its
+  method is no longer registered.
+- Two-factor authentication: authenticator keys (RFC 6238), encrypted at rest,
+  single-use recovery codes, and a lockout of their own after five wrong codes.
+- With `PORTCULLIS_2FA` set to true, an account with a second factor is asked for
+  its code on the login screen, and gets no session before it. The main password
+  is refused over XML-RPC, REST and AJAX for such an account; application
+  passwords keep working. Off by default.
+- A three-step setup on the login screen (QR code or typed key, confirmation,
+  recovery codes). `PORTCULLIS_2FA_REQUIRE_ROLES` names the roles that must have a
+  second factor; `PORTCULLIS_2FA_GRACE_DAYS` (14 by default) is how long they can
+  put it off, counted from their first sign-in.
+- An account security screen, `wp-login.php?action=portcullis_security`, linked
+  from the profile: set a second factor up (password asked), renew the recovery
+  codes or turn it off (code asked).
+- Emails to the account owner when the second factor is turned on or off, when a
+  recovery code is used or the codes are renewed, and when too many wrong codes
+  hold the account. Actions `pollora/portcullis/second_factor_*` report the same
+  events, and the `pollora/portcullis/second_factor_email` filter changes or drops
+  the emails.
+- `wp portcullis 2fa status <user>`, `wp portcullis 2fa unlock <user>` and
+  `wp portcullis 2fa reset <user>`.
+- `wp portcullis unlock` also lifts a second factor lockout.
+- Translations of the screens, notices and emails in French, German, Spanish,
+  Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian,
+  Turkish and Simplified Chinese.
+- The two-factor policy can be written in `config/pollora/portcullis.php` (or the
+  `PORTCULLIS_CONFIG` constant) and in the `portcullis_two_factor` option.
+  Constants and the environment win over the file, which wins over the option.
+- A **Settings › Secure login** screen: the policy and where each setting comes
+  from, adoption among the accounts concerned, and the state of the other
+  protections.
+  Lowering the protection there asks for a code, or the password.
+- The same screen lists the accounts still without a second factor and emails
+  them a reminder, at most once a day each.
+  The font it uses, Space Grotesk (SIL Open Font License), is embedded.
+- Codes by email as a second factor, off by default: allow them with
+  `PORTCULLIS_2FA_METHODS`, `methods` in the file, or the settings screen. An
+  account chooses them after proving a code reaches it, and can move to an app.
+- Trusted browsers, off by default: with `trusted_devices_days` (or
+  `PORTCULLIS_2FA_TRUSTED_DAYS`), an account can skip the code on a browser for up
+  to 90 days, and take that back from its security screen.
+
+### Changed
+
+- Requires `ext-sodium`.
+
+### Fixed
+
+- WordPress keys set only as environment variables are now read when the
+  brute-force protection derives its secret from them, as constants already were.
+  On such a site, the attempt counters start again from zero after the update.
+
 ## [2.2.0] - 2026-11-19
 
 ### Security

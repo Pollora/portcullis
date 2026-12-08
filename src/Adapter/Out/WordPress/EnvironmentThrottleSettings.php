@@ -47,18 +47,6 @@ final class EnvironmentThrottleSettings implements ThrottleSettingsPort
     public const string GENERIC_LOGIN_ERRORS = 'PORTCULLIS_GENERIC_LOGIN_ERRORS';
 
     /**
-     * WordPress keys the secret is derived from when none is configured.
-     *
-     * Every installation defines them in `wp-config.php`, they are secret by
-     * construction, and they differ between environments — exactly the
-     * properties the subject secret needs. Rotating them resets the counters,
-     * which is harmless.
-     *
-     * @var list<string>
-     */
-    private const array FALLBACK_SECRET_CONSTANTS = ['AUTH_KEY', 'AUTH_SALT', 'SECURE_AUTH_KEY', 'SECURE_AUTH_SALT'];
-
-    /**
      * @param  EnvironmentReader  $reader  Constant and environment lookup.
      */
     public function __construct(private readonly EnvironmentReader $reader = new EnvironmentReader) {}
@@ -109,6 +97,10 @@ final class EnvironmentThrottleSettings implements ThrottleSettingsPort
     /**
      * A secret derived from the WordPress keys, for when none is configured.
      *
+     * The keys are read from constants or the environment. Every installation
+     * has them, they are secret by construction, and they differ between
+     * environments. Rotating them resets the counters, which is harmless.
+     *
      * Public so that the composition root can still derive subjects when the
      * rest of the configuration is rejected. The value goes through SHA-256 so
      * that it always reaches {@see DeriveSubjects::MINIMUM_SECRET_LENGTH}, and is
@@ -116,14 +108,7 @@ final class EnvironmentThrottleSettings implements ThrottleSettingsPort
      */
     public static function derivedSecret(): string
     {
-        $material = '';
-
-        foreach (self::FALLBACK_SECRET_CONSTANTS as $constant) {
-            $value = defined($constant) ? constant($constant) : null;
-            $material .= is_string($value) ? $value : '';
-        }
-
-        return hash('sha256', 'portcullis-subjects|'.$material);
+        return SodiumSecretCipher::keyFromWordPress() ?? hash('sha256', 'portcullis-subjects|');
     }
 
     /**

@@ -20,6 +20,7 @@ use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySlugProvider;
 use Pollora\Portcullis\Tests\Support\RecordingHooks;
 use Pollora\Portcullis\Tests\Support\Wp;
+use Pollora\Portcullis\TwoFactor;
 
 if (is_string(getenv('PORTCULLIS_WP_LOAD')) && getenv('PORTCULLIS_WP_LOAD') !== '') {
     return;
@@ -144,7 +145,8 @@ it('registers its hooks only once', function (): void {
 it('leaves the login alone, fail-open, when no slug is configured', function (): void {
     bootWith();
 
-    expect(Wp::$hooks)->toBe([]);
+    // Only the translations and the settings screen: nothing touches the login.
+    expect(array_keys(Wp::$hooks))->toBe(['init', 'change_locale', 'rest_api_init', 'admin_menu', 'admin_enqueue_scripts', 'admin_action_portcullis_asset']);
 });
 
 it('serves the login from the slug and hides the defaults when one is configured', function (): void {
@@ -300,3 +302,71 @@ it('registers through the hook system it is given', function (): void {
 
     expect($hooks->removedCallback('template_redirect', 'wp_redirect_admin_locations'))->toBeTrue();
 });
+
+it('adds the second step of the sign-on only when two-factor authentication is on', function (?string $switch, bool $expected): void {
+    if ($switch !== null) {
+        $_ENV['PORTCULLIS_2FA'] = $switch;
+    }
+
+    bootWith();
+    unset($_ENV['PORTCULLIS_2FA']);
+
+    expect(isset(Wp::$hooks['send_auth_cookies']))->toBe($expected)
+        ->and(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBe($expected);
+})->with([
+    [null, false],
+    ['false', false],
+    ['true', true],
+]);
+
+it('counts the second factor attempts in its own table by default', function (?object $database, bool $expected): void {
+    $_ENV['PORTCULLIS_2FA'] = 'true';
+
+    if ($database !== null) {
+        $GLOBALS['wpdb'] = $database;
+    }
+
+    bootWith(['store' => null]);
+    unset($_ENV['PORTCULLIS_2FA']);
+
+    expect(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBe($expected);
+})->with([
+    'with a database' => [new wpdb, true],
+    'without one' => [null, false],
+]);
+
+it('turns the second step on from the database alone, and off again from the environment', function (?string $switch, bool $expected): void {
+    update_option('portcullis_two_factor', ['enabled' => true]);
+
+    if ($switch !== null) {
+        $_ENV['PORTCULLIS_2FA'] = $switch;
+    }
+
+    bootWith();
+    unset($_ENV['PORTCULLIS_2FA']);
+
+    expect(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBe($expected);
+})->with([
+    [null, true],
+    ['false', false],
+]);
+
+it('reports a two-factor setting it cannot use', function (): void {
+    update_option('portcullis_two_factor', ['enabled' => 'maybe']);
+
+    bootWith();
+
+    expect((string) file_get_contents($this->log))->toContain('"enabled" from the database is ignored')
+        ->and(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBeFalse();
+});
+
+it('lets other code read the second factor policy it booted with', function (bool $enabled): void {
+    $_ENV['PORTCULLIS_2FA'] = $enabled ? 'true' : 'false';
+
+    bootWith();
+
+    expect(TwoFactor::isEnabled())->toBe($enabled);
+
+    unset($_ENV['PORTCULLIS_2FA']);
+    (new ReflectionProperty(TwoFactor::class, 'policy'))->setValue(null, null);
+})->with(['on' => [true], 'off' => [false]]);

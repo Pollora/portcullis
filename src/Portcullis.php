@@ -7,45 +7,90 @@ namespace Pollora\Portcullis;
 use InvalidArgumentException;
 use Pollora\Portcullis\Adapter\In\WordPress\AccountEnumerationGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\AccountIdentifier;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\ImportRoutes;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\ImportView;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\PendingView;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsPage;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsRoutes;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsView;
 use Pollora\Portcullis\Adapter\In\WordPress\AttemptPurgeScheduler;
 use Pollora\Portcullis\Adapter\In\WordPress\AuthorArchiveGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\AuthorLinkRewriter;
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\PortcullisCommand;
+use Pollora\Portcullis\Adapter\In\WordPress\Cli\TwoFactorCommand;
+use Pollora\Portcullis\Adapter\In\WordPress\EnrolmentForms;
 use Pollora\Portcullis\Adapter\In\WordPress\GenericLoginErrors;
 use Pollora\Portcullis\Adapter\In\WordPress\HiddenLoginRouter;
+use Pollora\Portcullis\Adapter\In\WordPress\LoginPage;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginThrottleGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginUrlRewriter;
+use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorForm;
+use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
+use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
+use Pollora\Portcullis\Adapter\In\WordPress\SecurityScreen;
+use Pollora\Portcullis\Adapter\In\WordPress\SessionGrant;
 use Pollora\Portcullis\Adapter\In\WordPress\SlugCollisionNotice;
 use Pollora\Portcullis\Adapter\In\WordPress\StockAliasRouter;
 use Pollora\Portcullis\Adapter\In\WordPress\StorageHealthNotice;
+use Pollora\Portcullis\Adapter\In\WordPress\TranslationLoader;
 use Pollora\Portcullis\Adapter\Out\Pollora\PolloraHookRegistrar;
+use Pollora\Portcullis\Adapter\Out\WordPress\CookieLoginStep;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentAccountEnumerationSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentFeatureToggle;
+use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentReader;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentSlugProvider;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentThrottleSettings;
+use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\ErrorLogLockoutNotifier;
+use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
+use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
+use Pollora\Portcullis\Adapter\Out\WordPress\KeyedCodeHasher;
+use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
+use Pollora\Portcullis\Adapter\Out\WordPress\StoredTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalClientAddress;
 use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalRequestContext;
 use Pollora\Portcullis\Adapter\Out\WordPress\SystemClock;
 use Pollora\Portcullis\Adapter\Out\WordPress\ThemeNotFoundResponder;
+use Pollora\Portcullis\Adapter\Out\WordPress\TransientPendingLoginStore;
+use Pollora\Portcullis\Adapter\Out\WordPress\TwoFactorPluginFactors;
+use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressAccountDirectory;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressSecondFactorEvents;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbAttemptStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbSchema;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpLoginScreenRenderer;
+use Pollora\Portcullis\Application\Service\ActivateTotp;
+use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\CheckLockout;
 use Pollora\Portcullis\Application\Service\ClassifyStockAlias;
 use Pollora\Portcullis\Application\Service\ClearAttempts;
 use Pollora\Portcullis\Application\Service\ConcealAuthorArchive;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\EmailCodes;
+use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
+use Pollora\Portcullis\Application\Service\EnrolEmail;
+use Pollora\Portcullis\Application\Service\EnrolMethod;
+use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
+use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
+use Pollora\Portcullis\Application\Service\ImportLegacyFactors;
 use Pollora\Portcullis\Application\Service\MatchHiddenLoginRequest;
+use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RecordFailedAttempt;
 use Pollora\Portcullis\Application\Service\RemoveAccountRoutes;
 use Pollora\Portcullis\Application\Service\RemoveCommentAuthorClass;
 use Pollora\Portcullis\Application\Service\RemoveOembedAuthor;
+use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
+use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\ResolveClientIp;
 use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
+use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\RewriteLoginUrl;
+use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\TrustedBrowsers;
+use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\InvalidLoginSlugException;
 use Pollora\Portcullis\Domain\Model\AuthorArchivePolicy;
 use Pollora\Portcullis\Domain\Model\LoginSlug;
@@ -57,6 +102,7 @@ use Pollora\Portcullis\Port\Out\FeatureTogglePort;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\SlugProviderPort;
 use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
+use Pollora\Portcullis\Port\Out\TwoFactorPolicyPort;
 use Throwable;
 
 /**
@@ -151,14 +197,116 @@ final class Portcullis
 
         $enumerationSettings ??= new EnvironmentAccountEnumerationSettings;
 
+        (new TranslationLoader($registrar))->register();
+
         self::bootHiddenLogin($provider, $registrar);
         self::bootAccountEnumeration($enumerationSettings, $registrar);
         self::bootAuthorArchives($enumerationSettings, $registrar);
 
-        $command = self::bootThrottle($throttleSettings ?? new EnvironmentThrottleSettings, $store, $provider, $enumerationSettings, $registrar)
+        $throttleSettings ??= new EnvironmentThrottleSettings;
+
+        $command = self::bootThrottle($throttleSettings, $store, $provider, $enumerationSettings, $registrar)
             ?? new PortcullisCommand($provider, enumerationSettings: $enumerationSettings);
 
         PortcullisCommand::register($command);
+        $policy = self::twoFactorPolicy($registrar);
+        TwoFactor::answerFrom($policy);
+
+        self::bootTwoFactorLogin($policy, $store, $registrar);
+        self::bootSettingsScreen($policy, $throttleSettings, $provider, $store, $registrar);
+        self::bootTwoFactorCommand($store, $registrar);
+    }
+
+    /**
+     * Wires Settings > Secure login, whether or not the second factor is on:
+     * that screen is one of the places to turn it on.
+     */
+    private static function bootSettingsScreen(
+        ResolveTwoFactorPolicy $policy,
+        ThrottleSettingsPort $throttleSettings,
+        SlugProviderPort $provider,
+        ?AttemptStorePort $store,
+        HookRegistrarPort $registrar,
+    ): void {
+        $factors = new UserMetaSecondFactorStore;
+        $view = new SettingsView($policy, new WordPressAccountDirectory, $factors, $throttleSettings, $provider, new FilteredSecondFactorMethods($registrar));
+        $store ??= self::defaultAttemptStore();
+        $clock = new SystemClock;
+        $events = new WordPressSecondFactorEvents($registrar);
+        $hasher = new WordPressRecoveryCodeHasher;
+        $emails = new EmailCodes($factors, new KeyedCodeHasher(self::secondFactorSecret()), $events, $clock);
+        $verify = $store instanceof AttemptStorePort
+            ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails, new FilteredSecondFactorMethods($registrar))
+            : null;
+        $follow = new FollowUpEnrolments(new WordPressAccountDirectory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
+
+        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar, new PendingView($follow, $clock), $verify, $emails))->register();
+        (new ImportRoutes(new ImportView(new ImportLegacyFactors(new TwoFactorPluginFactors, $factors, SodiumSecretCipher::fromEnvironment(), $clock), $policy), $registrar))->register();
+        (new SettingsPage($registrar, static function (): never {
+            exit;
+        }))->register();
+    }
+
+    /**
+     * The second factor policy: constants and environment first, then the
+     * configuration file, then what was saved in the database. Settings that
+     * cannot be used are reported.
+     */
+    private static function twoFactorPolicy(HookRegistrarPort $registrar): ResolveTwoFactorPolicy
+    {
+        $policy = new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings, new FileTwoFactorSettings, new StoredTwoFactorSettings]);
+
+        foreach ($policy->resolve()->ignored as $ignored) {
+            self::reportMisconfiguration(new InvalidArgumentException($ignored->message()), $registrar);
+        }
+
+        return $policy;
+    }
+
+    /**
+     * Wires the second step of the sign-on, when two-factor authentication is on.
+     *
+     * Booted after the brute-force protection, whose verdict on `authenticate`
+     * must be known first, and independent of it.
+     *
+     * @param  TwoFactorPolicyPort  $policy  Source of the policy.
+     * @param  AttemptStorePort|null  $store  Injected store, `null` for the default table.
+     * @param  HookRegistrarPort  $registrar  Hook system of the host.
+     */
+    private static function bootTwoFactorLogin(TwoFactorPolicyPort $policy, ?AttemptStorePort $store, HookRegistrarPort $registrar): void
+    {
+        if (! $policy->policy()->enabled) {
+            return;
+        }
+
+        $store ??= self::defaultAttemptStore();
+
+        if (! $store instanceof AttemptStorePort) {
+            return;
+        }
+
+        $clock = new SystemClock;
+        $factors = new UserMetaSecondFactorStore;
+        $cipher = SodiumSecretCipher::fromEnvironment();
+        $hasher = new WordPressRecoveryCodeHasher;
+        $codes = new GenerateRecoveryCodes($factors, $hasher);
+        $pending = new PendingLogins(new TransientPendingLoginStore, $clock);
+        $requirement = new SecondFactorRequirement($policy, $factors, $clock);
+        $events = new WordPressSecondFactorEvents($registrar);
+        $emails = new EmailCodes($factors, new KeyedCodeHasher(self::secondFactorSecret()), $events, $clock);
+        $verify = new VerifySecondFactor($factors, $cipher, $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails, new FilteredSecondFactorMethods($registrar));
+        $enrol = new EnrolAuthenticator($factors, $cipher, new ActivateTotp($factors, $cipher, $clock), $codes, $events);
+        $step = new CookieLoginStep;
+        $page = new LoginPage($step);
+        $forms = new EnrolmentForms;
+        $session = new SessionGrant($pending, $step, $page, $registrar);
+        $enrolMethod = new EnrolMethod($factors, new FilteredSecondFactorMethods($registrar), $codes, $events, $policy);
+        $enrolEmail = new EnrolEmail($factors, $emails, $codes, $events);
+        $browsers = new TrustedBrowsers($factors, $policy, $clock);
+
+        (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers))->register();
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod))->register();
     }
 
     /**
@@ -320,6 +468,68 @@ final class Portcullis
         }
 
         return new PortcullisCommand($provider, $settings, $store, $subjects, $accounts, $clock, $purge, $schema, $enumerationSettings);
+    }
+
+    /**
+     * Wires `wp portcullis 2fa`, whether or not the brute-force protection is on.
+     *
+     * @param  AttemptStorePort|null  $store  Injected store, `null` for the default table.
+     */
+    private static function bootTwoFactorCommand(?AttemptStorePort $store, HookRegistrarPort $registrar): void
+    {
+        if (! defined('WP_CLI') || ! WP_CLI) {
+            return;
+        }
+
+        $store ??= self::defaultAttemptStore();
+
+        if (! $store instanceof AttemptStorePort) {
+            return;
+        }
+
+        $factors = new UserMetaSecondFactorStore;
+        $cipher = SodiumSecretCipher::fromEnvironment();
+
+        TwoFactorCommand::register(new TwoFactorCommand(
+            $factors,
+            $cipher,
+            $store,
+            self::secondFactorSubjects(),
+            new WordPressSecondFactorEvents($registrar),
+            new FilteredSecondFactorMethods($registrar),
+            new ImportLegacyFactors(new TwoFactorPluginFactors, $factors, $cipher, new SystemClock),
+        ));
+    }
+
+    /**
+     * The dedicated table, `null` outside a WordPress with a database.
+     */
+    private static function defaultAttemptStore(): ?AttemptStorePort
+    {
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+
+        return $wpdb instanceof \wpdb ? new WpdbAttemptStore($wpdb, new WpdbSchema($wpdb)) : null;
+    }
+
+    /**
+     * Storage keys of the second factor counters, the same as the brute-force
+     * protection uses when it is on.
+     */
+    private static function secondFactorSubjects(): DeriveSubjects
+    {
+        return new DeriveSubjects(self::secondFactorSecret());
+    }
+
+    /**
+     * `PORTCULLIS_SECRET` when it is long enough, else one derived from the keys of WordPress.
+     */
+    private static function secondFactorSecret(): string
+    {
+        $secret = (new EnvironmentReader)->string(EnvironmentThrottleSettings::SECRET);
+
+        return $secret !== null && strlen($secret) >= DeriveSubjects::MINIMUM_SECRET_LENGTH
+            ? $secret
+            : EnvironmentThrottleSettings::derivedSecret();
     }
 
     /**

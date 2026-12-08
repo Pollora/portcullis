@@ -77,7 +77,21 @@ if (! class_exists('WP_Error')) {
 if (! class_exists('WP_User')) {
     class WP_User
     {
+        public string $user_pass = '';
+
+        public string $user_email = '';
+
+        public string $display_name = '';
+
+        /** @var array<int, string> */
+        public array $roles = [];
+
         public function __construct(public int $ID = 0, public string $user_login = '', public string $user_nicename = '') {}
+
+        public function get(string $key): mixed
+        {
+            return get_object_vars($this)[$key] ?? false;
+        }
     }
 }
 
@@ -169,6 +183,11 @@ if (! class_exists('wpdb')) {
 
         /** @var list<int|bool> */
         public array $queryResults = [];
+
+        public function get_blog_prefix(?int $blog_id = null): string
+        {
+            return $blog_id === null || $blog_id <= 1 ? 'wp_' : 'wp_'.$blog_id.'_';
+        }
 
         public function prepare(string $query, mixed ...$args): string
         {
@@ -435,9 +454,10 @@ if (! function_exists('set_site_transient')) {
 if (! function_exists('delete_site_transient')) {
     function delete_site_transient(string $transient): bool
     {
+        $existed = array_key_exists($transient, Wp::$transients);
         unset(Wp::$transients[$transient]);
 
-        return true;
+        return $existed;
     }
 }
 
@@ -445,6 +465,49 @@ if (! function_exists('is_multisite')) {
     function is_multisite(): bool
     {
         return Wp::$multisite;
+    }
+}
+
+if (! function_exists('get_blogs_of_user')) {
+    /**
+     * @return array<int, object{userblog_id: int}>
+     */
+    function get_blogs_of_user(int $user_id, bool $all = false): array
+    {
+        $sites = [];
+
+        foreach (Wp::$sitesOfUser[$user_id] ?? [] as $id => $closed) {
+            if ($all || ! $closed) {
+                $sites[$id] = (object) ['userblog_id' => $id];
+            }
+        }
+
+        return $sites;
+    }
+}
+
+if (! function_exists('get_sites')) {
+    /**
+     * @param  array<string, mixed>  $args
+     * @return list<int>
+     */
+    function get_sites(array $args = []): array
+    {
+        // WordPress stops at a hundred unless told otherwise.
+        return ($args['number'] ?? 100) === 0 ? Wp::$sites : array_slice(Wp::$sites, 0, 100);
+    }
+
+    /**
+     * @return list<string>
+     */
+    function get_super_admins(): array
+    {
+        return Wp::$superAdmins;
+    }
+
+    function get_blog_option(int $id, string $option, mixed $default = false): mixed
+    {
+        return Wp::$blogOptions[$id][$option] ?? $default;
     }
 }
 
@@ -494,6 +557,7 @@ if (! function_exists('get_user_by')) {
     function get_user_by(string $field, int|string $value): WP_User|false
     {
         return match ($field) {
+            'id' => Wp::$usersById[(int) $value] ?? false,
             'login' => Wp::$usersByLogin[$value] ?? false,
             'email' => Wp::$usersByEmail[$value] ?? false,
             default => false,
@@ -626,5 +690,12 @@ if (! function_exists('esc_html__')) {
     function esc_html__(string $text, string $domain = 'default'): string
     {
         return esc_html($text);
+    }
+}
+
+if (! function_exists('get_site_option')) {
+    function get_site_option(string $option, mixed $default_value = false): mixed
+    {
+        return get_option($option, $default_value);
     }
 }
