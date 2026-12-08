@@ -192,6 +192,12 @@ final class TwoFactorCommand
             return;
         }
 
+        if ($outcomes === []) {
+            WP_CLI::success('Nothing to take over: no account uses the Two Factor plugin.');
+
+            return;
+        }
+
         $count = static fn (ImportOutcome $sought): int => count(array_filter($outcomes, static fn (ImportOutcome $outcome): bool => $outcome === $sought));
         $verb = $dryRun ? 'to take over' : 'taken over';
 

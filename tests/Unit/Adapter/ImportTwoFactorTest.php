@@ -179,3 +179,10 @@ it('says why nothing can be taken over without a key', function (): void {
     expect(fn () => importCommand($this->factors, $import)->import())->toThrow(CliHalt::class)
         ->and(WP_CLI::$lines)->toBe([]);
 });
+
+it('says so when no account uses the plugin', function (): void {
+    importCommand($this->factors, $this->import)->import();
+
+    expect(WP_CLI::$successes)->toBe(['Nothing to take over: no account uses the Two Factor plugin.'])
+        ->and(WP_CLI::$lines)->toBe([]);
+});
