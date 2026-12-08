@@ -107,3 +107,30 @@ it('keeps the sends of the last hour only', function (): void {
 
     expect($this->factors->emailCodeSends(7))->toBe([1_000_000 - 3599, 1_000_000]);
 });
+
+it('mails one code when a second request arrives while the first is sending', function (bool $again): void {
+    $meanwhile = [];
+    $this->mailbox->whileSending = function () use (&$meanwhile, $again): void {
+        $this->mailbox->whileSending = null;
+        $meanwhile[] = $this->codes->send(7, $again);
+    };
+
+    expect($this->codes->send(7, $again))->toBe(EmailCodeDelivery::Sent)
+        ->and($meanwhile)->toBe([EmailCodeDelivery::AlreadySent])
+        ->and($this->mailbox->received)->toHaveCount(1);
+})->with(['signing in' => [false], 'asked again' => [true]]);
+
+it('lets the next request send after one that failed, or crashed', function (): void {
+    $this->mailbox->whileSending = static fn () => throw new RuntimeException('The mailer broke.');
+
+    expect(fn () => $this->codes->send(7))->toThrow(RuntimeException::class);
+
+    $this->mailbox->whileSending = null;
+    $this->mailbox->undeliverable = true;
+
+    expect($this->codes->send(7))->toBe(EmailCodeDelivery::Failed);
+
+    $this->mailbox->undeliverable = false;
+
+    expect($this->codes->send(7))->toBe(EmailCodeDelivery::Sent);
+});

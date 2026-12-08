@@ -35,3 +35,28 @@ it('verifies a recovery code with the hasher of WordPress', function (): void {
     expect($hasher->verify('ABCDEFGHJKLMNPQR', $hash))->toBeTrue()
         ->and($hasher->verify('ABCDEFGHJKLMNPQS', $hash))->toBeFalse();
 });
+
+it('does not send while another connection holds the lock of the account', function (): void {
+    global $wpdb;
+
+    $constant = static fn (string $name): string => is_string($value = constant($name)) ? $value : '';
+    [$host, $port] = explode(':', $constant('DB_HOST')) + [1 => '3306'];
+    $other = new mysqli($host, $constant('DB_USER'), $constant('DB_PASSWORD'), $constant('DB_NAME'), (int) $port);
+    $name = 'portcullis_'.md5($constant('DB_NAME').'|'.$wpdb->base_prefix.'|1');
+    $store = new UserMetaSecondFactorStore;
+
+    try {
+        $other->query("SELECT GET_LOCK('{$name}', 0)");
+
+        expect($store->lockEmailSend(1))->toBeFalse()
+            ->and($store->lockEmailSend(2))->toBeTrue();
+        $store->unlockEmailSend(2);
+
+        $other->query("SELECT RELEASE_LOCK('{$name}')");
+
+        expect($store->lockEmailSend(1))->toBeTrue();
+        $store->unlockEmailSend(1);
+    } finally {
+        $other->close();
+    }
+});

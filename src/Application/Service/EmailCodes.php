@@ -7,6 +7,7 @@ namespace Pollora\Portcullis\Application\Service;
 use Pollora\Portcullis\Domain\Model\EmailCodeDelivery;
 use Pollora\Portcullis\Port\Out\ClockPort;
 use Pollora\Portcullis\Port\Out\EmailCodeSenderPort;
+use Pollora\Portcullis\Port\Out\EmailSendLockPort;
 use Pollora\Portcullis\Port\Out\RecoveryCodeHasherPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 
@@ -43,6 +44,40 @@ final class EmailCodes
      */
     public function send(int $userId, bool $again = false): EmailCodeDelivery
     {
+        $lock = $this->factors instanceof EmailSendLockPort ? $this->factors : null;
+
+        // The request holding the lock is sending the code this one asks for.
+        if ($lock?->lockEmailSend($userId) === false) {
+            return EmailCodeDelivery::AlreadySent;
+        }
+
+        try {
+            return $this->sendUnlessLimited($userId, $again);
+        } finally {
+            $lock?->unlockEmailSend($userId);
+        }
+    }
+
+    /**
+     * Uses up the code when it is the one sent.
+     *
+     * @param  string  $code  Digits, spaces allowed.
+     */
+    public function accept(int $userId, string $code): bool
+    {
+        $hash = $this->factors->emailCodeHash($userId);
+        $sends = $this->factors->emailCodeSends($userId);
+
+        if ($hash === null || $sends === [] || max($sends) <= $this->clock->now() - self::LIFETIME) {
+            return false;
+        }
+
+        return $this->hasher->verify(str_replace(' ', '', $code), $hash)
+            && $this->factors->consumeEmailCode($userId, $hash);
+    }
+
+    private function sendUnlessLimited(int $userId, bool $again): EmailCodeDelivery
+    {
         $now = $this->clock->now();
         $sends = array_values(array_filter($this->factors->emailCodeSends($userId), static fn (int $at): bool => $at > $now - 3600));
         $last = $sends === [] ? null : max($sends);
@@ -67,23 +102,5 @@ final class EmailCodes
         $this->factors->saveEmailCode($userId, $this->hasher->hash($code), $sends);
 
         return EmailCodeDelivery::Sent;
-    }
-
-    /**
-     * Uses up the code when it is the one sent.
-     *
-     * @param  string  $code  Digits, spaces allowed.
-     */
-    public function accept(int $userId, string $code): bool
-    {
-        $hash = $this->factors->emailCodeHash($userId);
-        $sends = $this->factors->emailCodeSends($userId);
-
-        if ($hash === null || $sends === [] || max($sends) <= $this->clock->now() - self::LIFETIME) {
-            return false;
-        }
-
-        return $this->hasher->verify(str_replace(' ', '', $code), $hash)
-            && $this->factors->consumeEmailCode($userId, $hash);
     }
 }

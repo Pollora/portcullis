@@ -37,3 +37,38 @@ it('does not overwrite a period of 0, whose condition WordPress would ignore', f
     expect($store->advanceTotpStep(1, 5))->toBeFalse()
         ->and($store->lastTotpStep(1))->toBe(0);
 });
+
+it('locks the sending with a name of its own for each account, and releases that one', function (): void {
+    $database = $GLOBALS['wpdb'] = new wpdb;
+    $database->varResults = ['1', '1', '1'];
+    $store = new UserMetaSecondFactorStore;
+
+    expect($store->lockEmailSend(1))->toBeTrue();
+    $store->unlockEmailSend(1);
+    $store->lockEmailSend(2);
+
+    [$taken, $released, $other] = $database->queries;
+
+    expect($taken)->toMatch("/^SELECT GET_LOCK\\('portcullis_[0-9a-f]{32}', 0\\)$/D")
+        ->and($released)->toBe(str_replace(['GET_LOCK', ', 0)'], ['RELEASE_LOCK', ')'], $taken))
+        ->and($other)->not->toBe($taken)
+        ->and(UserMeta::$cacheDropped)->toBe([[1, 'user_meta'], [2, 'user_meta']]);
+});
+
+it('stops a sending only when the database says another request holds the lock', function (?string $answer, bool $free): void {
+    $database = $GLOBALS['wpdb'] = new wpdb;
+    $database->varResults = [$answer];
+
+    expect((new UserMetaSecondFactorStore)->lockEmailSend(1))->toBe($free);
+})->with(['taken' => ['0', false], 'granted' => ['1', true], 'no named locks' => [null, true]]);
+
+it('names the lock after the tables the accounts are in', function (): void {
+    $database = $GLOBALS['wpdb'] = new wpdb;
+    $store = new UserMetaSecondFactorStore;
+
+    $store->lockEmailSend(1);
+    $database->base_prefix = 'other_';
+    $store->lockEmailSend(1);
+
+    expect($database->queries[0])->not->toBe($database->queries[1]);
+});
