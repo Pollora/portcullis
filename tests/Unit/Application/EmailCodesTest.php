@@ -134,3 +134,11 @@ it('lets the next request send after one that failed, or crashed', function (): 
 
     expect($this->codes->send(7))->toBe(EmailCodeDelivery::Sent);
 });
+
+it('judges a code by the latest sending, whatever the order they were kept in', function (): void {
+    $hash = (new WordPressRecoveryCodeHasher)->hash('123456');
+    $this->factors->saveEmailCode(7, $hash, [1_000_000 - 10, 1_000_000 - 700]);
+
+    expect($this->codes->send(7, true))->toBe(EmailCodeDelivery::AlreadySent)
+        ->and($this->codes->accept(7, '123456'))->toBeTrue();
+});

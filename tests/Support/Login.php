@@ -41,8 +41,12 @@ final class Login
     /** @var list<array{string, string, string|bool}> */
     public static array $textdomains = [];
 
+    public static bool $ssl = true;
+
     public static function reset(): void
     {
+        self::$ssl = true;
+
         self::$locale = 'en_US';
         self::$textdomains = [];
         self::$mails = [];
