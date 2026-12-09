@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-09
+
 ### Fixed
 
 - Requests arriving together could send more sign-in codes by email than the limits allow (one a minute, five an hour). One request at a time now sends to an account.
