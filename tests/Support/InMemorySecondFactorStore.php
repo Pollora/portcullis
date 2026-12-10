@@ -44,6 +44,9 @@ final class InMemorySecondFactorStore implements EmailSendLockPort, PasskeyStore
     /** @var array<int, string> */
     private array $handles = [];
 
+    /** @var array<int, string> */
+    private array $challenges = [];
+
     /** @var array<int, list<int>> */
     private array $emailSends = [];
 
@@ -228,7 +231,7 @@ final class InMemorySecondFactorStore implements EmailSendLockPort, PasskeyStore
         unset($this->candidates[$userId], $this->grace[$userId], $this->reminded[$userId]);
         unset($this->totp[$userId], $this->codes[$userId], $this->methods[$userId]);
         unset($this->email[$userId], $this->emailCodes[$userId], $this->emailSends[$userId], $this->trusted[$userId]);
-        unset($this->passkeys[$userId], $this->handles[$userId]);
+        unset($this->passkeys[$userId], $this->handles[$userId], $this->challenges[$userId]);
     }
 
     public function passkeys(int $userId): array
@@ -270,6 +273,27 @@ final class InMemorySecondFactorStore implements EmailSendLockPort, PasskeyStore
         }
 
         $this->passkeys[$userId][$was->id] = $now;
+
+        return true;
+    }
+
+    public function savePasskeyChallenge(int $userId, string $challenge): void
+    {
+        $this->challenges[$userId] = $challenge;
+    }
+
+    public function passkeyChallenge(int $userId): ?string
+    {
+        return $this->challenges[$userId] ?? null;
+    }
+
+    public function takePasskeyChallenge(int $userId, string $challenge): bool
+    {
+        if (($this->challenges[$userId] ?? null) !== $challenge) {
+            return false;
+        }
+
+        unset($this->challenges[$userId]);
 
         return true;
     }

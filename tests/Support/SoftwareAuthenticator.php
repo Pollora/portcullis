@@ -7,6 +7,7 @@ namespace Pollora\Portcullis\Tests\Support;
 use OpenSSLAsymmetricKey;
 use Pollora\Portcullis\Domain\Model\Passkey;
 use RuntimeException;
+use stdClass;
 
 /**
  * An authenticator in software: an ES256 key pair, answering as a browser would
@@ -18,6 +19,12 @@ final class SoftwareAuthenticator
 
     /** Whether it says the person was verified. */
     public bool $verifies = true;
+
+    /**
+     * Whether answers carry everything `PublicKeyCredential.toJSON()` adds in
+     * browsers, rather than the fields the check needs.
+     */
+    public bool $likeBrowsers = false;
 
     public readonly string $id;
 
@@ -55,11 +62,17 @@ final class SoftwareAuthenticator
         $authData = hash('sha256', $rpId, true).chr($this->flags() | 0x40).pack('N', $this->counter)
             .str_repeat("\0", 16).pack('n', strlen($this->id)).$this->id.$cose;
 
+        $pem = is_array($details) && is_string($details['key'] ?? null) ? $details['key'] : '';
+
         return $this->credential([
             'clientDataJSON' => Passkey::encode($this->clientData('webauthn.create', $challenge)),
             'attestationObject' => Passkey::encode(self::cbor(['fmt' => 'none', 'attStmt' => [], 'authData' => self::bytes($authData)])),
             'transports' => ['internal'],
-        ]);
+        ] + ($this->likeBrowsers ? [
+            'authenticatorData' => Passkey::encode($authData),
+            'publicKey' => Passkey::encode((string) base64_decode(preg_replace('/-----[^-]+-----|\s/', '', $pem) ?? '', true)),
+            'publicKeyAlgorithm' => -7,
+        ] : []));
     }
 
     /**
@@ -95,7 +108,13 @@ final class SoftwareAuthenticator
      */
     private function credential(array $response): string
     {
-        return (string) json_encode(['id' => Passkey::encode($this->id), 'rawId' => Passkey::encode($this->id), 'type' => 'public-key', 'response' => $response], JSON_UNESCAPED_SLASHES);
+        $credential = ['id' => Passkey::encode($this->id), 'rawId' => Passkey::encode($this->id), 'type' => 'public-key', 'response' => $response];
+
+        if ($this->likeBrowsers) {
+            $credential += ['authenticatorAttachment' => 'platform', 'clientExtensionResults' => new stdClass];
+        }
+
+        return (string) json_encode($credential, JSON_UNESCAPED_SLASHES);
     }
 
     /**

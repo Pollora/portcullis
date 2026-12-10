@@ -44,6 +44,7 @@ it('fires an action and writes to the owner', function (Closure $happen, string 
         ->and(Login::$locales)->toBe([]);
 })->with([
     'enabled' => [fn (SecondFactorEventsPort $events) => $events->enabled(7), 'pollora/portcullis/second_factor_enabled', [7, 'totp'], 'Two-factor authentication is on', 'An authenticator app now protects your account.'],
+    'passkey added' => [fn (SecondFactorEventsPort $events) => $events->enabled(7, false, 'passkey'), 'pollora/portcullis/second_factor_enabled', [7, 'passkey'], 'A passkey was added', 'A new passkey can now confirm your sign-ins.'],
     'turned off' => [fn (SecondFactorEventsPort $events) => $events->disabled(7, false), 'pollora/portcullis/second_factor_disabled', [7, false], 'Two-factor authentication is off', 'Two-factor authentication was turned off for your account.'],
     'removed by an operator' => [fn (SecondFactorEventsPort $events) => $events->disabled(7, true), 'pollora/portcullis/second_factor_disabled', [7, true], 'Two-factor authentication is off', 'An administrator removed two-factor authentication from your account.'],
     'codes renewed' => [fn (SecondFactorEventsPort $events) => $events->recoveryCodesRenewed(7), 'pollora/portcullis/second_factor_recovery_codes_renewed', [7], 'New recovery codes', 'New recovery codes were created for your account.'],
@@ -140,4 +141,4 @@ it('says which kind of second factor was turned on', function (bool $byEmail, ?s
     $this->events->enabled(7, $byEmail, $method);
 
     expect($heard)->toBe($kind);
-})->with(['codes by email' => [true, null, 'email'], 'an added method' => [false, 'Text message', 'added']]);
+})->with(['codes by email' => [true, null, 'email'], 'an added method' => [false, 'Text message', 'added'], 'a passkey' => [false, 'passkey', 'passkey']]);

@@ -645,3 +645,78 @@ msgstr "Her zamanki gibi giriş yapın, ardından profilinizi açıp “Hesap g�
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "Bunu yapan siz değilseniz parolanızı değiştirin ve bir site yöneticisine başvurun."
+
+msgid "Add a passkey"
+msgstr "Geçiş anahtarı ekle"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "Tarayıcınız bu cihazda, telefonunuzda veya bir güvenlik anahtarında geçiş anahtarı oluşturmanızı isteyecek. Parmak iziniz, yüzünüz veya PIN kodunuzla onaylayacaksınız."
+
+msgid "Name of this passkey (optional)"
+msgstr "Bu geçiş anahtarının adı (isteğe bağlı)"
+
+msgid "My laptop"
+msgstr "Dizüstü bilgisayarım"
+
+msgid "Follow the instructions of your browser."
+msgstr "Tarayıcınızın talimatlarını izleyin."
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "Geçiş anahtarı oluşturulmadı. Hazır olduğunuzda tekrar deneyin."
+
+msgid "This device already holds a passkey of your account."
+msgstr "Bu cihazda hesabınıza ait bir geçiş anahtarı zaten var."
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "Bu tarayıcı geçiş anahtarı oluşturamıyor. Güncel bir tarayıcı kullanın."
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "Geçiş anahtarı oluşturmak için JavaScript gerekir."
+
+msgid "Create the passkey"
+msgstr "Geçiş anahtarını oluştur"
+
+msgid "Passkey"
+msgstr "Geçiş anahtarı"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "Geçiş anahtarı eklendi. Bir sonraki girişinizde kullanabilirsiniz."
+
+msgid "This passkey is already on your account."
+msgstr "Bu geçiş anahtarı hesabınızda zaten var."
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "Geçiş anahtarı eklenemedi. İkinci faktörünüzle onaylayıp tekrar deneyin."
+
+msgid "never used"
+msgstr "hiç kullanılmadı"
+
+msgid "last used %s"
+msgstr "son kullanım: %s"
+
+msgid "added %s"
+msgstr "eklenme: %s"
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "Remove %s"
+msgstr "%s öğesini kaldır"
+
+msgid "Passkeys"
+msgstr "Geçiş anahtarları"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "Geçiş anahtarı, girişinizi parmak iziniz, yüzünüz veya cihazınızın PIN koduyla onaylar."
+
+msgid "The passkey was removed."
+msgstr "Geçiş anahtarı kaldırıldı."
+
+msgid "That passkey was already removed."
+msgstr "Bu geçiş anahtarı zaten kaldırılmıştı."
+
+msgid "A passkey was added"
+msgstr "Bir geçiş anahtarı eklendi"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "Yeni bir geçiş anahtarı artık girişlerinizi onaylayabilir."

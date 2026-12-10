@@ -29,6 +29,15 @@ it('registers the key an authenticator created for this ceremony', function (): 
         ->and($key?->aaguid)->toBe('00000000-0000-0000-0000-000000000000');
 });
 
+it('reads answers in the full shape browsers post', function (): void {
+    $this->authenticator->likeBrowsers = true;
+    $key = $this->verifier->register($this->authenticator->create($this->ceremony->challenge, 'example.com'), $this->ceremony, $this->handle);
+    $signIn = new PasskeyCeremony(random_bytes(32), 'example.com', ['https://example.com']);
+
+    expect($key?->id)->toBe($this->authenticator->id)
+        ->and($key instanceof Passkey ? $this->verifier->verify($this->authenticator->get($signIn->challenge, 'example.com', $this->handle), $signIn, $key, $this->handle) : null)->toBe(1);
+});
+
 it('refuses a key made for another challenge, domain or origin, or without verifying the person', function (Closure $spoil): void {
     [$answer, $ceremony] = $spoil($this->authenticator, $this->ceremony);
 

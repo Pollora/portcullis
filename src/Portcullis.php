@@ -36,6 +36,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\StockAliasRouter;
 use Pollora\Portcullis\Adapter\In\WordPress\StorageHealthNotice;
 use Pollora\Portcullis\Adapter\In\WordPress\TranslationLoader;
 use Pollora\Portcullis\Adapter\Out\Pollora\PolloraHookRegistrar;
+use Pollora\Portcullis\Adapter\Out\WebAuthn\LibraryPasskeyVerifier;
 use Pollora\Portcullis\Adapter\Out\WordPress\CookieLoginStep;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentAccountEnumerationSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentFeatureToggle;
@@ -58,6 +59,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\TwoFactorPluginFactors;
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressAccountDirectory;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressPasskeyRelyingParty;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressSecondFactorEvents;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbAttemptStore;
@@ -74,11 +76,13 @@ use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\EnrolMethod;
+use Pollora\Portcullis\Application\Service\EnrolPasskey;
 use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
 use Pollora\Portcullis\Application\Service\ImportLegacyFactors;
 use Pollora\Portcullis\Application\Service\MatchHiddenLoginRequest;
+use Pollora\Portcullis\Application\Service\PasskeyChallenges;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RecordFailedAttempt;
 use Pollora\Portcullis\Application\Service\RemoveAccountRoutes;
@@ -309,7 +313,10 @@ final class Portcullis
         (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers))->register();
         (new OpenSessionGuard($requirement, $registrar))->register();
         (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod))->register();
-        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod))->register();
+        // Cheap to build: the library behind the verifier loads on first use only.
+        $passkeys = new EnrolPasskey($factors, new LibraryPasskeyVerifier, new PasskeyChallenges($factors, $clock), $clock, $browsers, $events);
+
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $passkeys, new WordPressPasskeyRelyingParty))->register();
     }
 
     /**

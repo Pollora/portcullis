@@ -73,6 +73,16 @@ final class SecondFactorRequirement
     }
 
     /**
+     * Whether accounts may add passkeys.
+     */
+    public function offersPasskeys(): bool
+    {
+        $policy = $this->policy->policy();
+
+        return $policy->enabled && $policy->passkeys;
+    }
+
+    /**
      * Whether the account may not go without a second factor.
      *
      * @param  list<string>  $roles  Roles of the account.

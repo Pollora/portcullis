@@ -658,3 +658,78 @@ msgstr "Войдите как обычно, затем откройте свой
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "Если это были не вы, смените пароль и обратитесь к администратору сайта."
+
+msgid "Add a passkey"
+msgstr "Добавить ключ доступа"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "Браузер предложит создать ключ доступа на этом устройстве, на телефоне или на ключе безопасности. Вы подтвердите его отпечатком пальца, лицом или PIN-кодом."
+
+msgid "Name of this passkey (optional)"
+msgstr "Название ключа доступа (необязательно)"
+
+msgid "My laptop"
+msgstr "Мой ноутбук"
+
+msgid "Follow the instructions of your browser."
+msgstr "Следуйте инструкциям браузера."
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "Ключ доступа не создан. Попробуйте снова, когда будете готовы."
+
+msgid "This device already holds a passkey of your account."
+msgstr "На этом устройстве уже есть ключ доступа к вашей учётной записи."
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "Этот браузер не умеет создавать ключи доступа. Используйте современный браузер."
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "Для создания ключа доступа нужен JavaScript."
+
+msgid "Create the passkey"
+msgstr "Создать ключ доступа"
+
+msgid "Passkey"
+msgstr "Ключ доступа"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "Ключ доступа добавлен. Вы сможете использовать его при следующем входе."
+
+msgid "This passkey is already on your account."
+msgstr "Этот ключ доступа уже есть в вашей учётной записи."
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "Не удалось добавить ключ доступа. Подтвердите вторым фактором и попробуйте снова."
+
+msgid "never used"
+msgstr "не использовался"
+
+msgid "last used %s"
+msgstr "последнее использование: %s"
+
+msgid "added %s"
+msgstr "добавлен %s"
+
+msgid "Remove"
+msgstr "Удалить"
+
+msgid "Remove %s"
+msgstr "Удалить %s"
+
+msgid "Passkeys"
+msgstr "Ключи доступа"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "Ключ доступа подтверждает вход отпечатком пальца, лицом или PIN-кодом устройства."
+
+msgid "The passkey was removed."
+msgstr "Ключ доступа удалён."
+
+msgid "That passkey was already removed."
+msgstr "Этот ключ доступа уже был удалён."
+
+msgid "A passkey was added"
+msgstr "Добавлен ключ доступа"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "Новый ключ доступа теперь может подтверждать ваши входы."

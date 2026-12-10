@@ -48,4 +48,24 @@ interface PasskeyStorePort
      * @return bool `false` when another request changed or removed it meanwhile.
      */
     public function replacePasskey(int $userId, Passkey $was, Passkey $now): bool;
+
+    /**
+     * Keeps the challenge of the ceremony under way, replacing any earlier one.
+     *
+     * @param  string  $challenge  Opaque to the store.
+     */
+    public function savePasskeyChallenge(int $userId, string $challenge): void;
+
+    /**
+     * The challenge kept, as it was saved; `null` when there is none.
+     */
+    public function passkeyChallenge(int $userId): ?string;
+
+    /**
+     * Removes the challenge kept, provided it is still the one given.
+     *
+     * @return bool Whether this call is the one that removed it: of two requests
+     *              answering the same challenge, only one gets `true`.
+     */
+    public function takePasskeyChallenge(int $userId, string $challenge): bool;
 }

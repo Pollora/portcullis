@@ -645,3 +645,78 @@ msgstr "Inicie sesión como de costumbre, abra después su perfil y elija «Segu
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "Si no ha sido usted, cambie su contraseña y contacte con un administrador del sitio."
+
+msgid "Add a passkey"
+msgstr "Añadir una llave de acceso"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "Tu navegador te pedirá crear una llave de acceso en este dispositivo, en tu teléfono o en una llave de seguridad. La confirmarás con tu huella, tu cara o tu PIN."
+
+msgid "Name of this passkey (optional)"
+msgstr "Nombre de esta llave de acceso (opcional)"
+
+msgid "My laptop"
+msgstr "Mi portátil"
+
+msgid "Follow the instructions of your browser."
+msgstr "Sigue las instrucciones de tu navegador."
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "No se ha creado ninguna llave de acceso. Inténtalo de nuevo cuando estés listo."
+
+msgid "This device already holds a passkey of your account."
+msgstr "Este dispositivo ya contiene una llave de acceso de tu cuenta."
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "Este navegador no puede crear llaves de acceso. Usa un navegador reciente."
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "Crear una llave de acceso requiere JavaScript."
+
+msgid "Create the passkey"
+msgstr "Crear la llave de acceso"
+
+msgid "Passkey"
+msgstr "Llave de acceso"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "Se ha añadido la llave de acceso. Podrás usarla en tu próximo inicio de sesión."
+
+msgid "This passkey is already on your account."
+msgstr "Esta llave de acceso ya está en tu cuenta."
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "No se ha podido añadir la llave de acceso. Confirma con tu segundo factor e inténtalo de nuevo."
+
+msgid "never used"
+msgstr "nunca usada"
+
+msgid "last used %s"
+msgstr "usada por última vez el %s"
+
+msgid "added %s"
+msgstr "añadida el %s"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Remove %s"
+msgstr "Quitar %s"
+
+msgid "Passkeys"
+msgstr "Llaves de acceso"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "Una llave de acceso confirma tu inicio de sesión con tu huella, tu cara o el PIN de tu dispositivo."
+
+msgid "The passkey was removed."
+msgstr "Se ha quitado la llave de acceso."
+
+msgid "That passkey was already removed."
+msgstr "Esa llave de acceso ya se había quitado."
+
+msgid "A passkey was added"
+msgstr "Se ha añadido una llave de acceso"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "Una nueva llave de acceso puede confirmar ahora tus inicios de sesión."

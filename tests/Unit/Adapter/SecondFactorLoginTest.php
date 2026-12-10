@@ -21,7 +21,9 @@ use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\EnrolMethod;
+use Pollora\Portcullis\Application\Service\EnrolPasskey;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
+use Pollora\Portcullis\Application\Service\PasskeyChallenges;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
@@ -30,12 +32,15 @@ use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
+use Pollora\Portcullis\Domain\Model\Passkey;
+use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
 use Pollora\Portcullis\Domain\Model\Totp;
 use Pollora\Portcullis\Domain\Model\TotpSecret;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
 use Pollora\Portcullis\Tests\Support\ExplodingAttemptStore;
 use Pollora\Portcullis\Tests\Support\FakeLoginStep;
 use Pollora\Portcullis\Tests\Support\FakeSecondFactorMethod;
+use Pollora\Portcullis\Tests\Support\FixedPasskeyRelyingParty;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemoryPendingLoginStore;
@@ -44,6 +49,7 @@ use Pollora\Portcullis\Tests\Support\Login;
 use Pollora\Portcullis\Tests\Support\RecordingMailbox;
 use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 use Pollora\Portcullis\Tests\Support\ResponseSent;
+use Pollora\Portcullis\Tests\Support\ScriptedPasskeyVerifier;
 use Pollora\Portcullis\Tests\Support\Wp;
 
 if (is_string(getenv('PORTCULLIS_WP_LOAD')) && getenv('PORTCULLIS_WP_LOAD') !== '') {
@@ -84,10 +90,14 @@ beforeEach(function (): void {
         (new SecondFactorLoginGate($requirement, $this->pending, $this->step, $this->clock, $hooks, $browsers))->register();
     };
 
-    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers): SecondFactorScreen {
+    $this->passkeyVerifier = new ScriptedPasskeyVerifier(new Passkey('credential', 'cose', 0, 'ignored', '', 0, null, ['internal']));
+    $this->relyingParty = new FixedPasskeyRelyingParty;
+    $passkeys = new EnrolPasskey($this->factors, $this->passkeyVerifier, new PasskeyChallenges($this->factors, $this->clock), $this->clock, $browsers, $this->events);
+
+    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers, $passkeys): SecondFactorScreen {
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
         $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
-        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings]))))->register();
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $passkeys, $this->relyingParty))->register();
 
         return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])));
     };
@@ -1904,6 +1914,176 @@ it('hooks each step where it can neither be preceded nor miss an argument', func
         ['send_auth_cookies', 'holdCookies', PHP_INT_MAX, 4],
         ['wp_login', 'askForCode', 2, 2],
     ]);
+});
+
+/**
+ * Codes of the errors and messages the last screen showed.
+ *
+ * @return list<string|int>
+ */
+function shownErrors(): array
+{
+    $last = end(Login::$screens);
+
+    return is_array($last) ? array_values($last[2]) : [];
+}
+
+/**
+ * The code the authenticator app of Ada shows now, a period later each time.
+ */
+function nextCode(FrozenClock $clock, TotpSecret $secret): string
+{
+    $clock->advance(30);
+
+    return Totp::codeAt($secret, intdiv($clock->now(), 30));
+}
+
+describe('passkeys on the security screen', function (): void {
+    beforeEach(function (): void {
+        signedIn($this->user);
+        $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+    });
+
+    it('lists the passkeys of the account, names escaped, with a way to add one', function (): void {
+        $this->factors->addPasskey(7, new Passkey("\x00one", 'cose', 0, 'example.test', '<b>Ada</b>', 86400, 172800));
+        $this->factors->addPasskey(7, new Passkey('two', 'cose', 0, 'example.test', 'Phone', 0));
+
+        $screen = security();
+
+        expect($screen)->not->toContain('<b>Ada</b>')
+            ->and($screen)->toContain('&lt;b&gt;Ada&lt;/b&gt;')
+            ->toContain('added 1970-01-02, last used 1970-01-03')
+            ->toContain('added 1970-01-01, never used')
+            ->toContain('value="passkey_remove:'.Passkey::encode("\x00one").'"')
+            ->toContain('value="passkey_add"');
+    });
+
+    it('offers no passkey where they cannot work', function (Closure $spoil): void {
+        $spoil($this);
+
+        expect(security())->not->toContain('passkey_add');
+    })->with([
+        'site browsers refuse them' => [fn ($test) => $test->relyingParty->party = null],
+        'library missing' => [fn ($test) => $test->passkeyVerifier->available = false],
+        'not among the allowed methods' => [fn () => $_ENV['PORTCULLIS_2FA_METHODS'] = 'totp'],
+        'account without a second factor' => [fn ($test) => $test->factors->forget(7)],
+    ]);
+
+    it('asks for a code before letting a passkey be created', function (): void {
+        $refused = security(['portcullis_do' => 'passkey_add', 'portcullis_code' => '000000']);
+
+        expect($refused)->not->toContain('portcullis_passkey_options')
+            ->and(shownErrors())->toBe(['portcullis_rejected'])
+            ->and($this->factors->passkeyChallenge(7))->toBeNull();
+
+        $page = security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+        preg_match('#<script type="application/json" id="portcullis_passkey_options">(.*?)</script>#', $page, $found);
+        $options = json_decode($found[1] ?? '', true);
+
+        expect($options['rp']['id'] ?? null)->toBe('example.test')
+            ->and($options['user']['name'] ?? null)->toBe('ada')
+            ->and($options['authenticatorSelection']['userVerification'] ?? null)->toBe('required')
+            ->and($page)->toContain('data-ceremony="create"')->toContain('navigator.credentials')
+            ->and($this->factors->passkeyChallenge(7))->not->toBeNull();
+    });
+
+    it('keeps the passkey the browser created, once, and signs other sessions out', function (): void {
+        security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+        $answer = '{"id":"abc","response":{"clientDataJSON":"x"}}';
+
+        $done = security(['portcullis_do' => 'passkey_confirm', 'portcullis_passkey' => wp_slash($answer), 'portcullis_passkey_name' => wp_slash('Ada\'s "laptop"')]);
+
+        expect(shownErrors())->toBe(['portcullis_passkey_added'])
+            ->and($done)->toContain('Ada&#039;s &quot;laptop&quot;')
+            ->and($this->passkeyVerifier->answers)->toBe([$answer])
+            ->and($this->passkeyVerifier->ceremonies[0]->origins)->toBe(['https://example.test'])
+            ->and($this->factors->passkeys(7)[0]->name)->toBe('Ada\'s "laptop"')
+            ->and(Login::$sessions)->toBe(['current'])
+            ->and($this->events->heard)->toContain(['enabled with passkey', 7]);
+
+        security(['portcullis_do' => 'passkey_confirm', 'portcullis_passkey' => $answer]);
+        expect(shownErrors())->toBe(['portcullis_rejected'])
+            ->and($this->passkeyVerifier->answers)->toHaveCount(1);
+    });
+
+    it('refuses what the verifier refuses, and an answer the session was given no challenge for', function (): void {
+        security(['portcullis_do' => 'passkey_confirm', 'portcullis_passkey' => '{}']);
+        expect(shownErrors())->toBe(['portcullis_rejected'])
+            ->and($this->passkeyVerifier->answers)->toBe([]);
+
+        security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+        $this->passkeyVerifier->created = null;
+
+        security(['portcullis_do' => 'passkey_confirm', 'portcullis_passkey' => '{}']);
+        expect(shownErrors())->toBe(['portcullis_rejected'])
+            ->and($this->factors->passkeys(7))->toBe([]);
+    });
+
+    it('says when the account already has that passkey', function (): void {
+        $this->factors->addPasskey(7, new Passkey('credential', 'cose', 0, 'example.test', 'Phone', 0));
+        security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        security(['portcullis_do' => 'passkey_confirm', 'portcullis_passkey' => '{}']);
+        expect(shownErrors())->toBe(['portcullis_passkey_known']);
+    });
+
+    it('takes no passkey from a post without its nonce', function (): void {
+        security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        post('portcullis_security', ['portcullis_do' => 'passkey_confirm', 'portcullis_passkey' => '{}']);
+
+        expect($this->passkeyVerifier->answers)->toBe([]);
+    });
+
+    it('draws the passkeys of the account, and the page that creates one', function (): void {
+        Wp::$options['date_format'] = 'd/m/Y';
+        $this->user->display_name = 'Ada Lovelace';
+        $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Laptop', 86400, 172800));
+
+        expect(pinned(security()))->toMatchSnapshot();
+
+        $page = security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+        preg_match('#id="portcullis_passkey_options">(.*?)</script>#', $page, $found);
+        $options = json_decode($found[1] ?? '', true);
+        $page = (string) preg_replace(['/"challenge":"[A-Za-z0-9_-]+"/', '/"user":\{"id":"[A-Za-z0-9_-]+"/'], ['"challenge":"CHALLENGE"', '"user":{"id":"HANDLE"'], $page);
+
+        expect($options['user']['displayName'])->toBe('Ada Lovelace')
+            ->and($options['rp']['name'])->toBe('Bee & Co')
+            ->and(pinned($page))->toMatchSnapshot();
+    });
+
+    it('names the person by login when it has no display name', function (): void {
+        $this->user->display_name = '';
+
+        $page = security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        expect($page)->toContain('"displayName":"ada"');
+    });
+
+    it('checks an empty answer, and names the key by default, when the fields are missing', function (): void {
+        security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        security(['portcullis_do' => 'passkey_confirm']);
+
+        expect($this->passkeyVerifier->answers)->toBe([''])
+            ->and($this->factors->passkeys(7)[0]->name)->toBe('Passkey');
+    });
+
+    it('asks for a code before removing a passkey', function (): void {
+        $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Phone', 0));
+        $remove = 'passkey_remove:'.Passkey::encode('one');
+
+        security(['portcullis_do' => $remove, 'portcullis_code' => '000000']);
+        expect($this->factors->passkeys(7))->toHaveCount(1);
+
+        security(['portcullis_do' => $remove, 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+        expect(shownErrors())->toBe(['portcullis_passkey_removed'])
+            ->and($this->factors->passkeys(7))->toBe([])
+            ->and($this->factors->totpSecret(7))->not->toBeNull();
+
+        security(['portcullis_do' => $remove, 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+        expect(shownErrors())->toBe(['portcullis_passkey_missing']);
+    });
 });
 
 it('checks an open session after the validators of core', function (): void {

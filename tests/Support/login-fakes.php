@@ -204,6 +204,13 @@ if (! function_exists('wp_nonce_field')) {
     }
 }
 
+if (! function_exists('wp_date')) {
+    function wp_date(string $format, ?int $timestamp = null): string
+    {
+        return gmdate($format, $timestamp ?? time());
+    }
+}
+
 if (! function_exists('wp_destroy_other_sessions')) {
     function wp_destroy_other_sessions(): void
     {

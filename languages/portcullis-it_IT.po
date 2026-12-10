@@ -645,3 +645,78 @@ msgstr "Accedi come fai di solito, poi apri il tuo profilo e scegli “Sicurezza
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "Se non sei stato tu, cambia la password e contatta un amministratore del sito."
+
+msgid "Add a passkey"
+msgstr "Aggiungi una passkey"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "Il browser ti chiederà di creare una passkey su questo dispositivo, sul telefono o su una chiave di sicurezza. La confermerai con l’impronta, il volto o il PIN."
+
+msgid "Name of this passkey (optional)"
+msgstr "Nome di questa passkey (facoltativo)"
+
+msgid "My laptop"
+msgstr "Il mio portatile"
+
+msgid "Follow the instructions of your browser."
+msgstr "Segui le istruzioni del browser."
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "Nessuna passkey è stata creata. Riprova quando sei pronto."
+
+msgid "This device already holds a passkey of your account."
+msgstr "Questo dispositivo contiene già una passkey del tuo account."
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "Questo browser non può creare passkey. Usa un browser recente."
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "Per creare una passkey serve JavaScript."
+
+msgid "Create the passkey"
+msgstr "Crea la passkey"
+
+msgid "Passkey"
+msgstr "Passkey"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "La passkey è stata aggiunta. Potrai usarla al prossimo accesso."
+
+msgid "This passkey is already on your account."
+msgstr "Questa passkey è già nel tuo account."
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "Impossibile aggiungere la passkey. Conferma con il tuo secondo fattore e riprova."
+
+msgid "never used"
+msgstr "mai usata"
+
+msgid "last used %s"
+msgstr "usata l’ultima volta il %s"
+
+msgid "added %s"
+msgstr "aggiunta il %s"
+
+msgid "Remove"
+msgstr "Rimuovi"
+
+msgid "Remove %s"
+msgstr "Rimuovi %s"
+
+msgid "Passkeys"
+msgstr "Passkey"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "Una passkey conferma l’accesso con l’impronta, il volto o il PIN del dispositivo."
+
+msgid "The passkey was removed."
+msgstr "La passkey è stata rimossa."
+
+msgid "That passkey was already removed."
+msgstr "Quella passkey era già stata rimossa."
+
+msgid "A passkey was added"
+msgstr "È stata aggiunta una passkey"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "Una nuova passkey può ora confermare i tuoi accessi."

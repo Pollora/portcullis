@@ -6,6 +6,7 @@ namespace Pollora\Portcullis\Adapter\Out\WordPress;
 
 use Closure;
 use Pollora\Portcullis\Domain\Model\EnrolmentStanding;
+use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
 use Pollora\Portcullis\Port\Out\EmailCodeSenderPort;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
@@ -53,13 +54,15 @@ final class WordPressSecondFactorEvents implements EmailCodeSenderPort, SecondFa
     {
         $this->quietly(function () use ($userId, $byEmail, $method): void {
             $this->hooks->doAction('pollora/portcullis/second_factor_enabled', $userId, match (true) {
+                $method === TwoFactorPolicy::PASSKEY => 'passkey',
                 $method !== null => 'added',
                 $byEmail => 'email',
                 default => 'totp',
             });
             $this->mail($userId, 'enabled', static fn (): array => [
-                __('Two-factor authentication is on', 'portcullis'),
+                $method === TwoFactorPolicy::PASSKEY ? __('A passkey was added', 'portcullis') : __('Two-factor authentication is on', 'portcullis'),
                 match (true) {
+                    $method === TwoFactorPolicy::PASSKEY => __('A new passkey can now confirm your sign-ins.', 'portcullis'),
                     /* translators: %s: name of a second factor method */
                     $method !== null => sprintf(__('%s now protects your account.', 'portcullis'), $method),
                     $byEmail => __('Codes sent by email now protect your account.', 'portcullis'),

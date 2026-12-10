@@ -149,6 +149,7 @@ PORTCULLIS_2FA_REQUIRE_ROLES=administrator,editor   # roles that must have a sec
 PORTCULLIS_2FA_GRACE_DAYS=14                        # days they can put it off, from their first sign-in
 PORTCULLIS_2FA_METHODS=totp,email                   # add `email` to allow codes by email, off by default
 PORTCULLIS_2FA_TRUSTED_DAYS=0                       # days a browser can be trusted, 90 at most, 0 for never
+PORTCULLIS_PASSKEY_DOMAIN=                          # parent domain passkeys belong to, the host of wp-login.php when unset
 PORTCULLIS_SECRET=                                  # 32 random characters or more; derived from the WordPress keys when unset
 ```
 
@@ -400,6 +401,22 @@ account security screen, with `wp portcullis 2fa reset`, and for everyone as soo
 as the setting goes back to 0; shortening it shortens the trust already given.
 The browser keeps a random token in an `HttpOnly` cookie, the database only its
 hash; an account holds ten at most.
+
+#### Passkeys
+
+An account that already has a second factor can add passkeys from the account
+security screen: a fingerprint, a face or a device PIN then confirms its sign-in.
+Adding or removing one asks for a code; adding one signs the other sessions out,
+forgets the trusted browsers and emails the owner. The person is always
+verified by the authenticator, each challenge is kept on the server and answers
+once, and the origin and domain of every answer are checked.
+
+They need `composer require web-auth/webauthn-lib` and a site served over HTTPS
+(or `localhost`); without either, nothing about them is shown. They are on when
+`PORTCULLIS_2FA_METHODS` is not set; when it is, add `passkey` to it. Keys belong
+to the host of `wp-login.php`, or to the parent domain named by
+`PORTCULLIS_PASSKEY_DOMAIN`, so that they also work on its other subdomains.
+Changing that domain later leaves the keys made before it unusable.
 
 #### Adding a method
 

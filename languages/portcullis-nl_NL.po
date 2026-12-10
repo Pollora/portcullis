@@ -645,3 +645,78 @@ msgstr "Log in zoals je gewend bent, open daarna je profiel en kies “Accountbe
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "Als jij dit niet was, wijzig dan je wachtwoord en neem contact op met een beheerder van de site."
+
+msgid "Add a passkey"
+msgstr "Een passkey toevoegen"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "Je browser vraagt je een passkey te maken op dit apparaat, op je telefoon of op een beveiligingssleutel. Je bevestigt die met je vingerafdruk, gezicht of pincode."
+
+msgid "Name of this passkey (optional)"
+msgstr "Naam van deze passkey (optioneel)"
+
+msgid "My laptop"
+msgstr "Mijn laptop"
+
+msgid "Follow the instructions of your browser."
+msgstr "Volg de instructies van je browser."
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "Er is geen passkey gemaakt. Probeer het opnieuw wanneer je klaar bent."
+
+msgid "This device already holds a passkey of your account."
+msgstr "Dit apparaat bevat al een passkey van je account."
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "Deze browser kan geen passkeys maken. Gebruik een recente browser."
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "Voor het maken van een passkey is JavaScript nodig."
+
+msgid "Create the passkey"
+msgstr "Passkey maken"
+
+msgid "Passkey"
+msgstr "Passkey"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "De passkey is toegevoegd. Je kunt hem gebruiken bij je volgende aanmelding."
+
+msgid "This passkey is already on your account."
+msgstr "Deze passkey staat al op je account."
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "De passkey kon niet worden toegevoegd. Bevestig met je tweede factor en probeer het opnieuw."
+
+msgid "never used"
+msgstr "nooit gebruikt"
+
+msgid "last used %s"
+msgstr "laatst gebruikt op %s"
+
+msgid "added %s"
+msgstr "toegevoegd op %s"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Remove %s"
+msgstr "%s verwijderen"
+
+msgid "Passkeys"
+msgstr "Passkeys"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "Een passkey bevestigt je aanmelding met je vingerafdruk, gezicht of de pincode van je apparaat."
+
+msgid "The passkey was removed."
+msgstr "De passkey is verwijderd."
+
+msgid "That passkey was already removed."
+msgstr "Die passkey was al verwijderd."
+
+msgid "A passkey was added"
+msgstr "Er is een passkey toegevoegd"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "Een nieuwe passkey kan nu je aanmeldingen bevestigen."
