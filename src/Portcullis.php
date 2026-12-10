@@ -509,6 +509,7 @@ final class Portcullis
             new WordPressSecondFactorEvents($registrar),
             new FilteredSecondFactorMethods($registrar),
             new ImportLegacyFactors(new TwoFactorPluginFactors, $factors, $cipher, new SystemClock),
+            $factors,
         ));
     }
 

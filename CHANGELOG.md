@@ -17,6 +17,8 @@
   answer counts as an attempt, like a code, and a key whose counter does not go
   up is refused. The action `pollora/portcullis/second_factor_passed` then
   passes `passkey`.
+- `wp portcullis 2fa status` lists the passkeys of an account, with the domain
+  each belongs to.
 
 ### Changed
 
