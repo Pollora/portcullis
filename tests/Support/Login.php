@@ -30,6 +30,9 @@ final class Login
     /** @var list<array{string, string, list<string>}> Screens drawn: title, message, error codes. */
     public static array $screens = [];
 
+    /** Errors and messages the last screen showed. */
+    public static ?\WP_Error $shown = null;
+
     /** @var list<string> */
     public static array $editors = [];
 
@@ -65,6 +68,7 @@ final class Login
         self::$sessionData = [];
         self::$sessionToken = 'token-of-this-session';
         self::$screens = [];
+        self::$shown = null;
         self::$editors = [];
         self::$readers = [];
 

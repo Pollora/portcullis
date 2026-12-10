@@ -747,3 +747,6 @@ msgstr "Le passkey sono consentite, ma non funzionano finché non viene installa
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr "Le passkey sono consentite, ma i browser le offrono solo a un sito servito in HTTPS con un nome di dominio."
+
+msgid "Leave it empty to confirm with a passkey."
+msgstr "Lascialo vuoto per confermare con una passkey."

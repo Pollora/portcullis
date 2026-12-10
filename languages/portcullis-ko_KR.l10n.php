@@ -247,5 +247,6 @@ return [
         'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => '2단계 인증 수단이 있는 사용자는 패스키를 추가한 뒤 지문, 얼굴 또는 기기 PIN으로 로그인을 확인할 수 있습니다.',
         'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => '패스키가 허용되어 있지만 WebAuthn 라이브러리를 설치하기 전에는 작동하지 않습니다: composer require web-auth/webauthn-lib.',
         'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => '패스키가 허용되어 있지만 브라우저는 도메인 이름으로 HTTPS를 통해 제공되는 사이트에만 패스키를 제공합니다.',
+        'Leave it empty to confirm with a passkey.' => '패스키로 확인하려면 비워 두세요.',
     ],
 ];

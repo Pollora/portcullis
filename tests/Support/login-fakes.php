@@ -102,6 +102,7 @@ if (! function_exists('wp_set_auth_cookie')) {
     function login_header(?string $title = null, string $message = '', ?WP_Error $wp_error = null): void
     {
         Login::$screens[] = [(string) $title, $message, $wp_error?->get_error_codes() ?? []];
+        Login::$shown = $wp_error;
     }
 
     function login_footer(string $input_id = ''): void {}

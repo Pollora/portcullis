@@ -247,5 +247,6 @@ return [
         'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => '已设置第二因素的用户可以添加通行密钥，然后用指纹、面容或设备 PIN 码确认登录。',
         'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => '已允许通行密钥，但在安装 WebAuthn 库之前无法使用：composer require web-auth/webauthn-lib。',
         'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => '已允许通行密钥，但浏览器只会向以域名通过 HTTPS 提供的网站提供通行密钥。',
+        'Leave it empty to confirm with a passkey.' => '留空即可使用通行密钥确认。',
     ],
 ];

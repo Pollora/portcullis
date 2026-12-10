@@ -747,3 +747,6 @@ msgstr "Las llaves de acceso están permitidas, pero no funcionarán hasta que s
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr "Las llaves de acceso están permitidas, pero los navegadores solo las ofrecen a un sitio servido por HTTPS con un nombre de dominio."
+
+msgid "Leave it empty to confirm with a passkey."
+msgstr "Déjalo vacío para confirmar con una llave de acceso."

@@ -25,6 +25,11 @@ final class PasskeyChallenges
     public const string SIGN_IN = 'sign-in';
 
     /**
+     * A change on the security screen, confirmed with a passkey.
+     */
+    public const string CONFIRM = 'confirm';
+
+    /**
      * Seconds a challenge lasts: the time the browser waits, and a margin.
      */
     public const int LIFETIME = PasskeyCeremony::TIMEOUT / 1000 + 60;
@@ -37,7 +42,7 @@ final class PasskeyChallenges
     /**
      * A new challenge, which voids the one before.
      *
-     * @param  string  $purpose  {@see self::ENROL} or {@see self::SIGN_IN}.
+     * @param  string  $purpose  {@see self::ENROL}, {@see self::SIGN_IN} or {@see self::CONFIRM}.
      * @param  string  $flow  Secret token of the sign-on or the session.
      * @return string 32 random bytes.
      */

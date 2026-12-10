@@ -247,5 +247,6 @@ return [
         'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => 'İkinci faktörü olan kişiler geçiş anahtarı ekleyebilir, ardından girişlerini parmak izi, yüz veya cihaz PIN’i ile onaylayabilir.',
         'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => 'Geçiş anahtarlarına izin verildi, ancak WebAuthn kütüphanesi kurulana kadar çalışamazlar: composer require web-auth/webauthn-lib.',
         'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => 'Geçiş anahtarlarına izin verildi, ancak tarayıcılar bunları yalnızca bir alan adı altında HTTPS ile sunulan sitelere önerir.',
+        'Leave it empty to confirm with a passkey.' => 'Geçiş anahtarıyla onaylamak için boş bırakın.',
     ],
 ];

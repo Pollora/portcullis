@@ -9,9 +9,11 @@ use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\EnrolPasskey;
+use Pollora\Portcullis\Application\Service\PasskeyChallenges;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\SignInWithPasskey;
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
@@ -37,7 +39,7 @@ use WP_User;
  * who never see it can use it too.
  *
  * A session alone changes nothing: setting a factor up asks for the password,
- * changing one asks for a code.
+ * changing one asks for a code, or a passkey of the account.
  */
 final class SecurityScreen
 {
@@ -61,6 +63,7 @@ final class SecurityScreen
         private readonly EnrolMethod $enrolMethod,
         private readonly ?EnrolPasskey $passkeys = null,
         private readonly ?PasskeyRelyingPartyPort $relyingParty = null,
+        private readonly ?SignInWithPasskey $confirmations = null,
     ) {}
 
     public function register(): void
@@ -411,11 +414,7 @@ final class SecurityScreen
         $adding = $passkeys instanceof EnrolPasskey && $asked === 'passkey_add';
 
         if ($asked === 'codes' || $adding || $removing !== null || ($asked === 'disable' && ! $required) || ($asked === 'app' && ($byEmail || $added !== null))) {
-            try {
-                $outcome = $this->verify->verify($user->ID, $this->postedCode());
-            } catch (MissingEncryptionKeyException|UndecryptableSecretException) {
-                $outcome = SecondFactorOutcome::Rejected;
-            }
+            $outcome = $this->confirmed($user, $party);
 
             if ($outcome === SecondFactorOutcome::Passed) {
                 if ($asked === 'codes') {
@@ -442,7 +441,9 @@ final class SecurityScreen
                 $this->draw($this->message(__('Two-factor authentication is now off for your account.', 'portcullis'), $user));
             }
 
-            $this->refuse($outcome, __('That code is not valid.', 'portcullis'), $errors);
+            $this->refuse($outcome, is_string($_POST['portcullis_passkey'] ?? null) && $_POST['portcullis_passkey'] !== '' && $party instanceof PasskeyRelyingParty
+                ? __('That passkey could not be verified. Try again, or type a code.', 'portcullis')
+                : __('That code is not valid.', 'portcullis'), $errors);
         }
 
         $left = count($this->factors->recoveryCodeHashes($user->ID));
@@ -462,6 +463,10 @@ final class SecurityScreen
 
         $trusted = $this->browsers->count($user->ID);
         $forget = '';
+        // Issued last, once what was posted was checked: it takes the previous challenge.
+        $confirmation = $this->confirmations instanceof SignInWithPasskey && $party instanceof PasskeyRelyingParty
+            ? $this->confirmations->options($user->ID, wp_get_session_token(), $party, PasskeyChallenges::CONFIRM)
+            : null;
 
         if ($trusted > 0) {
             /* translators: %d: number of browsers */
@@ -475,8 +480,10 @@ final class SecurityScreen
                 $added !== null => __('To change something, confirm with your second factor or a recovery code.', 'portcullis'),
                 $byEmail => __('To change something, type a code received by email or a recovery code.', 'portcullis'),
                 default => __('To change something, type a code from your app or a recovery code.', 'portcullis'),
-            }).'</label>'
-            .'<input type="text" name="portcullis_code" id="portcullis_code" class="input" required autocomplete="one-time-code"></p>'
+            }.($confirmation === null ? '' : ' '.__('Leave it empty to confirm with a passkey.', 'portcullis'))).'</label>'
+            // Not required with a passkey: the script asks for one when it is empty.
+            .'<input type="text" name="portcullis_code" id="portcullis_code" class="input"'.($confirmation === null ? ' required' : '').' autocomplete="one-time-code"></p>'
+            .($confirmation === null ? '' : $this->forms->passkeyConfirmation($confirmation))
             // Enter submits the first button of a form: not the one asking for a code.
             .($sends
                 ? '<button type="submit" name="portcullis_do" value="codes" hidden></button>'
@@ -492,7 +499,31 @@ final class SecurityScreen
             .($passkeys instanceof EnrolPasskey ? $this->passkeyList($passkeys->keys($user->ID)) : '')
             // Last: Enter in the field submits the first button.
             .$forget,
+            $confirmation !== null,
         ).$this->backLink($user), $errors);
+    }
+
+    /**
+     * Whether what was posted confirms a change: the passkey the script got,
+     * or else the code typed. Both count against the limit of wrong answers.
+     */
+    private function confirmed(WP_User $user, ?PasskeyRelyingParty $party): SecondFactorOutcome
+    {
+        // Slashed by WordPress, like every posted value.
+        $answer = $_POST['portcullis_passkey'] ?? null;
+        $confirmations = $this->confirmations;
+
+        if (is_string($answer) && $answer !== '' && $confirmations instanceof SignInWithPasskey && $party instanceof PasskeyRelyingParty) {
+            $answer = wp_unslash($answer);
+
+            return $this->verify->counted($user->ID, static fn (): bool => $confirmations->confirm($user->ID, $answer, wp_get_session_token(), $party, PasskeyChallenges::CONFIRM));
+        }
+
+        try {
+            return $this->verify->verify($user->ID, $this->postedCode());
+        } catch (MissingEncryptionKeyException|UndecryptableSecretException) {
+            return SecondFactorOutcome::Rejected;
+        }
     }
 
     private function refuse(SecondFactorOutcome $outcome, string $rejected, WP_Error $errors): void
@@ -512,9 +543,9 @@ final class SecurityScreen
         $this->page->draw(__('Account security', 'portcullis'), $html, $errors);
     }
 
-    private function form(string $body): string
+    private function form(string $body, bool $confirmsWithPasskey = false): string
     {
-        return '<form id="loginform" action="'.esc_url(self::url()).'" method="post">'
+        return '<form id="loginform"'.($confirmsWithPasskey ? ' data-ceremony="confirm"' : '').' action="'.esc_url(self::url()).'" method="post">'
             .wp_nonce_field(self::ACTION, '_wpnonce', true, false)
             .'<h2 style="font-size:18px;line-height:1.3;margin:0 0 8px">'.esc_html__('Two-factor authentication', 'portcullis').'</h2>'
             .$body.'</form>';

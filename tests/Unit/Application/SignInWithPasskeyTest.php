@@ -207,3 +207,21 @@ it('signs in with a key the real library created and checks', function (): void 
 
     expect($signIn->confirm(7, $answer, 'pending', $this->party))->toBeFalse();
 });
+
+it('takes an answer only for what it was asked for', function (string $asked, string $answered, bool $taken): void {
+    $signIn = ($this->signInWith)($verifier = new ScriptedPasskeyVerifier(counter: 5));
+    $signIn->options(7, 'flow', $this->party, $asked);
+
+    expect($signIn->confirm(7, (string) $this->answer, 'flow', $this->party, $answered))->toBe($taken)
+        ->and($verifier->answers)->toHaveCount($taken ? 1 : 0);
+})->with([
+    'a change, confirmed' => [PasskeyChallenges::CONFIRM, PasskeyChallenges::CONFIRM, true],
+    'a change, as a sign-on' => [PasskeyChallenges::CONFIRM, PasskeyChallenges::SIGN_IN, false],
+    'a sign-on, as a change' => [PasskeyChallenges::SIGN_IN, PasskeyChallenges::CONFIRM, false],
+]);
+
+it('issues the challenge for what it is asked', function (): void {
+    ($this->signInWith)(new ScriptedPasskeyVerifier)->options(7, 'flow', $this->party, PasskeyChallenges::CONFIRM);
+
+    expect($this->store->passkeyChallenge(7))->toStartWith('confirm:'.hash('sha256', 'flow').':');
+});
