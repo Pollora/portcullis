@@ -385,7 +385,9 @@ phone.
 
 An account of a required role without one is walked through the setup at sign-in:
 scan a QR code, confirm with a code, keep the recovery codes. It can choose
-*Later* until the grace period ends. Anyone signed in can also set it up, renew
+*Later* until the grace period ends; then its sessions opened with the password
+alone end, including those opened before its role was required, and the next
+sign-in leads to the setup. Anyone signed in can also set it up, renew
 the recovery codes or turn it off (unless their role requires it) on
 `wp-login.php?action=portcullis_security`, linked from the profile.
 

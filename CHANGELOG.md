@@ -6,6 +6,13 @@
 
 - `passkey` is now the name of a built-in method: an added method can no longer take it.
 
+### Security
+
+- A session opened with the password alone now ends once its account must set a
+  second factor up and can no longer put it off: when a role becomes required,
+  or when the grace period of a session opened with "later" is over. Signing in
+  again leads to the setup. Application passwords are not affected.
+
 ## [2.3.1] - 2026-12-09
 
 ### Fixed
