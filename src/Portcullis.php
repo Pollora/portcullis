@@ -25,6 +25,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\HiddenLoginRouter;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginPage;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginThrottleGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginUrlRewriter;
+use Pollora\Portcullis\Adapter\In\WordPress\OpenSessionGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorForm;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
@@ -306,6 +307,7 @@ final class Portcullis
         $browsers = new TrustedBrowsers($factors, $policy, $clock);
 
         (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers))->register();
+        (new OpenSessionGuard($requirement, $registrar))->register();
         (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod))->register();
         (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod))->register();
     }
