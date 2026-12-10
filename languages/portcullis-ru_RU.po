@@ -206,6 +206,9 @@ msgstr "У вас ещё нет второго фактора. Сначала н
 msgid "This lowers the protection of the site: confirm it is you."
 msgstr "Это снижает защиту сайта: подтвердите, что это вы."
 
+msgid "This takes over the second factors of other accounts: confirm it is you."
+msgstr "Это переносит вторые факторы других учётных записей: подтвердите, что это вы."
+
 msgid "That is not right. Nothing was saved."
 msgstr "Неверно. Ничего не сохранено."
 

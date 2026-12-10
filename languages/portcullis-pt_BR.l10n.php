@@ -69,6 +69,7 @@ return [
         'A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one.' => 'Basta uma senha para fazer login. Ative a segunda etapa, configure o seu segundo fator e depois escolha quem precisa ter um.',
         'You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.' => 'Você ainda não tem um segundo fator. Configure o seu primeiro: só depois é possível exigi-lo para a sua própria função.',
         'This lowers the protection of the site: confirm it is you.' => 'Isto reduz a proteção do site: confirme que é você.',
+        'This takes over the second factors of other accounts: confirm it is you.' => 'Isto transfere os segundos fatores de outras contas: confirme que é você.',
         'That is not right. Nothing was saved.' => 'Isso não está correto. Nada foi salvo.',
         'Too many wrong answers. Wait before trying again.' => 'Muitas respostas erradas. Aguarde antes de tentar novamente.',
         'This setting is decided by the environment or the configuration file.' => 'Esta configuração é definida pelo ambiente ou pelo arquivo de configuração.',

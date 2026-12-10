@@ -69,6 +69,7 @@ return [
         'A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one.' => '目前仅凭密码即可登录。请开启第二步验证,设置您自己的第二验证因素,然后选择哪些人必须设置。',
         'You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.' => '您尚未设置第二验证因素。请先完成设置:之后才能对您自己的角色强制要求。',
         'This lowers the protection of the site: confirm it is you.' => '此操作会降低站点的防护级别:请确认是您本人。',
+        'This takes over the second factors of other accounts: confirm it is you.' => '此操作会接管其他账户的第二验证因素:请确认是您本人。',
         'That is not right. Nothing was saved.' => '输入不正确。未保存任何内容。',
         'Too many wrong answers. Wait before trying again.' => '错误次数过多。请稍候再试。',
         'This setting is decided by the environment or the configuration file.' => '此设置由环境变量或配置文件决定。',
