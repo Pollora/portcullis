@@ -386,7 +386,9 @@ phone.
 
 An account of a required role without one is walked through the setup at sign-in:
 scan a QR code, confirm with a code, keep the recovery codes. It can choose
-*Later* until the grace period ends. Anyone signed in can also set it up, renew
+*Later* until the grace period ends; then its sessions opened with the password
+alone end, including those opened before its role was required, and the next
+sign-in leads to the setup. Anyone signed in can also set it up, renew
 the recovery codes or turn it off (unless their role requires it) on
 `wp-login.php?action=portcullis_security`, linked from the profile.
 
@@ -561,7 +563,7 @@ wp portcullis install               # creates or upgrades the table, for deploym
 wp portcullis purge                 # deletes expired counters now
 wp portcullis 2fa status <user>     # what the account has set up
 wp portcullis 2fa unlock <user>     # lifts a hold after wrong codes
-wp portcullis 2fa reset <user>      # removes the second factor, and tells its owner
+wp portcullis 2fa reset <user>      # removes the second factor, ends its sessions, tells its owner
 ```
 
 `<user>` is an ID, a login or an email. `wp portcullis lockouts` lists the
@@ -624,7 +626,8 @@ wp plugin deactivate two-factor      # from then on, portcullis asks for the cod
 ```
 
 Without a terminal, **Settings › Secure login** proposes the same take-over once
-the second step is on, and says what to do next.
+the second step is on, asks for your password or your own code before doing it,
+and says what to do next.
 
 Sign in to check, then delete the plugin: that erases the keys it kept
 unencrypted. Deleting it **before** importing loses them.

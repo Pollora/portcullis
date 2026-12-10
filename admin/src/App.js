@@ -111,7 +111,7 @@ export default function App( { strings } ) {
 			) }
 
 			{ /* Read again when the second step is turned on or off. */ }
-			<Import key={ String( settings.enabled.value ) } strings={ strings } onImported={ () => apiFetch( { path: PATH } ).then( setView, fail ) } />
+			<Import key={ String( settings.enabled.value ) } strings={ strings } asked={ me.proof } onImported={ () => apiFetch( { path: PATH } ).then( setView, fail ) } />
 
 			<section className="portcullis-panel">
 				<h2>{ strings.settings }</h2>

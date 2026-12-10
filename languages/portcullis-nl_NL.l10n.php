@@ -69,6 +69,7 @@ return [
         'A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one.' => 'Alleen een wachtwoord is genoeg om in te loggen. Schakel de tweede stap in, stel je eigen tweede factor in en kies daarna wie er een moet hebben.',
         'You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.' => 'Je hebt nog geen tweede factor. Stel eerst de jouwe in: pas daarna kun je die verplichten voor je eigen rol.',
         'This lowers the protection of the site: confirm it is you.' => 'Dit verlaagt de beveiliging van de site: bevestig dat jij het bent.',
+        'This takes over the second factors of other accounts: confirm it is you.' => 'Dit neemt de tweede factoren van andere accounts over: bevestig dat jij het bent.',
         'That is not right. Nothing was saved.' => 'Dat klopt niet. Er is niets opgeslagen.',
         'Too many wrong answers. Wait before trying again.' => 'Te veel foute antwoorden. Wacht even voordat je het opnieuw probeert.',
         'This setting is decided by the environment or the configuration file.' => 'Deze instelling wordt bepaald door de omgeving of het configuratiebestand.',

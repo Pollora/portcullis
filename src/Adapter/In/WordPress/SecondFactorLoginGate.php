@@ -146,6 +146,8 @@ final class SecondFactorLoginGate
 
         // Only a code is spared, never a setup.
         if ($step === LoginStep::Code && $this->browsers->trusts($user->ID, $this->step->trustedToken($user->ID), $fingerprint)) {
+            SecondFactorSession::vouchFor($user->ID, $this->hooks);
+
             return $user;
         }
 
@@ -203,11 +205,13 @@ final class SecondFactorLoginGate
     }
 
     /**
-     * Nothing is owed by who already has a session, or by who another plugin protects.
+     * Nothing is owed by who signs in from a session opened after the second
+     * factor, or by who another plugin protects. A session opened with the
+     * password alone proves nothing more than the password does.
      */
     private function stepOwedBy(WP_User $user): LoginStep
     {
-        return get_current_user_id() === $user->ID || Account::protectedElsewhere($user)
+        return (get_current_user_id() === $user->ID && SecondFactorSession::isVouchedFor($user->ID)) || Account::protectedElsewhere($user)
             ? LoginStep::None
             : $this->requirement->atSignOn($user->ID, Account::roles($user));
     }

@@ -69,6 +69,7 @@ return [
         'A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one.' => 'Giriş yapmak için parola tek başına yeterli. İkinci adımı açın, kendi ikinci faktörünüzü kurun, ardından kimlerde olması gerektiğini seçin.',
         'You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.' => 'Henüz bir ikinci faktörünüz yok. Önce kendinizinkini kurun: kendi rolünüz için ancak ondan sonra zorunlu kılabilirsiniz.',
         'This lowers the protection of the site: confirm it is you.' => 'Bu, sitenin korumasını zayıflatır: siz olduğunuzu doğrulayın.',
+        'This takes over the second factors of other accounts: confirm it is you.' => 'Bu, diğer hesapların ikinci faktörlerini devralır: siz olduğunuzu doğrulayın.',
         'That is not right. Nothing was saved.' => 'Bu doğru değil. Hiçbir şey kaydedilmedi.',
         'Too many wrong answers. Wait before trying again.' => 'Çok fazla yanlış yanıt. Tekrar denemeden önce bekleyin.',
         'This setting is decided by the environment or the configuration file.' => 'Bu ayarı ortam değişkenleri veya yapılandırma dosyası belirliyor.',

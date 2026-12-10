@@ -3,6 +3,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: portcullis\n"
 
+msgid "That is not right. Nothing was saved."
+msgstr ""
+
+msgid "Too many wrong answers. Wait before trying again."
+msgstr ""
+
+msgid "This takes over the second factors of other accounts: confirm it is you."
+msgstr ""
+
 msgid "The Two Factor plugin holds second factors that can be taken over."
 msgstr ""
 
@@ -202,12 +211,6 @@ msgid "You have no second factor yet. Set yours up first: you can only require i
 msgstr ""
 
 msgid "This lowers the protection of the site: confirm it is you."
-msgstr ""
-
-msgid "That is not right. Nothing was saved."
-msgstr ""
-
-msgid "Too many wrong answers. Wait before trying again."
 msgstr ""
 
 msgid "This setting is decided by the environment or the configuration file."
