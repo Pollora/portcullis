@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-10
+
+### Added
+
+- Groundwork for passkeys: an account's passkeys can be stored next to its other
+  second factor (`Passkey`, `PasskeyStorePort`), an account with a passkey counts
+  as having a second factor, and a reset removes its passkeys. No screen adds or
+  uses a passkey yet: enrolment and sign-in come in a later version.
+
 ### Changed
 
 - `passkey` is now the name of a built-in method: an added method can no longer take it.
