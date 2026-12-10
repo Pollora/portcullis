@@ -30,6 +30,18 @@ final readonly class TwoFactorPolicy
     public const array METHODS = [self::TOTP, self::RECOVERY_CODES, self::EMAIL];
 
     /**
+     * Passkeys and security keys, added to the other second factor of an
+     * account. Offered when no setting names the methods, and the WebAuthn
+     * library is installed.
+     */
+    public const string PASSKEY = 'passkey';
+
+    /**
+     * Names no added method may take.
+     */
+    public const array BUILT_IN = [...self::METHODS, self::PASSKEY];
+
+    /**
      * What the name of a method added by a plugin or a theme looks like.
      */
     public const string METHOD_NAME = '/^[a-z0-9_-]{1,32}$/D';
@@ -41,6 +53,7 @@ final readonly class TwoFactorPolicy
      * @param  bool  $emailCode  Whether accounts may choose codes sent by email.
      * @param  int  $trustedDays  Days a browser can be spared the second step, 0 for never.
      * @param  list<string>  $addedMethods  Added methods accounts may choose, by identifier.
+     * @param  bool  $passkeys  Whether accounts may add passkeys.
      */
     public function __construct(
         public bool $enabled = false,
@@ -49,6 +62,7 @@ final readonly class TwoFactorPolicy
         public bool $emailCode = false,
         public int $trustedDays = 0,
         public array $addedMethods = [],
+        public bool $passkeys = false,
     ) {}
 
     /**
@@ -58,7 +72,7 @@ final readonly class TwoFactorPolicy
     {
         $built = $this->emailCode ? self::METHODS : [self::TOTP, self::RECOVERY_CODES];
 
-        return [...$built, ...$this->addedMethods];
+        return [...$built, ...($this->passkeys ? [self::PASSKEY] : []), ...$this->addedMethods];
     }
 
     /**

@@ -73,7 +73,7 @@ final class ChangeTwoFactorPolicy
             } elseif ($key === ResolveTwoFactorPolicy::METHODS) {
                 $save[$key] = $this->methods($value, [...$current->policy->addedMethods, ...$knownMethods]);
                 $email = in_array(TwoFactorPolicy::EMAIL, $save[$key], true);
-                $added = array_diff($save[$key], TwoFactorPolicy::METHODS);
+                $added = array_diff($save[$key], TwoFactorPolicy::BUILT_IN);
             } elseif ($key === ResolveTwoFactorPolicy::TRUSTED_DAYS) {
                 $trusted = $save[$key] = $this->days($value, TwoFactorPolicy::MAX_TRUSTED_DAYS, $key);
             } else {
@@ -150,7 +150,7 @@ final class ChangeTwoFactorPolicy
         $methods = [];
 
         foreach ($value as $method) {
-            if (! in_array($method, [...TwoFactorPolicy::METHODS, ...$added], true)) {
+            if (! in_array($method, [...TwoFactorPolicy::BUILT_IN, ...$added], true)) {
                 throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, ResolveTwoFactorPolicy::METHODS);
             }
 

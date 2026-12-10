@@ -98,7 +98,9 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
                 is_int($days) ? $days : TwoFactorPolicy::DEFAULT_GRACE_DAYS,
                 is_array($methods) && in_array(TwoFactorPolicy::EMAIL, $methods, true),
                 is_int($trusted) ? $trusted : 0,
-                is_array($methods) ? array_values(array_unique(array_diff($methods, TwoFactorPolicy::METHODS))) : [],
+                is_array($methods) ? array_values(array_unique(array_diff($methods, TwoFactorPolicy::BUILT_IN))) : [],
+                // Unless the methods are named, passkeys are offered as soon as they can be.
+                ! array_key_exists(self::METHODS, $values) || (is_array($methods) && in_array(TwoFactorPolicy::PASSKEY, $methods, true)),
             ),
             $sources[self::ENABLED] ?? SettingSource::Default,
             $sources[self::REQUIRED_ROLES] ?? SettingSource::Default,

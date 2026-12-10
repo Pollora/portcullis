@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * User meta and password hashing, with the behaviours of core the second factor
  * store relies on: values are unslashed on the way in, update_user_meta() only
- * changes a row still holding `$prev_value` (and ignores an empty one), and
+ * changes the rows still holding `$prev_value` (and ignores an empty one), and
  * delete_user_meta() says whether it removed anything.
  */
 
@@ -37,8 +37,12 @@ if (! function_exists('wp_cache_delete')) {
 }
 
 if (! function_exists('add_user_meta')) {
-    function add_user_meta(int $user_id, string $meta_key, string $meta_value, bool $unique = false): int
+    function add_user_meta(int $user_id, string $meta_key, string $meta_value, bool $unique = false): int|false
     {
+        if ($unique && (UserMeta::$rows[$user_id][$meta_key] ?? []) !== []) {
+            return false;
+        }
+
         UserMeta::$rows[$user_id][$meta_key][] = stripslashes($meta_value);
 
         return 1;
@@ -60,8 +64,15 @@ if (! function_exists('update_user_meta')) {
             $values = UserMeta::$rows[$user_id][$meta_key] ?? [];
         }
 
-        if (! empty($prev_value) && ! in_array($prev_value, $values, true)) {
-            return false;
+        if (! empty($prev_value)) {
+            if (! in_array($prev_value, $values, true)) {
+                return false;
+            }
+
+            // Only the rows holding the previous value change.
+            UserMeta::$rows[$user_id][$meta_key] = array_map(static fn (mixed $stored): mixed => $stored === $prev_value ? $value : $stored, $values);
+
+            return true;
         }
 
         if ($values === [$value]) {

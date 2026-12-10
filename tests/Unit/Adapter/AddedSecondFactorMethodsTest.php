@@ -51,7 +51,7 @@ it('refuses an identifier that is taken or malformed', function (string $id): vo
 
     expect((new FilteredSecondFactorMethods(new WordPressHookRegistrar))->all())->toBe([])
         ->and((string) file_get_contents($this->log))->toContain('second factor method ignored: its identifier is invalid or taken');
-})->with(['', 'totp', 'email', 'recovery_codes', 'SMS', 'with space', "sms\n", str_repeat('a', 33)]);
+})->with(['', 'totp', 'email', 'recovery_codes', 'passkey', 'SMS', 'with space', "sms\n", str_repeat('a', 33)]);
 
 it('ignores what is not a list', function (): void {
     add_filter('pollora/portcullis/second_factor_methods', fn (): string => 'oops');

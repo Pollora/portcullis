@@ -105,7 +105,7 @@ it('shows the value and the origin of each setting, locked when the deployment d
         'enabled' => ['value' => true, 'locked' => true, 'from' => 'Set in config/pollora/portcullis.php'],
         'require_roles' => ['value' => [], 'locked' => false, 'from' => 'Default value'],
         'grace_days' => ['value' => 3, 'locked' => false, 'from' => 'Saved from this screen'],
-        'methods' => ['value' => ['totp', 'recovery_codes'], 'locked' => false, 'from' => 'Default value'],
+        'methods' => ['value' => ['totp', 'recovery_codes', 'passkey'], 'locked' => false, 'from' => 'Default value'],
         'trusted_devices_days' => ['value' => 0, 'locked' => false, 'from' => 'Default value'],
     ])
         ->and($data['roles'])->toBe([['slug' => 'administrator', 'name' => 'Administrator'], ['slug' => 'editor', 'name' => 'Editor']])
@@ -384,7 +384,7 @@ it('counts accounts without loading them', function (): void {
         ->and($directory->count(['administrator']))->toBe(2)
         ->and($directory->count(['administrator'], true))->toBe(1)
         ->and(Admin::$userQueries[0])->toBe(['role__in' => ['administrator'], 'fields' => 'ID', 'number' => 1, 'count_total' => true])
-        ->and(Admin::$userQueries[2]['meta_query'])->toBe(['relation' => 'AND', ['key' => '_portcullis_totp_secret', 'compare' => 'NOT EXISTS'], ['key' => '_portcullis_email_factor', 'compare' => 'NOT EXISTS'], ['key' => '_portcullis_method', 'compare' => 'NOT EXISTS']]);
+        ->and(Admin::$userQueries[2]['meta_query'])->toBe(['relation' => 'AND', ['key' => '_portcullis_totp_secret', 'compare' => 'NOT EXISTS'], ['key' => '_portcullis_email_factor', 'compare' => 'NOT EXISTS'], ['key' => '_portcullis_method', 'compare' => 'NOT EXISTS'], ['key' => '_portcullis_passkey', 'compare' => 'NOT EXISTS']]);
 });
 
 it('says whether the second step is on when there is nobody to count', function (bool $enabled, string $title): void {

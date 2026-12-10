@@ -52,7 +52,7 @@ final class FilteredSecondFactorMethods implements SecondFactorMethodsPort
             return null;
         }
 
-        if (preg_match(TwoFactorPolicy::METHOD_NAME, $id) !== 1 || in_array($id, TwoFactorPolicy::METHODS, true)) {
+        if (preg_match(TwoFactorPolicy::METHOD_NAME, $id) !== 1 || in_array($id, TwoFactorPolicy::BUILT_IN, true)) {
             error_log('[portcullis] second factor method ignored: its identifier is invalid or taken');
 
             return null;

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\Out\WordPress;
 
+use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Port\Out\EmailSendLockPort;
+use Pollora\Portcullis\Port\Out\PasskeyStorePort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use wpdb;
 
@@ -16,7 +18,7 @@ use wpdb;
  * holds the expected value: the update carries the previous value in its WHERE
  * clause, and a deletion reports whether it removed anything.
  */
-final class UserMetaSecondFactorStore implements EmailSendLockPort, SecondFactorStorePort
+final class UserMetaSecondFactorStore implements EmailSendLockPort, PasskeyStorePort, SecondFactorStorePort
 {
     public const string SECRET = '_portcullis_totp_secret';
 
@@ -46,6 +48,16 @@ final class UserMetaSecondFactorStore implements EmailSendLockPort, SecondFactor
      * Identifier of the added method.
      */
     public const string METHOD = '_portcullis_method';
+
+    /**
+     * One row per passkey, in JSON, so that each can be changed on its own.
+     */
+    public const string PASSKEY = '_portcullis_passkey';
+
+    /**
+     * Handle authenticators know the account by, base64url.
+     */
+    public const string PASSKEY_USER = '_portcullis_passkey_user';
 
     /**
      * Fingerprint of the password, then `hash:since` for each browser.
@@ -87,7 +99,8 @@ final class UserMetaSecondFactorStore implements EmailSendLockPort, SecondFactor
 
     public function hasSecondFactor(int $userId): bool
     {
-        return $this->totpSecret($userId) !== null || $this->usesEmail($userId) || $this->method($userId) !== null;
+        return $this->totpSecret($userId) !== null || $this->usesEmail($userId) || $this->method($userId) !== null
+            || $this->passkeys($userId) !== [];
     }
 
     public function usesEmail(int $userId): bool
@@ -280,6 +293,141 @@ final class UserMetaSecondFactorStore implements EmailSendLockPort, SecondFactor
         delete_user_meta($userId, self::SECRET);
         delete_user_meta($userId, self::LAST_STEP);
         delete_user_meta($userId, self::RECOVERY_CODE);
+        delete_user_meta($userId, self::PASSKEY);
+        delete_user_meta($userId, self::PASSKEY_USER);
+    }
+
+    public function passkeys(int $userId): array
+    {
+        return array_values(array_map(static fn (array $row): Passkey => $row[1], $this->passkeyRows($userId)));
+    }
+
+    public function passkeyUserHandle(int $userId): string
+    {
+        $handle = $this->firstPasskeyUserHandle($userId);
+
+        if ($handle !== null) {
+            return $handle;
+        }
+
+        add_user_meta($userId, self::PASSKEY_USER, Passkey::encode(random_bytes(32)), true);
+
+        // Two requests may both have added one: every later read agrees on the first.
+        return $this->firstPasskeyUserHandle($userId) ?? throw StorageException::query('The passkey handle of the account could not be saved.');
+    }
+
+    public function addPasskey(int $userId, Passkey $passkey): bool
+    {
+        if (array_key_exists(Passkey::encode($passkey->id), $this->passkeyRows($userId))) {
+            return false;
+        }
+
+        // WordPress unslashes what it is given.
+        return add_user_meta($userId, self::PASSKEY, wp_slash($this->passkeyJson($passkey))) !== false;
+    }
+
+    public function removePasskey(int $userId, string $id): bool
+    {
+        $row = $this->passkeyRows($userId)[Passkey::encode($id)] ?? null;
+
+        return $row !== null && delete_user_meta($userId, self::PASSKEY, wp_slash($row[0]));
+    }
+
+    public function replacePasskey(int $userId, Passkey $was, Passkey $now): bool
+    {
+        $row = $this->passkeyRows($userId)[Passkey::encode($was->id)] ?? null;
+
+        if ($row === null || $was->id !== $now->id || $this->passkeyJson($row[1]) !== $this->passkeyJson($was)) {
+            return false;
+        }
+
+        // The row is matched on its whole value: a change made meanwhile leaves it unmatched.
+        return update_user_meta($userId, self::PASSKEY, wp_slash($this->passkeyJson($now)), $row[0]) !== false;
+    }
+
+    /**
+     * The rows that hold a passkey, by encoded identifier, each with its value as stored.
+     *
+     * @return array<string, array{string, Passkey}>
+     */
+    private function passkeyRows(int $userId): array
+    {
+        $values = get_user_meta($userId, self::PASSKEY, false);
+        $rows = [];
+
+        foreach (is_array($values) ? $values : [] as $value) {
+            $passkey = is_string($value) ? $this->passkeyFrom($value) : null;
+
+            if ($passkey instanceof Passkey) {
+                $rows[Passkey::encode($passkey->id)] ??= [$value, $passkey];
+            }
+        }
+
+        return $rows;
+    }
+
+    private function passkeyJson(Passkey $passkey): string
+    {
+        return (string) json_encode([
+            'id' => Passkey::encode($passkey->id),
+            'key' => Passkey::encode($passkey->publicKey),
+            'counter' => $passkey->counter,
+            'rp' => $passkey->rpId,
+            'name' => $passkey->name,
+            'created' => $passkey->createdAt,
+            'used' => $passkey->usedAt,
+            'transports' => $passkey->transports,
+            'aaguid' => $passkey->aaguid,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * A passkey read back, `null` for a row that does not hold one.
+     */
+    private function passkeyFrom(string $json): ?Passkey
+    {
+        $row = json_decode($json, true);
+
+        if (! is_array($row)) {
+            return null;
+        }
+
+        $id = is_string($row['id'] ?? null) ? Passkey::decode($row['id']) : null;
+        $key = is_string($row['key'] ?? null) ? Passkey::decode($row['key']) : null;
+        $transports = $row['transports'] ?? [];
+
+        if ($id === null || $id === '' || $key === null || $key === '' || ! is_int($row['counter'] ?? null) || ! is_string($row['rp'] ?? null)
+            || ! is_string($row['name'] ?? null) || ! is_int($row['created'] ?? null) || ! is_array($transports)
+        ) {
+            return null;
+        }
+
+        return new Passkey(
+            $id,
+            $key,
+            $row['counter'],
+            $row['rp'],
+            $row['name'],
+            $row['created'],
+            is_int($row['used'] ?? null) ? $row['used'] : null,
+            array_values(array_filter($transports, is_string(...))),
+            is_string($row['aaguid'] ?? null) ? $row['aaguid'] : '',
+        );
+    }
+
+    private function firstPasskeyUserHandle(int $userId): ?string
+    {
+        $values = get_user_meta($userId, self::PASSKEY_USER, false);
+
+        foreach (is_array($values) ? $values : [] as $value) {
+            $handle = is_string($value) ? Passkey::decode($value) : null;
+
+            if ($handle !== null && strlen($handle) === 32) {
+                return $handle;
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -20,8 +20,8 @@ interface SecondFactorMethod
 {
     /**
      * Kept with each account that uses the method: it must not change. Lower
-     * case letters, digits, `_` and `-`, 32 at most; `totp`, `email` and
-     * `recovery_codes` are taken.
+     * case letters, digits, `_` and `-`, 32 at most; `totp`, `email`,
+     * `recovery_codes` and `passkey` are taken.
      */
     public function id(): string;
 
