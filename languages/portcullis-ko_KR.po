@@ -707,3 +707,18 @@ msgstr "패스키가 추가되었습니다"
 
 msgid "A new passkey can now confirm your sign-ins."
 msgstr "이제 새 패스키로 로그인을 확인할 수 있습니다."
+
+msgid "No passkey was used. Try again, or type a code."
+msgstr "사용된 패스키가 없습니다. 다시 시도하거나 코드를 입력하세요."
+
+msgid "This browser cannot use passkeys. Type a code instead."
+msgstr "이 브라우저는 패스키를 사용할 수 없습니다. 대신 코드를 입력하세요."
+
+msgid "Use a passkey"
+msgstr "패스키 사용"
+
+msgid "The passkey could not be checked. Please try again."
+msgstr "패스키를 확인할 수 없습니다. 다시 시도하세요."
+
+msgid "That passkey could not be verified. Try again, or type a code."
+msgstr "해당 패스키를 검증할 수 없습니다. 다시 시도하거나 코드를 입력하세요."

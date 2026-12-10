@@ -238,5 +238,10 @@ return [
         'That passkey was already removed.' => 'Quella passkey era già stata rimossa.',
         'A passkey was added' => 'È stata aggiunta una passkey',
         'A new passkey can now confirm your sign-ins.' => 'Una nuova passkey può ora confermare i tuoi accessi.',
+        'No passkey was used. Try again, or type a code.' => 'Non è stata usata nessuna passkey. Riprova o digita un codice.',
+        'This browser cannot use passkeys. Type a code instead.' => 'Questo browser non può usare le passkey. Digita invece un codice.',
+        'Use a passkey' => 'Usa una passkey',
+        'The passkey could not be checked. Please try again.' => 'Non è stato possibile controllare la passkey. Riprova.',
+        'That passkey could not be verified. Try again, or type a code.' => 'Non è stato possibile verificare questa passkey. Riprova o digita un codice.',
     ],
 ];

@@ -238,5 +238,10 @@ return [
         'That passkey was already removed.' => 'そのパスキーはすでに削除されています。',
         'A passkey was added' => 'パスキーが追加されました',
         'A new passkey can now confirm your sign-ins.' => '新しいパスキーでサインインを確認できるようになりました。',
+        'No passkey was used. Try again, or type a code.' => 'パスキーは使用されませんでした。もう一度試すか、コードを入力してください。',
+        'This browser cannot use passkeys. Type a code instead.' => 'このブラウザーではパスキーを使用できません。代わりにコードを入力してください。',
+        'Use a passkey' => 'パスキーを使用',
+        'The passkey could not be checked. Please try again.' => 'パスキーを確認できませんでした。もう一度お試しください。',
+        'That passkey could not be verified. Try again, or type a code.' => 'そのパスキーを検証できませんでした。もう一度試すか、コードを入力してください。',
     ],
 ];

@@ -10,16 +10,20 @@ use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\SignInWithPasskey;
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
 use Pollora\Portcullis\Domain\Model\LoginStep;
 use Pollora\Portcullis\Domain\Model\OtpauthUri;
+use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
 use Pollora\Portcullis\Domain\Model\PendingLogin;
 use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
+use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\LoginStepPort;
+use Pollora\Portcullis\Port\Out\PasskeyRelyingPartyPort;
 use Pollora\Portcullis\Port\Out\SecondFactorMethod;
 use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
@@ -54,6 +58,8 @@ final class SecondFactorScreen
         private readonly TrustedBrowsers $browsers,
         private readonly SecondFactorMethodsPort $methods,
         private readonly EnrolMethod $enrolMethod,
+        private readonly ?SignInWithPasskey $passkeys = null,
+        private readonly ?PasskeyRelyingPartyPort $relyingParty = null,
     ) {}
 
     public function register(): void
@@ -128,7 +134,15 @@ final class SecondFactorScreen
         // Not after a recovery code, a sign of a lost phone, nor in the overlay.
         $trustDays = $recovery || $login->interim ? 0 : $this->browsers->days();
 
-        if ($sent && $asked !== 'resend') {
+        $passkeys = $this->passkeys;
+        $party = $passkeys instanceof SignInWithPasskey ? $this->passkeyParty($passkeys) : null;
+
+        if ($sent && $asked === 'passkey') {
+            // Never read as a code: one answer, one attempt counted.
+            if ($passkeys instanceof SignInWithPasskey && $party instanceof PasskeyRelyingParty) {
+                $this->checkPasskey($user, $login, $token, $errors, $passkeys, $party, $trustDays > 0);
+            }
+        } elseif ($sent && $asked !== 'resend') {
             $this->check($user, $login, $token, $errors, $byEmail, $added !== null, $trustDays > 0);
         }
 
@@ -145,6 +159,14 @@ final class SecondFactorScreen
             $prompt = $method->prompt($user->ID, $asked === 'resend');
         }
 
+        $passkey = '';
+
+        // Not in the overlay of an expired session, nor once wrong answers put the account on hold.
+        if ($passkeys instanceof SignInWithPasskey && $party instanceof PasskeyRelyingParty && ! $recovery && ! $login->interim && ! $this->onHold($user->ID)) {
+            $options = $passkeys->options($user->ID, $token, $party);
+            $passkey = $options === null ? '' : $this->form->passkey($url, $proof, $options);
+        }
+
         $this->draw($this->form->render(
             $recovery ? $url.'&mode=recovery' : $url,
             // Nowhere to go back to when only a recovery code can be checked.
@@ -158,7 +180,73 @@ final class SecondFactorScreen
             $method?->label(),
             $prompt ?? '',
             $method?->canResend() === true,
+            $passkey,
         ), $errors, $login);
+    }
+
+    /**
+     * Whether wrong answers put the account on hold; taken as so when the
+     * attempts cannot be read, rather than issuing a challenge for nothing.
+     */
+    private function onHold(int $userId): bool
+    {
+        try {
+            return $this->verify->isLockedOut($userId);
+        } catch (RuntimeException) {
+            return true;
+        }
+    }
+
+    /**
+     * Where passkeys are offered: the site allows them, the library is there,
+     * and browsers accept this address.
+     */
+    private function passkeyParty(SignInWithPasskey $passkeys): ?PasskeyRelyingParty
+    {
+        if (! $this->requirement->offersPasskeys() || ! $passkeys->isAvailable()) {
+            return null;
+        }
+
+        return $this->relyingParty?->relyingParty();
+    }
+
+    /**
+     * Grants the session on a passkey of the account, and says why not otherwise.
+     */
+    private function checkPasskey(WP_User $user, PendingLogin $login, string $token, WP_Error $errors, SignInWithPasskey $passkeys, PasskeyRelyingParty $party, bool $mayTrust): void
+    {
+        $answer = $_POST['portcullis_passkey'] ?? null;
+        $answer = is_string($answer) ? wp_unslash($answer) : '';
+
+        try {
+            $outcome = $this->verify->counted($user->ID, static fn (): bool => $passkeys->confirm($user->ID, $answer, $token, $party));
+        } catch (RuntimeException $runtimeException) {
+            error_log('[portcullis] passkey not checked: '.$runtimeException->getMessage());
+            $errors->add('portcullis_unavailable', __('The passkey could not be checked. Please try again.', 'portcullis'));
+
+            return;
+        }
+
+        if ($outcome === SecondFactorOutcome::Passed) {
+            $this->report('pollora/portcullis/second_factor_passed', $user->ID, TwoFactorPolicy::PASSKEY);
+
+            if ($mayTrust && isset($_POST['portcullis_trust'])) {
+                $this->trustBrowser($user);
+            }
+
+            $this->session->grant($user, $login, $token, secondFactor: true);
+        }
+
+        $this->report('pollora/portcullis/second_factor_failed', $user->ID);
+
+        if ($outcome === SecondFactorOutcome::LockedOut) {
+            status_header(429);
+            $errors->add('portcullis_locked_out', __('Too many wrong codes. Wait 15 minutes before trying again.', 'portcullis'));
+
+            return;
+        }
+
+        $errors->add('portcullis_passkey_rejected', __('That passkey could not be verified. Try again, or type a code.', 'portcullis'));
     }
 
     /**

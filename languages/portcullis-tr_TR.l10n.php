@@ -238,5 +238,10 @@ return [
         'That passkey was already removed.' => 'Bu geçiş anahtarı zaten kaldırılmıştı.',
         'A passkey was added' => 'Bir geçiş anahtarı eklendi',
         'A new passkey can now confirm your sign-ins.' => 'Yeni bir geçiş anahtarı artık girişlerinizi onaylayabilir.',
+        'No passkey was used. Try again, or type a code.' => 'Hiçbir geçiş anahtarı kullanılmadı. Yeniden deneyin veya bir kod yazın.',
+        'This browser cannot use passkeys. Type a code instead.' => 'Bu tarayıcı geçiş anahtarlarını kullanamıyor. Bunun yerine bir kod yazın.',
+        'Use a passkey' => 'Geçiş anahtarı kullan',
+        'The passkey could not be checked. Please try again.' => 'Geçiş anahtarı kontrol edilemedi. Lütfen yeniden deneyin.',
+        'That passkey could not be verified. Try again, or type a code.' => 'Bu geçiş anahtarı doğrulanamadı. Yeniden deneyin veya bir kod yazın.',
     ],
 ];

@@ -11,7 +11,9 @@ use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
 use Pollora\Portcullis\Domain\Model\ImportOutcome;
+use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
+use Pollora\Portcullis\Port\Out\PasskeyStorePort;
 use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorMethod;
 use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
@@ -38,6 +40,7 @@ final class TwoFactorCommand
         private readonly SecondFactorEventsPort $events,
         private readonly SecondFactorMethodsPort $methods,
         private readonly ImportLegacyFactors $legacy,
+        private readonly ?PasskeyStorePort $passkeys = null,
     ) {}
 
     /**
@@ -83,6 +86,13 @@ final class TwoFactorCommand
 
         if ($method !== null) {
             WP_CLI::line('Added method:      '.$method.($this->methods->find($method) instanceof SecondFactorMethod ? '.' : ', not registered.'));
+        }
+
+        $keys = $this->passkeys?->passkeys($user->ID) ?? [];
+
+        if ($keys !== []) {
+            // The domain tells which keys work at this address.
+            WP_CLI::line(sprintf('Passkeys:          %d: %s.', count($keys), implode(', ', array_map(static fn (Passkey $key): string => $key->name.' ('.$key->rpId.')', $keys))));
         }
 
         WP_CLI::line(sprintf('Recovery codes:    %d left.', count($this->factors->recoveryCodeHashes($user->ID))));

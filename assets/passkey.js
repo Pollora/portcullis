@@ -98,6 +98,20 @@
         return out;
     }
 
+    // The box to trust this browser sits in the code form: its answer rides along.
+    function keepTrust() {
+        var trust = document.querySelector('#loginform input[name="portcullis_trust"]');
+
+        if (trust && trust.checked && !form.querySelector('input[name="portcullis_trust"]')) {
+            var copy = document.createElement('input');
+
+            copy.type = 'hidden';
+            copy.name = 'portcullis_trust';
+            copy.value = '1';
+            form.appendChild(copy);
+        }
+    }
+
     function ask() {
         var publicKey = Object.assign({}, options, { challenge: bytes(options.challenge) });
 
@@ -115,10 +129,11 @@
 
         asked.then(function (credential) {
             field.value = JSON.stringify(answer(credential));
+            keepTrust();
             form.submit();
         }, function (error) {
             button.disabled = false;
-            say(error && error.name === 'InvalidStateError' ? 'known' : 'cancelled');
+            say(creating && error && error.name === 'InvalidStateError' ? 'known' : 'cancelled');
         });
     }
 

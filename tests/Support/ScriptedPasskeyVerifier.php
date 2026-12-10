@@ -21,8 +21,9 @@ final class ScriptedPasskeyVerifier implements PasskeyVerifierPort
 
     /**
      * @param  Passkey|null  $created  What registering yields.
+     * @param  int|null  $counter  What verifying an assertion yields.
      */
-    public function __construct(public ?Passkey $created = null, public bool $available = true) {}
+    public function __construct(public ?Passkey $created = null, public bool $available = true, public ?int $counter = null) {}
 
     public function isAvailable(): bool
     {
@@ -39,6 +40,9 @@ final class ScriptedPasskeyVerifier implements PasskeyVerifierPort
 
     public function verify(string $answer, PasskeyCeremony $ceremony, Passkey $key, string $userHandle): ?int
     {
-        return null;
+        $this->ceremonies[] = $ceremony;
+        $this->answers[] = $answer;
+
+        return $this->counter;
     }
 }

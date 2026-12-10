@@ -720,3 +720,18 @@ msgstr "Bir geçiş anahtarı eklendi"
 
 msgid "A new passkey can now confirm your sign-ins."
 msgstr "Yeni bir geçiş anahtarı artık girişlerinizi onaylayabilir."
+
+msgid "No passkey was used. Try again, or type a code."
+msgstr "Hiçbir geçiş anahtarı kullanılmadı. Yeniden deneyin veya bir kod yazın."
+
+msgid "This browser cannot use passkeys. Type a code instead."
+msgstr "Bu tarayıcı geçiş anahtarlarını kullanamıyor. Bunun yerine bir kod yazın."
+
+msgid "Use a passkey"
+msgstr "Geçiş anahtarı kullan"
+
+msgid "The passkey could not be checked. Please try again."
+msgstr "Geçiş anahtarı kontrol edilemedi. Lütfen yeniden deneyin."
+
+msgid "That passkey could not be verified. Try again, or type a code."
+msgstr "Bu geçiş anahtarı doğrulanamadı. Yeniden deneyin veya bir kod yazın."

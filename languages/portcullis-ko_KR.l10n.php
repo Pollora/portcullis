@@ -238,5 +238,10 @@ return [
         'That passkey was already removed.' => '그 패스키는 이미 삭제되었습니다.',
         'A passkey was added' => '패스키가 추가되었습니다',
         'A new passkey can now confirm your sign-ins.' => '이제 새 패스키로 로그인을 확인할 수 있습니다.',
+        'No passkey was used. Try again, or type a code.' => '사용된 패스키가 없습니다. 다시 시도하거나 코드를 입력하세요.',
+        'This browser cannot use passkeys. Type a code instead.' => '이 브라우저는 패스키를 사용할 수 없습니다. 대신 코드를 입력하세요.',
+        'Use a passkey' => '패스키 사용',
+        'The passkey could not be checked. Please try again.' => '패스키를 확인할 수 없습니다. 다시 시도하세요.',
+        'That passkey could not be verified. Try again, or type a code.' => '해당 패스키를 검증할 수 없습니다. 다시 시도하거나 코드를 입력하세요.',
     ],
 ];

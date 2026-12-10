@@ -720,3 +720,18 @@ msgstr "Er is een passkey toegevoegd"
 
 msgid "A new passkey can now confirm your sign-ins."
 msgstr "Een nieuwe passkey kan nu je aanmeldingen bevestigen."
+
+msgid "No passkey was used. Try again, or type a code."
+msgstr "Er is geen passkey gebruikt. Probeer het opnieuw of typ een code."
+
+msgid "This browser cannot use passkeys. Type a code instead."
+msgstr "Deze browser kan geen passkeys gebruiken. Typ in plaats daarvan een code."
+
+msgid "Use a passkey"
+msgstr "Een passkey gebruiken"
+
+msgid "The passkey could not be checked. Please try again."
+msgstr "De passkey kon niet worden gecontroleerd. Probeer het opnieuw."
+
+msgid "That passkey could not be verified. Try again, or type a code."
+msgstr "Die passkey kon niet worden geverifieerd. Probeer het opnieuw of typ een code."

@@ -238,5 +238,10 @@ return [
         'That passkey was already removed.' => '该通行密钥已被移除。',
         'A passkey was added' => '已添加通行密钥',
         'A new passkey can now confirm your sign-ins.' => '新的通行密钥现在可以确认您的登录。',
+        'No passkey was used. Try again, or type a code.' => '未使用任何通行密钥。请重试，或输入验证码。',
+        'This browser cannot use passkeys. Type a code instead.' => '此浏览器无法使用通行密钥。请改为输入验证码。',
+        'Use a passkey' => '使用通行密钥',
+        'The passkey could not be checked. Please try again.' => '无法检查通行密钥。请重试。',
+        'That passkey could not be verified. Try again, or type a code.' => '无法验证该通行密钥。请重试，或输入验证码。',
     ],
 ];

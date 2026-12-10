@@ -238,5 +238,10 @@ return [
         'That passkey was already removed.' => 'Die passkey was al verwijderd.',
         'A passkey was added' => 'Er is een passkey toegevoegd',
         'A new passkey can now confirm your sign-ins.' => 'Een nieuwe passkey kan nu je aanmeldingen bevestigen.',
+        'No passkey was used. Try again, or type a code.' => 'Er is geen passkey gebruikt. Probeer het opnieuw of typ een code.',
+        'This browser cannot use passkeys. Type a code instead.' => 'Deze browser kan geen passkeys gebruiken. Typ in plaats daarvan een code.',
+        'Use a passkey' => 'Een passkey gebruiken',
+        'The passkey could not be checked. Please try again.' => 'De passkey kon niet worden gecontroleerd. Probeer het opnieuw.',
+        'That passkey could not be verified. Try again, or type a code.' => 'Die passkey kon niet worden geverifieerd. Probeer het opnieuw of typ een code.',
     ],
 ];
