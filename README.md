@@ -540,7 +540,7 @@ wp portcullis install               # creates or upgrades the table, for deploym
 wp portcullis purge                 # deletes expired counters now
 wp portcullis 2fa status <user>     # what the account has set up
 wp portcullis 2fa unlock <user>     # lifts a hold after wrong codes
-wp portcullis 2fa reset <user>      # removes the second factor, and tells its owner
+wp portcullis 2fa reset <user>      # removes the second factor, ends its sessions, tells its owner
 ```
 
 `<user>` is an ID, a login or an email. `wp portcullis lockouts` lists the

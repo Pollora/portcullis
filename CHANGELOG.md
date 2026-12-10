@@ -12,6 +12,8 @@
   second factor up and can no longer put it off: when a role becomes required,
   or when the grace period of a session opened with "later" is over. Signing in
   again leads to the setup. Application passwords are not affected.
+- `wp portcullis 2fa reset <user>` now ends the sessions of the account, as it
+  already forgot its trusted browsers.
 - Typing the password again while signed in no longer skips the second step
   unless the current session was itself opened after the second factor (or by a
   trusted browser). A session opened with the password alone, such as one from
