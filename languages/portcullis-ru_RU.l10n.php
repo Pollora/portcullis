@@ -69,6 +69,7 @@ return [
         'A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one.' => 'Для входа достаточно одного пароля. Включите второй шаг, настройте свой второй фактор, а затем выберите, кому он обязателен.',
         'You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.' => 'У вас ещё нет второго фактора. Сначала настройте свой: только после этого его можно сделать обязательным для вашей роли.',
         'This lowers the protection of the site: confirm it is you.' => 'Это снижает защиту сайта: подтвердите, что это вы.',
+        'This takes over the second factors of other accounts: confirm it is you.' => 'Это переносит вторые факторы других учётных записей: подтвердите, что это вы.',
         'That is not right. Nothing was saved.' => 'Неверно. Ничего не сохранено.',
         'Too many wrong answers. Wait before trying again.' => 'Слишком много неверных ответов. Подождите перед следующей попыткой.',
         'This setting is decided by the environment or the configuration file.' => 'Эта настройка задаётся окружением или файлом конфигурации.',

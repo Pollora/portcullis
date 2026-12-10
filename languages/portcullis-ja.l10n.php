@@ -69,6 +69,7 @@ return [
         'A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one.' => 'パスワードだけでログインできる状態です。オンにしてご自身の第2要素を設定してから、必須にする対象を選んでください。',
         'You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.' => '第2要素がまだ設定されていません。先にご自身の設定を行ってください。ご自身のロールに必須化できるのは、その後です。',
         'This lowers the protection of the site: confirm it is you.' => 'この変更はサイトの保護を弱めます。ご本人であることを確認してください。',
+        'This takes over the second factors of other accounts: confirm it is you.' => '他のアカウントの第2要素を引き継ぎます。ご本人であることを確認してください。',
         'That is not right. Nothing was saved.' => '入力内容が正しくありません。何も保存されませんでした。',
         'Too many wrong answers. Wait before trying again.' => '誤った入力が多すぎます。しばらく待ってから再度お試しください。',
         'This setting is decided by the environment or the configuration file.' => 'この設定は、環境変数または設定ファイルで決められています。',

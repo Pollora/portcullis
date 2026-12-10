@@ -200,6 +200,9 @@ msgstr "Henüz bir ikinci faktörünüz yok. Önce kendinizinkini kurun: kendi r
 msgid "This lowers the protection of the site: confirm it is you."
 msgstr "Bu, sitenin korumasını zayıflatır: siz olduğunuzu doğrulayın."
 
+msgid "This takes over the second factors of other accounts: confirm it is you."
+msgstr "Bu, diğer hesapların ikinci faktörlerini devralır: siz olduğunuzu doğrulayın."
+
 msgid "That is not right. Nothing was saved."
 msgstr "Bu doğru değil. Hiçbir şey kaydedilmedi."
 

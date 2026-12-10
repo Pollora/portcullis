@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Pollora\Portcullis\Adapter\In\WordPress\EnrolmentForms;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginPage;
+use Pollora\Portcullis\Adapter\In\WordPress\OpenSessionGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorForm;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
@@ -75,6 +76,8 @@ beforeEach(function (): void {
     $this->browsers = $browsers;
     $this->gate = new SecondFactorLoginGate($requirement, $this->pending, $this->step, $this->clock, $hooks, $browsers);
     $this->gate->register();
+    $this->guard = new OpenSessionGuard($requirement, $hooks);
+    $this->guard->register();
     // The next sign-on is another request: a gate holding nothing yet.
     $this->nextRequest = function () use ($requirement, $browsers, $hooks): void {
         unset(Wp::$hooks['authenticate']);
@@ -189,10 +192,102 @@ it('leaves the sign-on alone', function (Closure $arrange): void {
             return $user;
         }, 20);
     }],
-    'for the user already signed in' => [function (): void {
-        Login::$currentUser = 7;
+    'for the user already signed in with their second factor' => [function (): void {
+        signedInWith(['portcullis_second_factor' => true]);
     }],
 ]);
+
+/**
+ * The request carries a session of account 7, holding what was attached to it.
+ *
+ * @param  array<string, mixed>  $session
+ */
+function signedInWith(array $session): void
+{
+    Login::$currentUser = 7;
+    Login::$sessions = ['token-of-this-session'];
+    Login::$sessionData = ['token-of-this-session' => $session];
+}
+
+it('asks the second step of who is signed in without having passed it', function (Closure $arrange): void {
+    $arrange();
+
+    signOn($this->user, remember: true);
+
+    expect(Login::$cookies)->toBe([])
+        ->and($this->step->cookie)->not->toBeNull();
+})->with([
+    'with the password alone' => [function (): void {
+        signedInWith([]);
+    }],
+    'with a mark that is not the one' => [function (): void {
+        signedInWith(['portcullis_second_factor' => 'yes']);
+    }],
+    'with a session that no longer exists' => [function (): void {
+        signedInWith(['portcullis_second_factor' => true]);
+        Login::$sessionToken = 'another-token';
+    }],
+]);
+
+it('asks for the setup a signed-in account owes, rather than renewing its session', function (): void {
+    mustEnrol($this->user, $this->factors, '0');
+    signedInWith([]);
+
+    signOn($this->user, remember: true);
+
+    expect(Login::$cookies)->toBe([])
+        ->and(wizard($this->step, ''))->toContain('Protect your account');
+});
+
+it('marks the session opened after the second factor, and only that one', function (): void {
+    signOn($this->user);
+    codeScreen(Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)), (string) $this->step->cookie);
+    wp_set_auth_cookie(8);
+
+    expect(Login::$sessionData)->toBe(['session-1' => ['portcullis_second_factor' => true], 'session-2' => []]);
+
+    // Signing in again from that session asks nothing more.
+    Login::$sessionToken = 'session-1';
+    ($this->nextRequest)();
+    signOn($this->user, remember: true);
+
+    expect(Login::$cookies)->toContain([7, true])->and(Login::$sessions)->toHaveCount(3);
+});
+
+it('marks the session a trusted browser opens', function (): void {
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+    signOnAndTrust($this->user, $this->step, Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)));
+    $this->clock->advance(86400);
+    ($this->nextRequest)();
+    Login::$sessions = [];
+    Login::$sessionData = [];
+
+    signOn($this->user);
+
+    expect(Login::$sessionData)->toBe(['session-1' => ['portcullis_second_factor' => true]]);
+});
+
+it('marks the session opened once a second factor is set up', function (): void {
+    mustEnrol($this->user, $this->factors, '0');
+    signOn($this->user);
+    wizard($this->step, 'start');
+    wizard($this->step, 'confirm', Totp::codeAt($this->enrol->key(7, (string) $this->step->cookie), intdiv($this->clock->now(), 30)));
+
+    wizard($this->step, 'finish');
+
+    expect(Login::$currentUser)->toBe(7)
+        ->and(Login::$sessionData)->toBe(['session-1' => ['portcullis_second_factor' => true]]);
+});
+
+it('does not mark the session of an account that put its setup off', function (): void {
+    mustEnrol($this->user, $this->factors);
+    signOn($this->user);
+
+    wizard($this->step, 'later');
+
+    expect(Login::$currentUser)->toBe(7)
+        ->and(Login::$sessionData)->toBe(['session-1' => []]);
+});
 
 it('ignores a session being read again, without a password', function (): void {
     signOn($this->user, password: '');
@@ -522,6 +617,111 @@ it('lets a script sign in during the grace, not after', function (string $graceD
 
     expect(apply_filters('authenticate', $this->user, 'ada', 'correct horse') instanceof WP_User)->toBe($accepted);
 })->with([['14', true], ['0', false]]);
+
+/**
+ * A later request carrying the session cookie: core accepts the cookie, then
+ * asks who the current user is.
+ */
+function requestWithCookie(int $userId): mixed
+{
+    cookieAccepted($userId);
+
+    return apply_filters('determine_current_user', $userId);
+}
+
+function cookieAccepted(int $userId): void
+{
+    do_action('auth_cookie_valid', ['username' => 'ada', 'token' => 'session-1'], Wp::$usersById[$userId] ?? new WP_User($userId));
+}
+
+it('ends a password-only session once its account must set a second factor up', function (): void {
+    $this->factors->forget(7);
+    $this->user->roles = ['administrator'];
+    signOn($this->user);
+    expect(Login::$sessions)->toBe(['session-1']);
+
+    mustEnrol($this->user, $this->factors, '0');
+
+    expect(requestWithCookie(7))->toBe(0)
+        ->and(Login::$sessions)->toBe([]);
+
+    // Signing in again leads to the setup.
+    ($this->nextRequest)();
+    signOn($this->user);
+
+    expect(Login::$cookies)->toBe([[7, false]])
+        ->and($this->step->cookie)->not->toBeNull()
+        ->and(wizard($this->step, ''))->toContain('Protect your account');
+});
+
+it('ends a session put off with "later" once the grace is over', function (): void {
+    mustEnrol($this->user, $this->factors);
+    signOn($this->user);
+    wizard($this->step, 'later');
+    expect(Login::$currentUser)->toBe(7);
+
+    $this->clock->advance(14 * 86400 - 1);
+    expect(requestWithCookie(7))->toBe(7)->and(Login::$sessions)->not->toBe([]);
+
+    $this->clock->advance(1);
+    expect(requestWithCookie(7))->toBe(0)->and(Login::$sessions)->toBe([]);
+});
+
+it('starts the grace of an account first met through its session', function (): void {
+    $this->factors->forget(7);
+    signOn($this->user);
+    mustEnrol($this->user, $this->factors);
+
+    expect(requestWithCookie(7))->toBe(7)
+        ->and($this->factors->graceStartedAt(7))->toBe($this->clock->now());
+
+    $this->clock->advance(14 * 86400);
+
+    expect(requestWithCookie(7))->toBe(0);
+});
+
+it('leaves a session alone', function (Closure $arrange, mixed $found = 7): void {
+    mustEnrol($this->user, $this->factors, '0');
+    Login::$sessions = ['session-1'];
+    $arrange->call($this);
+
+    expect(apply_filters('determine_current_user', $found))->toBe($found)
+        ->and(Login::$sessions)->toBe(['session-1']);
+})->with([
+    'of an account with a second factor' => [function (): void {
+        (new ActivateTotp($this->factors, new SodiumSecretCipher(LOGIN_SECRET), $this->clock))->activate(7, $this->secret, Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)));
+        cookieAccepted(7);
+    }],
+    'of an account that may still put the setup off' => [function (): void {
+        $_ENV['PORTCULLIS_2FA_GRACE_DAYS'] = '14';
+        cookieAccepted(7);
+    }],
+    'of an account no role requires a second factor of' => [function (): void {
+        $this->user->roles = ['subscriber'];
+        cookieAccepted(7);
+    }],
+    'when two-factor authentication is switched off' => [function (): void {
+        $_ENV['PORTCULLIS_2FA'] = 'false';
+        cookieAccepted(7);
+    }],
+    'not opened by a session cookie, such as an application password' => [function (): void {}],
+    'of another account than the cookie' => [function (): void {
+        do_action('auth_cookie_valid', ['token' => 'session-1'], new WP_User(8, 'bob'));
+    }],
+    'whose cookie names no account' => [function (): void {
+        do_action('auth_cookie_valid', ['token' => 'session-1'], null);
+    }],
+    'of an account that no longer exists' => [function (): void {
+        cookieAccepted(7);
+        unset(Wp::$usersById[7]);
+    }],
+    'when nobody is signed in' => [function (): void {
+        cookieAccepted(7);
+    }, 0],
+    'when nobody was found yet' => [function (): void {
+        cookieAccepted(7);
+    }, false],
+]);
 
 it('sets the app up before opening the session', function (): void {
     mustEnrol($this->user, $this->factors, '0');
@@ -1703,5 +1903,24 @@ it('hooks each step where it can neither be preceded nor miss an argument', func
         ['set_auth_cookie', 'destroyHeldSession', 10, 6],
         ['send_auth_cookies', 'holdCookies', PHP_INT_MAX, 4],
         ['wp_login', 'askForCode', 2, 2],
+    ]);
+});
+
+it('checks an open session after the validators of core', function (): void {
+    $registered = [];
+
+    foreach (Wp::$hooks as $hook => $priorities) {
+        foreach ($priorities as $priority => $callbacks) {
+            foreach ($callbacks as [$callback, $arguments]) {
+                if (is_array($callback) && $callback[0] === $this->guard) {
+                    $registered[] = [$hook, $callback[1], $priority, $arguments];
+                }
+            }
+        }
+    }
+
+    expect($registered)->toEqualCanonicalizing([
+        ['auth_cookie_valid', 'noteCookie', 10, 2],
+        ['determine_current_user', 'endOverdueSession', 30, 1],
     ]);
 });
