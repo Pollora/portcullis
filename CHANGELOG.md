@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-10
+
 ### Changed
 
 - `passkey` is now the name of a built-in method: an added method can no longer take it.
