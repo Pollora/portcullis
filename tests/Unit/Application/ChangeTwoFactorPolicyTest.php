@@ -293,3 +293,12 @@ it('refuses a method nothing registers, unless it was already allowed', function
 
     expect($settings->saved)->toBe([['methods' => ['gone', 'sms']]]);
 });
+
+it('saves passkeys as a built-in method, without asking for a confirmation', function (): void {
+    $settings = new RememberingSettings(['enabled' => true, 'methods' => ['totp']]);
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings);
+
+    $change->change(['methods' => ['totp', 'passkey']], [], true, [], fn (): PolicyRefusal => PolicyRefusal::ConfirmationNeeded);
+
+    expect($settings->saved)->toBe([['methods' => ['totp', 'passkey']]]);
+});

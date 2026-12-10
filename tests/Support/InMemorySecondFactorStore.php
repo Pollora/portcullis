@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Tests\Support;
 
+use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Port\Out\EmailSendLockPort;
+use Pollora\Portcullis\Port\Out\PasskeyStorePort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 
 /**
  * Reference implementation of the second factor store.
  */
-final class InMemorySecondFactorStore implements EmailSendLockPort, SecondFactorStorePort
+final class InMemorySecondFactorStore implements EmailSendLockPort, PasskeyStorePort, SecondFactorStorePort
 {
     /** @var array<int, array{string, int}> */
     private array $totp = [];
@@ -36,6 +38,12 @@ final class InMemorySecondFactorStore implements EmailSendLockPort, SecondFactor
     /** @var array<int, true> */
     private array $sending = [];
 
+    /** @var array<int, array<string, Passkey>> */
+    private array $passkeys = [];
+
+    /** @var array<int, string> */
+    private array $handles = [];
+
     /** @var array<int, list<int>> */
     private array $emailSends = [];
 
@@ -58,7 +66,8 @@ final class InMemorySecondFactorStore implements EmailSendLockPort, SecondFactor
 
     public function hasSecondFactor(int $userId): bool
     {
-        return isset($this->totp[$userId]) || isset($this->email[$userId]) || isset($this->methods[$userId]);
+        return isset($this->totp[$userId]) || isset($this->email[$userId]) || isset($this->methods[$userId])
+            || ($this->passkeys[$userId] ?? []) !== [];
     }
 
     public function usesEmail(int $userId): bool
@@ -219,5 +228,49 @@ final class InMemorySecondFactorStore implements EmailSendLockPort, SecondFactor
         unset($this->candidates[$userId], $this->grace[$userId], $this->reminded[$userId]);
         unset($this->totp[$userId], $this->codes[$userId], $this->methods[$userId]);
         unset($this->email[$userId], $this->emailCodes[$userId], $this->emailSends[$userId], $this->trusted[$userId]);
+        unset($this->passkeys[$userId], $this->handles[$userId]);
+    }
+
+    public function passkeys(int $userId): array
+    {
+        return array_values($this->passkeys[$userId] ?? []);
+    }
+
+    public function passkeyUserHandle(int $userId): string
+    {
+        return $this->handles[$userId] ??= random_bytes(32);
+    }
+
+    public function addPasskey(int $userId, Passkey $passkey): bool
+    {
+        if (isset($this->passkeys[$userId][$passkey->id])) {
+            return false;
+        }
+
+        $this->passkeys[$userId][$passkey->id] = $passkey;
+
+        return true;
+    }
+
+    public function removePasskey(int $userId, string $id): bool
+    {
+        if (! isset($this->passkeys[$userId][$id])) {
+            return false;
+        }
+
+        unset($this->passkeys[$userId][$id]);
+
+        return true;
+    }
+
+    public function replacePasskey(int $userId, Passkey $was, Passkey $now): bool
+    {
+        if ($was->id !== $now->id || ($this->passkeys[$userId][$was->id] ?? null) != $was) {
+            return false;
+        }
+
+        $this->passkeys[$userId][$was->id] = $now;
+
+        return true;
     }
 }

@@ -6,6 +6,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\Account;
 use Pollora\Portcullis\Adapter\Out\WordPress\Network;
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressAccountDirectory;
+use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Tests\Support\Admin;
 use Pollora\Portcullis\Tests\Support\UserMeta;
 use Pollora\Portcullis\Tests\Support\Wp;
@@ -179,4 +180,13 @@ it('lists super administrators by login whatever its capitals, within the limit'
     member(6, 'Bob', [1 => 'administrator']);
 
     expect(array_column((new WordPressAccountDirectory(false))->unprotected(['administrator'], 2), 'login'))->toBe(['ada', 'Bob']);
+});
+
+it('counts an account protected by a passkey alone', function (): void {
+    network();
+    (new UserMetaSecondFactorStore)->addPasskey(2, new Passkey('id', 'key', 0, 'example.com', 'Key', 1));
+    $directory = new WordPressAccountDirectory(false);
+
+    expect($directory->count(['administrator'], true))->toBe(3)
+        ->and(array_column($directory->unprotected(['administrator'], 50), 'login'))->not->toContain('ada');
 });

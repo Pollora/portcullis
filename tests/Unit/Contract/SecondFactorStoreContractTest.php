@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
+use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
 use Pollora\Portcullis\Tests\Support\UserMeta;
 
 require_once __DIR__.'/../../Contract/SecondFactorStoreContract.php';
+require_once __DIR__.'/../../Contract/PasskeyStoreContract.php';
 
 if (is_string(getenv('PORTCULLIS_WP_LOAD')) && getenv('PORTCULLIS_WP_LOAD') !== '') {
     return;
@@ -18,6 +20,7 @@ dataset('second factor stores', [
 ]);
 
 secondFactorStoreContract('second factor stores');
+passkeyStoreContract('second factor stores');
 
 it('refuses a period another request used while this one was running', function (): void {
     $store = new UserMetaSecondFactorStore;
@@ -109,4 +112,42 @@ it('names the lock from the database, the prefix and the account', function (): 
     (new UserMetaSecondFactorStore)->lockEmailSend(7);
 
     expect($database->queries)->toBe(["SELECT GET_LOCK('{$name}', 0)"]);
+});
+
+it('skips a passkey row it cannot read', function (mixed $row): void {
+    UserMeta::$rows[1][UserMetaSecondFactorStore::PASSKEY] = [$row, '{"id":"aWQ","key":"a2V5","counter":0,"rp":"example.com","name":"Key","created":1,"used":null,"transports":["usb",3],"aaguid":""}'];
+    $store = new UserMetaSecondFactorStore;
+
+    expect(array_column($store->passkeys(1), 'name'))->toBe(['Key'])
+        ->and($store->passkeys(1)[0]->transports)->toBe(['usb']);
+})->with([
+    'not JSON' => ['nope'],
+    'not text' => [['id' => 'x']],
+    'no identifier' => ['{"key":"a2V5","counter":0,"rp":"x","name":"x","created":1}'],
+    'an empty identifier' => ['{"id":"","key":"a2V5","counter":0,"rp":"x","name":"x","created":1}'],
+    'an identifier that is not base64url' => ['{"id":"a+b","key":"a2V5","counter":0,"rp":"x","name":"x","created":1}'],
+    'no key' => ['{"id":"eA","key":"","counter":0,"rp":"x","name":"x","created":1}'],
+    'a counter in text' => ['{"id":"eA","key":"a2V5","counter":"0","rp":"x","name":"x","created":1}'],
+    'no domain' => ['{"id":"eA","key":"a2V5","counter":0,"name":"x","created":1}'],
+    'no name' => ['{"id":"eA","key":"a2V5","counter":0,"rp":"x","created":1}'],
+    'no date' => ['{"id":"eA","key":"a2V5","counter":0,"rp":"x","name":"x"}'],
+    'transports that are not a list' => ['{"id":"eA","key":"a2V5","counter":0,"rp":"x","name":"x","created":1,"transports":"usb"}'],
+]);
+
+it('keeps the first of two handles made at the same time', function (): void {
+    UserMeta::$rows[1][UserMetaSecondFactorStore::PASSKEY_USER] = ['short', Passkey::encode(str_repeat('a', 32)), Passkey::encode(str_repeat('b', 32))];
+
+    expect((new UserMetaSecondFactorStore)->passkeyUserHandle(1))->toBe(str_repeat('a', 32));
+});
+
+it('does not replace a key another request changed meanwhile', function (): void {
+    $store = new UserMetaSecondFactorStore;
+    $key = new Passkey('id', 'key', 1, 'example.com', 'Key', 1);
+    $store->addPasskey(1, $key);
+
+    UserMeta::$beforeUpdate = static function (): void {
+        UserMeta::$rows[1][UserMetaSecondFactorStore::PASSKEY] = ['changed'];
+    };
+
+    expect($store->replacePasskey(1, $key, $key->usedAt(2, 5)))->toBeFalse();
 });

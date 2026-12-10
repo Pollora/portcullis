@@ -7,6 +7,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 
 require_once __DIR__.'/bootstrap.php';
 require_once __DIR__.'/../Contract/SecondFactorStoreContract.php';
+require_once __DIR__.'/../Contract/PasskeyStoreContract.php';
 
 if (! defined('ABSPATH')) {
     it('needs a WordPress installation')->skip('Set PORTCULLIS_WP_LOAD to run the integration suite.');
@@ -27,6 +28,7 @@ dataset('real second factor stores', [
 ]);
 
 secondFactorStoreContract('real second factor stores');
+passkeyStoreContract('real second factor stores');
 
 it('verifies a recovery code with the hasher of WordPress', function (): void {
     $hasher = new WordPressRecoveryCodeHasher;

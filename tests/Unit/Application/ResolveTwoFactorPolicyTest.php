@@ -129,12 +129,22 @@ it('allows codes by email only when a layer lists them', function (mixed $writte
         ->and($resolved->methods)->toBe($written === null ? SettingSource::Default : SettingSource::File)
         ->and($resolved->ignored)->toBe([]);
 })->with([
-    'not written' => [null, false, ['totp', 'recovery_codes']],
+    'not written, passkeys included' => [null, false, ['totp', 'recovery_codes', 'passkey']],
     'the app alone' => [['totp'], false, ['totp', 'recovery_codes']],
     'nothing, the app stays' => [[], false, ['totp', 'recovery_codes']],
     'a list with email' => [['totp', 'email'], true, ['totp', 'recovery_codes', 'email']],
     'written with commas' => ['totp, recovery_codes, email', true, ['totp', 'recovery_codes', 'email']],
+    'passkeys named' => [['passkey', 'sms'], false, ['totp', 'recovery_codes', 'passkey', 'sms']],
 ]);
+
+it('offers passkeys only where the methods are not named, or name them', function (): void {
+    $named = (new ResolveTwoFactorPolicy([layer(SettingSource::File, ['methods' => 'passkey,email'])]))->resolve()->policy;
+
+    expect((new ResolveTwoFactorPolicy([]))->resolve()->policy->passkeys)->toBeTrue()
+        ->and($named->passkeys)->toBeTrue()
+        ->and($named->addedMethods)->toBe([])
+        ->and((new ResolveTwoFactorPolicy([layer(SettingSource::File, ['methods' => 'totp'])]))->resolve()->policy->passkeys)->toBeFalse();
+});
 
 it('ignores a list naming a method that does not exist', function (): void {
     $resolved = (new ResolveTwoFactorPolicy([
