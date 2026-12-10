@@ -12,6 +12,11 @@
   HTTPS. `PORTCULLIS_PASSKEY_DOMAIN` can name a parent domain for the keys.
 - The action `pollora/portcullis/second_factor_enabled` passes `passkey` when a
   passkey is added, and the owner of the account gets an email.
+- Signing in with a passkey: the code screen offers the passkeys of the account
+  next to the code field, which stays for browsers that cannot use them. Each
+  answer counts as an attempt, like a code, and a key whose counter does not go
+  up is refused. The action `pollora/portcullis/second_factor_passed` then
+  passes `passkey`.
 
 ### Changed
 

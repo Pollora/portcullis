@@ -93,6 +93,7 @@ use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\RewriteLoginUrl;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\SignInWithPasskey;
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\InvalidLoginSlugException;
@@ -309,11 +310,14 @@ final class Portcullis
         $browsers = new TrustedBrowsers($factors, $policy, $clock);
 
         (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers))->register();
-        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod))->register();
         // Cheap to build: the library behind the verifier loads on first use only.
-        $passkeys = new EnrolPasskey($factors, new LibraryPasskeyVerifier, new PasskeyChallenges($factors, $clock), $clock, $browsers, $events);
+        $passkeyVerifier = new LibraryPasskeyVerifier;
+        $challenges = new PasskeyChallenges($factors, $clock);
+        $relyingParty = new WordPressPasskeyRelyingParty;
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, new SignInWithPasskey($factors, $passkeyVerifier, $challenges, $clock), $relyingParty))->register();
+        $passkeys = new EnrolPasskey($factors, $passkeyVerifier, $challenges, $clock, $browsers, $events);
 
-        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $passkeys, new WordPressPasskeyRelyingParty))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $passkeys, $relyingParty))->register();
     }
 
     /**

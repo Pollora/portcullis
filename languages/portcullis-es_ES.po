@@ -717,3 +717,18 @@ msgstr "Se ha añadido una llave de acceso"
 
 msgid "A new passkey can now confirm your sign-ins."
 msgstr "Una nueva llave de acceso puede confirmar ahora tus inicios de sesión."
+
+msgid "No passkey was used. Try again, or type a code."
+msgstr "No se usó ninguna llave de acceso. Inténtalo de nuevo o escribe un código."
+
+msgid "This browser cannot use passkeys. Type a code instead."
+msgstr "Este navegador no puede usar llaves de acceso. Escribe un código en su lugar."
+
+msgid "Use a passkey"
+msgstr "Usar una llave de acceso"
+
+msgid "The passkey could not be checked. Please try again."
+msgstr "No se pudo comprobar la llave de acceso. Inténtalo de nuevo."
+
+msgid "That passkey could not be verified. Try again, or type a code."
+msgstr "No se pudo verificar esa llave de acceso. Inténtalo de nuevo o escribe un código."

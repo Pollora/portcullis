@@ -730,3 +730,18 @@ msgstr "Dodano klucz dostępu"
 
 msgid "A new passkey can now confirm your sign-ins."
 msgstr "Nowy klucz dostępu może teraz potwierdzać Twoje logowania."
+
+msgid "No passkey was used. Try again, or type a code."
+msgstr "Nie użyto żadnego klucza dostępu. Spróbuj ponownie lub wpisz kod."
+
+msgid "This browser cannot use passkeys. Type a code instead."
+msgstr "Ta przeglądarka nie potrafi używać kluczy dostępu. Wpisz kod."
+
+msgid "Use a passkey"
+msgstr "Użyj klucza dostępu"
+
+msgid "The passkey could not be checked. Please try again."
+msgstr "Nie udało się sprawdzić klucza dostępu. Spróbuj ponownie."
+
+msgid "That passkey could not be verified. Try again, or type a code."
+msgstr "Nie udało się zweryfikować tego klucza dostępu. Spróbuj ponownie lub wpisz kod."

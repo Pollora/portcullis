@@ -477,6 +477,15 @@ msgstr ""
 msgid "Sign in with another account"
 msgstr ""
 
+msgid "No passkey was used. Try again, or type a code."
+msgstr ""
+
+msgid "This browser cannot use passkeys. Type a code instead."
+msgstr ""
+
+msgid "Use a passkey"
+msgstr ""
+
 msgid "<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password."
 msgstr ""
 
@@ -486,10 +495,16 @@ msgstr ""
 msgid "Your second factor is not available on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
 msgstr ""
 
-msgid "The code could not be checked. Please try again."
+msgid "The passkey could not be checked. Please try again."
 msgstr ""
 
 msgid "Too many wrong codes. Wait 15 minutes before trying again."
+msgstr ""
+
+msgid "That passkey could not be verified. Try again, or type a code."
+msgstr ""
+
+msgid "The code could not be checked. Please try again."
 msgstr ""
 
 msgid "That code is not valid."

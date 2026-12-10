@@ -409,6 +409,12 @@ forgets the trusted browsers and emails the owner. The person is always
 verified by the authenticator, each challenge is kept on the server and answers
 once, and the origin and domain of every answer are checked.
 
+At sign-in, the code screen then offers a button to use one of them, next to the
+code field. A passkey answer counts against the same limit as wrong codes, and
+a key whose signature counter goes back (a sign that it was copied) is refused.
+The button is not offered in the overlay shown when a session expires in the
+admin, nor when a recovery code is asked for.
+
 They need `composer require web-auth/webauthn-lib` and a site served over HTTPS
 (or `localhost`); without either, nothing about them is shown. They are on when
 `PORTCULLIS_2FA_METHODS` is not set; when it is, add `passkey` to it. Keys belong
@@ -576,7 +582,7 @@ apart (`scope=second_factor user=12`).
 | `portcullis/account_listing_capability` | filter | Capability that keeps `/wp/v2/users` reachable. `edit_posts` by default. |
 | `portcullis/author_link` | filter | Where author links point once `PORTCULLIS_AUTHOR_ARCHIVES=false` closes the archives. Receives the home URL and the author ID. |
 | `pollora/portcullis/second_factor_enabled` | action | A second factor was set up. Receives the user ID and its kind: `totp`, `email` or `added`. |
-| `pollora/portcullis/second_factor_passed` | action | An account got through the second step. Receives the user ID and how: `totp`, `email`, `recovery_code` or the identifier of an added method. |
+| `pollora/portcullis/second_factor_passed` | action | An account got through the second step. Receives the user ID and how: `totp`, `email`, `passkey`, `recovery_code` or the identifier of an added method. |
 | `pollora/portcullis/second_factor_failed` | action | A code was refused at sign-in, by someone who knew the password. Receives the user ID. |
 | `pollora/portcullis/second_factor_disabled` | action | It was removed. Receives the user ID and whether an operator did it from the command line. |
 | `pollora/portcullis/second_factor_recovery_code_used` | action | Receives the user ID and the number of codes left. |

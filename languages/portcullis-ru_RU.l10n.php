@@ -237,5 +237,10 @@ return [
         'That passkey was already removed.' => 'Этот ключ доступа уже был удалён.',
         'A passkey was added' => 'Добавлен ключ доступа',
         'A new passkey can now confirm your sign-ins.' => 'Новый ключ доступа теперь может подтверждать ваши входы.',
+        'No passkey was used. Try again, or type a code.' => 'Ключ доступа не был использован. Попробуйте ещё раз или введите код.',
+        'This browser cannot use passkeys. Type a code instead.' => 'Этот браузер не умеет использовать ключи доступа. Введите код.',
+        'Use a passkey' => 'Использовать ключ доступа',
+        'The passkey could not be checked. Please try again.' => 'Не удалось проверить ключ доступа. Попробуйте ещё раз.',
+        'That passkey could not be verified. Try again, or type a code.' => 'Этот ключ доступа не прошёл проверку. Попробуйте ещё раз или введите код.',
     ],
 ];

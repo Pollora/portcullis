@@ -28,6 +28,7 @@ use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\SignInWithPasskey;
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
@@ -89,14 +90,16 @@ beforeEach(function (): void {
 
     $this->passkeyVerifier = new ScriptedPasskeyVerifier(new Passkey('credential', 'cose', 0, 'ignored', '', 0, null, ['internal']));
     $this->relyingParty = new FixedPasskeyRelyingParty;
-    $passkeys = new EnrolPasskey($this->factors, $this->passkeyVerifier, new PasskeyChallenges($this->factors, $this->clock), $this->clock, $browsers, $this->events);
+    $challenges = new PasskeyChallenges($this->factors, $this->clock);
+    $passkeys = new EnrolPasskey($this->factors, $this->passkeyVerifier, $challenges, $this->clock, $browsers, $this->events);
+    $signInWithPasskey = new SignInWithPasskey($this->factors, $this->passkeyVerifier, $challenges, $this->clock);
 
-    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers, $passkeys): SecondFactorScreen {
+    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers, $passkeys, $signInWithPasskey): SecondFactorScreen {
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
         $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
         (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $passkeys, $this->relyingParty))->register();
 
-        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])));
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $signInWithPasskey, $this->relyingParty);
     };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
@@ -1883,5 +1886,167 @@ describe('passkeys on the security screen', function (): void {
 
         security(['portcullis_do' => $remove, 'portcullis_code' => nextCode($this->clock, $this->secret)]);
         expect(shownErrors())->toBe(['portcullis_passkey_missing']);
+    });
+});
+
+/**
+ * Posts what the browser answered with a passkey, as the sign-on screen sends it.
+ *
+ * @param  array<string, string>  $more
+ */
+function passkeySignIn(FakeLoginStep $step, string $answer, array $more = []): string
+{
+    return post('portcullis_2fa', ['portcullis_proof' => hash_hmac('sha256', 'second-factor', (string) $step->cookie), 'portcullis_do' => 'passkey', 'portcullis_passkey' => wp_slash($answer)] + $more);
+}
+
+describe('passkeys at sign-on', function (): void {
+    beforeEach(function (): void {
+        $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+        $this->factors->addPasskey(7, $this->key = new Passkey('credential', 'cose', 2, 'example.test', 'Phone', 0, null, ['hybrid']));
+        $this->passkeyVerifier->counter = 3;
+        $this->answer = (string) json_encode(['rawId' => Passkey::encode('credential'), 'note' => "it's \\ fine"]);
+    });
+
+    it('offers the passkeys of the account next to the code field', function (): void {
+        signOn($this->user);
+
+        $screen = codeScreen();
+        preg_match('#<script type="application/json" id="portcullis_passkey_options">(.*?)</script>#', $screen, $found);
+        $options = json_decode($found[1] ?? '', true);
+
+        expect($screen)->toContain('data-ceremony="get"')->toContain('name="portcullis_code"')
+            ->and($options['rpId'] ?? null)->toBe('example.test')
+            ->and($options['allowCredentials'] ?? null)->toBe([['type' => 'public-key', 'id' => Passkey::encode('credential'), 'transports' => ['hybrid']]])
+            ->and($this->factors->passkeyChallenge(7))->toStartWith('sign-in:'.hash('sha256', (string) $this->step->cookie).':');
+    });
+
+    it('draws the button that signs with a passkey', function (): void {
+        $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+        signOn($this->user);
+
+        expect(preg_replace('/"challenge":"[A-Za-z0-9_-]+"/', '"challenge":"pinned"', pinned(codeScreen())))->toMatchSnapshot();
+    });
+
+    it('offers no passkey where it cannot be used', function (Closure $spoil): void {
+        $spoil->call($this);
+        signOn($this->user);
+
+        expect(codeScreen())->not->toContain('portcullis_passkey_form')
+            ->and($this->factors->passkeyChallenge(7))->toBeNull();
+    })->with([
+        'site browsers refuse them' => [function (): void {
+            $this->relyingParty->party = null;
+        }],
+        'library missing' => [function (): void {
+            $this->passkeyVerifier->available = false;
+        }],
+        'not among the allowed methods' => [function (): void {
+            $_ENV['PORTCULLIS_2FA_METHODS'] = 'totp';
+        }],
+        'no key for this address' => [function (): void {
+            $this->relyingParty->party = PasskeyRelyingParty::at('https://other.test/wp-login.php');
+        }],
+        'a recovery code asked for' => [function (): void {
+            $_GET = ['mode' => 'recovery'];
+        }],
+        'the overlay of an expired session' => [function (): void {
+            $_REQUEST = ['interim-login' => '1'];
+        }],
+    ]);
+
+    it('offers no passkey once wrong answers put the account on hold', function (): void {
+        signOn($this->user);
+
+        foreach (range(1, 6) as $ignored) {
+            codeScreen('abc', (string) $this->step->cookie);
+        }
+
+        expect(shownErrors())->toBe(['portcullis_locked_out'])
+            ->and(codeScreen())->not->toContain('portcullis_passkey_form');
+    });
+
+    it('opens the session on a passkey of the account, and says it was one', function (): void {
+        $heard = signInReports();
+        signOn($this->user);
+        codeScreen();
+        $this->clock->advance(10);
+
+        passkeySignIn($this->step, $this->answer);
+
+        expect(Login::$currentUser)->toBe(7)
+            ->and($this->passkeyVerifier->answers)->toBe([$this->answer])
+            ->and($this->passkeyVerifier->ceremonies[0]->origins)->toBe(['https://example.test'])
+            ->and($this->factors->passkeys(7))->toEqual([$this->key->usedAt(3, $this->clock->now())])
+            ->and($heard->getArrayCopy())->toBe([['passed', 7, 'passkey']])
+            ->and($this->step->trusted)->toBe([]);
+    });
+
+    it('trusts the browser when asked to', function (): void {
+        $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+        signOn($this->user);
+        codeScreen();
+
+        passkeySignIn($this->step, $this->answer, ['portcullis_trust' => '1']);
+
+        expect(Login::$currentUser)->toBe(7)
+            ->and($this->step->trusted[7][1] ?? null)->toBe($this->clock->now() + 30 * 86400);
+    });
+
+    it('counts each refused passkey once, as a wrong code', function (): void {
+        $heard = signInReports();
+        $this->passkeyVerifier->counter = null;
+        signOn($this->user);
+        codeScreen();
+
+        $refused = passkeySignIn($this->step, $this->answer);
+
+        expect(shownErrors())->toBe(['portcullis_passkey_rejected'])
+            ->and(Login::$currentUser)->toBe(0)
+            ->and($heard->getArrayCopy())->toBe([['failed', 7]])
+            ->and($refused)->toContain('portcullis_passkey_form');
+
+        foreach (range(1, 4) as $ignored) {
+            passkeySignIn($this->step, $this->answer);
+        }
+
+        expect(shownErrors())->toBe(['portcullis_passkey_rejected'])
+            ->and(Wp::$statuses)->toBe([]);
+
+        passkeySignIn($this->step, $this->answer);
+
+        expect(shownErrors())->toBe(['portcullis_locked_out'])
+            ->and(Wp::$statuses)->toBe([429])
+            ->and($this->passkeyVerifier->answers)->toHaveCount(5);
+    });
+
+    it('takes no passkey answer where passkeys are not offered, nor without the proof of the sign-on', function (): void {
+        signOn($this->user);
+        codeScreen();
+        $this->relyingParty->party = null;
+
+        passkeySignIn($this->step, $this->answer);
+        $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+        post('portcullis_2fa', ['portcullis_do' => 'passkey', 'portcullis_passkey' => $this->answer]);
+
+        expect(Login::$currentUser)->toBe(0)
+            ->and($this->passkeyVerifier->answers)->toBe([])
+            ->and(shownErrors())->toBe([]);
+    });
+
+    it('lets nobody in when the attempt cannot be counted', function (): void {
+        signOn($this->user);
+        unset(Wp::$hooks['login_form_portcullis_2fa']);
+        ($this->screenCountingIn)(new ExplodingAttemptStore)->register();
+        $log = (string) tempnam(sys_get_temp_dir(), 'portcullis');
+        $previous = ini_set('error_log', $log);
+
+        passkeySignIn($this->step, $this->answer);
+
+        expect(shownErrors())->toBe(['portcullis_unavailable'])
+            ->and(Login::$currentUser)->toBe(0)
+            ->and((string) file_get_contents($log))->toContain('passkey not checked');
+
+        ini_set('error_log', (string) $previous);
+        unlink($log);
     });
 });

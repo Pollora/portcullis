@@ -704,3 +704,18 @@ msgstr "パスキーが追加されました"
 
 msgid "A new passkey can now confirm your sign-ins."
 msgstr "新しいパスキーでサインインを確認できるようになりました。"
+
+msgid "No passkey was used. Try again, or type a code."
+msgstr "パスキーは使用されませんでした。もう一度試すか、コードを入力してください。"
+
+msgid "This browser cannot use passkeys. Type a code instead."
+msgstr "このブラウザーではパスキーを使用できません。代わりにコードを入力してください。"
+
+msgid "Use a passkey"
+msgstr "パスキーを使用"
+
+msgid "The passkey could not be checked. Please try again."
+msgstr "パスキーを確認できませんでした。もう一度お試しください。"
+
+msgid "That passkey could not be verified. Try again, or type a code."
+msgstr "そのパスキーを検証できませんでした。もう一度試すか、コードを入力してください。"

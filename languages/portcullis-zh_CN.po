@@ -704,3 +704,18 @@ msgstr "已添加通行密钥"
 
 msgid "A new passkey can now confirm your sign-ins."
 msgstr "新的通行密钥现在可以确认您的登录。"
+
+msgid "No passkey was used. Try again, or type a code."
+msgstr "未使用任何通行密钥。请重试，或输入验证码。"
+
+msgid "This browser cannot use passkeys. Type a code instead."
+msgstr "此浏览器无法使用通行密钥。请改为输入验证码。"
+
+msgid "Use a passkey"
+msgstr "使用通行密钥"
+
+msgid "The passkey could not be checked. Please try again."
+msgstr "无法检查通行密钥。请重试。"
+
+msgid "That passkey could not be verified. Try again, or type a code."
+msgstr "无法验证该通行密钥。请重试，或输入验证码。"

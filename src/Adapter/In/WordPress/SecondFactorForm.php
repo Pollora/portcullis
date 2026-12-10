@@ -13,6 +13,13 @@ namespace Pollora\Portcullis\Adapter\In\WordPress;
 final class SecondFactorForm
 {
     /**
+     * @param  string  $passkeyScript  Path of the script that asks the browser for a passkey.
+     */
+    public function __construct(
+        private readonly string $passkeyScript = __DIR__.'/../../../../assets/passkey.js',
+    ) {}
+
+    /**
      * @param  string  $action  URL the form posts to.
      * @param  string  $switchUrl  URL of the other kind of code.
      * @param  string  $restartUrl  URL of the password form.
@@ -24,8 +31,9 @@ final class SecondFactorForm
      * @param  string|null  $method  Name of the added method of the account, `null` for a built-in one.
      * @param  string  $prompt  What the added method asks to do.
      * @param  bool  $resends  Whether the added method can send again.
+     * @param  string  $passkey  What {@see self::passkey()} drew, to offer a passkey instead.
      */
-    public function render(string $action, ?string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site, ?string $emailedTo = null, int $trustDays = 0, ?string $method = null, string $prompt = '', bool $resends = false): string
+    public function render(string $action, ?string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site, ?string $emailedTo = null, int $trustDays = 0, ?string $method = null, string $prompt = '', bool $resends = false, string $passkey = ''): string
     {
         $byEmail = $emailedTo !== null && ! $recovery;
         $title = $recovery
@@ -81,7 +89,33 @@ final class SecondFactorForm
             .'<p class="submit"><input type="submit" class="button button-primary button-large" style="width:100%" value="'.esc_attr__('Verify', 'portcullis').'"></p>'
             .($byEmail || ($added && $resends) ? '<p><button type="submit" name="portcullis_do" value="resend" class="button button-large" style="width:100%;margin-top:8px" formnovalidate>'.esc_html__('Send a new code', 'portcullis').'</button></p>' : '')
             .'</form>'
+            .$passkey
             .'<p id="nav">'.($switchUrl === null ? '' : '<a href="'.esc_url($switchUrl).'">'.esc_html($switch).'</a><br>')
             .'<a href="'.esc_url($restartUrl).'">'.esc_html__('Sign in with another account', 'portcullis').'</a></p>';
+    }
+
+    /**
+     * A button that signs with a passkey of the account instead of typing a
+     * code. It shows once the script finds a browser able to; the code field
+     * stays for every other case.
+     *
+     * @param  string  $action  URL the form posts to.
+     * @param  string  $proof  Value tying the post to the pending sign-on.
+     * @param  array<string, mixed>  $options  What `navigator.credentials.get()` is given.
+     */
+    public function passkey(string $action, string $proof, array $options): string
+    {
+        return '<form id="portcullis_passkey_form" data-ceremony="get" action="'.esc_url($action).'" method="post" style="margin-top:16px">'
+            .'<input type="hidden" name="portcullis_proof" value="'.esc_attr($proof).'">'
+            .'<input type="hidden" name="portcullis_do" value="passkey">'
+            .'<input type="hidden" name="portcullis_passkey" value="">'
+            .'<p id="portcullis_passkey_status" role="status" hidden style="margin-bottom:8px"'
+            .' data-waiting="'.esc_attr__('Follow the instructions of your browser.', 'portcullis').'"'
+            .' data-cancelled="'.esc_attr__('No passkey was used. Try again, or type a code.', 'portcullis').'"'
+            .' data-unsupported="'.esc_attr__('This browser cannot use passkeys. Type a code instead.', 'portcullis').'"></p>'
+            .'<button type="button" id="portcullis_passkey_start" class="button button-large" style="width:100%" hidden>'.esc_html__('Use a passkey', 'portcullis').'</button>'
+            .'</form>'
+            .'<script type="application/json" id="portcullis_passkey_options">'.wp_json_encode($options, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES).'</script>'
+            .'<script>'.file_get_contents($this->passkeyScript).'</script>';
     }
 }

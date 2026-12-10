@@ -237,5 +237,10 @@ return [
         'That passkey was already removed.' => 'Essa chave de acesso já tinha sido removida.',
         'A passkey was added' => 'Uma chave de acesso foi adicionada',
         'A new passkey can now confirm your sign-ins.' => 'Uma nova chave de acesso agora pode confirmar seus logins.',
+        'No passkey was used. Try again, or type a code.' => 'Nenhuma chave de acesso foi usada. Tente novamente ou digite um código.',
+        'This browser cannot use passkeys. Type a code instead.' => 'Este navegador não consegue usar chaves de acesso. Digite um código.',
+        'Use a passkey' => 'Usar uma chave de acesso',
+        'The passkey could not be checked. Please try again.' => 'Não foi possível verificar a chave de acesso. Tente novamente.',
+        'That passkey could not be verified. Try again, or type a code.' => 'Não foi possível verificar essa chave de acesso. Tente novamente ou digite um código.',
     ],
 ];
