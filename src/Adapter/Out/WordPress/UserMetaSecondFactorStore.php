@@ -319,10 +319,7 @@ final class UserMetaSecondFactorStore implements EmailSendLockPort, PasskeyStore
     {
         // delete_metadata() reports whether its DELETE removed a row: of two
         // requests holding the same value, the second removes nothing.
-        $taken = delete_user_meta($userId, self::PASSKEY_CHALLENGE, wp_slash($challenge));
-        wp_cache_delete($userId, 'user_meta');
-
-        return $taken;
+        return delete_user_meta($userId, self::PASSKEY_CHALLENGE, wp_slash($challenge));
     }
 
     public function passkeys(int $userId): array

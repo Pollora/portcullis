@@ -63,24 +63,19 @@ final class PasskeyChallenges
      */
     public function take(int $userId, string $purpose, #[SensitiveParameter] string $flow): ?string
     {
-        $stored = $this->store->passkeyChallenge($userId);
+        $stored = $this->store->passkeyChallenge($userId) ?? '';
 
-        if ($stored === null) {
+        // purpose:sha256(flow):expiry:challenge, as issue() writes it.
+        if (preg_match('/^([a-z-]+):([0-9a-f]{64}):(\d+):([A-Za-z0-9_-]+)$/D', $stored, $part) !== 1
+            || $part[1] !== $purpose
+            || ! hash_equals(hash('sha256', $flow), $part[2])) {
             return null;
         }
 
-        [$issuedFor, $owner, $expires, $challenge] = explode(':', $stored, 4) + ['', '', '', ''];
-
-        if ($issuedFor !== $purpose || ! hash_equals(hash('sha256', $flow), $owner)) {
+        if (! $this->store->takePasskeyChallenge($userId, $stored) || (int) $part[3] < $this->clock->now()) {
             return null;
         }
 
-        if (! $this->store->takePasskeyChallenge($userId, $stored) || (int) $expires < $this->clock->now()) {
-            return null;
-        }
-
-        $bytes = Passkey::decode($challenge);
-
-        return $bytes === null || $bytes === '' ? null : $bytes;
+        return Passkey::decode($part[4]);
     }
 }

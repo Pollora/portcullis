@@ -33,10 +33,15 @@ final readonly class PasskeyRelyingParty
     public static function at(string $url, ?string $domain = null): ?self
     {
         $parts = parse_url($url);
-        $scheme = strtolower($parts['scheme'] ?? '');
-        $host = strtolower($parts['host'] ?? '');
 
-        if ($host === '' || filter_var(trim($host, '[]'), FILTER_VALIDATE_IP) !== false) {
+        if (! isset($parts['scheme'], $parts['host'])) {
+            return null;
+        }
+
+        $scheme = strtolower($parts['scheme']);
+        $host = strtolower($parts['host']);
+
+        if (filter_var(trim($host, '[]'), FILTER_VALIDATE_IP) !== false) {
             return null;
         }
 

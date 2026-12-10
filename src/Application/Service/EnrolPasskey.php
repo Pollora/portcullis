@@ -97,7 +97,7 @@ final class EnrolPasskey
         }
 
         $this->browsers->forget($userId);
-        $this->events->enabled($userId, false, TwoFactorPolicy::PASSKEY);
+        $this->events->enabled($userId, method: TwoFactorPolicy::PASSKEY);
 
         return PasskeyEnrolment::Added;
     }
@@ -118,6 +118,6 @@ final class EnrolPasskey
     {
         $bytes = Passkey::decode($id);
 
-        return $bytes !== null && $bytes !== '' && $this->passkeys->removePasskey($userId, $bytes);
+        return $bytes !== null && $this->passkeys->removePasskey($userId, $bytes);
     }
 }

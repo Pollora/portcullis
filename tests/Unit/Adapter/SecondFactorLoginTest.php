@@ -1835,6 +1835,40 @@ describe('passkeys on the security screen', function (): void {
         expect($this->passkeyVerifier->answers)->toBe([]);
     });
 
+    it('draws the passkeys of the account, and the page that creates one', function (): void {
+        Wp::$options['date_format'] = 'd/m/Y';
+        $this->user->display_name = 'Ada Lovelace';
+        $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Laptop', 86400, 172800));
+
+        expect(pinned(security()))->toMatchSnapshot();
+
+        $page = security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+        preg_match('#id="portcullis_passkey_options">(.*?)</script>#', $page, $found);
+        $options = json_decode($found[1] ?? '', true);
+        $page = (string) preg_replace(['/"challenge":"[A-Za-z0-9_-]+"/', '/"user":\{"id":"[A-Za-z0-9_-]+"/'], ['"challenge":"CHALLENGE"', '"user":{"id":"HANDLE"'], $page);
+
+        expect($options['user']['displayName'])->toBe('Ada Lovelace')
+            ->and($options['rp']['name'])->toBe('Bee & Co')
+            ->and(pinned($page))->toMatchSnapshot();
+    });
+
+    it('names the person by login when it has no display name', function (): void {
+        $this->user->display_name = '';
+
+        $page = security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        expect($page)->toContain('"displayName":"ada"');
+    });
+
+    it('checks an empty answer, and names the key by default, when the fields are missing', function (): void {
+        security(['portcullis_do' => 'passkey_add', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        security(['portcullis_do' => 'passkey_confirm']);
+
+        expect($this->passkeyVerifier->answers)->toBe([''])
+            ->and($this->factors->passkeys(7)[0]->name)->toBe('Passkey');
+    });
+
     it('asks for a code before removing a passkey', function (): void {
         $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Phone', 0));
         $remove = 'passkey_remove:'.Passkey::encode('one');

@@ -108,12 +108,13 @@ final class SecurityScreen
             $this->confirmApp($user);
         }
 
-        $party = $protected ? $this->passkeyParty() : null;
+        $passkeys = $this->passkeys;
+        $party = $protected && $passkeys instanceof EnrolPasskey ? $this->passkeyParty($passkeys) : null;
 
         // No mark: what allows the key in is the challenge this session was
         // given after a code, and which the answer spends.
-        if ($party instanceof PasskeyRelyingParty && $asked === 'passkey_confirm') {
-            $this->confirmPasskey($user, $party);
+        if ($passkeys instanceof EnrolPasskey && $party instanceof PasskeyRelyingParty && $asked === 'passkey_confirm') {
+            $this->confirmPasskey($user, $passkeys, $party);
         }
 
         if (! $protected) {
@@ -297,23 +298,23 @@ final class SecurityScreen
      * Where passkeys can be added: allowed, checkable, and a site browsers
      * offer them to; `null` otherwise.
      */
-    private function passkeyParty(): ?PasskeyRelyingParty
+    private function passkeyParty(EnrolPasskey $passkeys): ?PasskeyRelyingParty
     {
-        if (! $this->passkeys instanceof EnrolPasskey || ! $this->requirement->offersPasskeys() || ! $this->passkeys->isAvailable()) {
+        if (! $this->requirement->offersPasskeys() || ! $passkeys->isAvailable()) {
             return null;
         }
 
         return $this->relyingParty?->relyingParty();
     }
 
-    private function confirmPasskey(WP_User $user, PasskeyRelyingParty $party): never
+    private function confirmPasskey(WP_User $user, EnrolPasskey $passkeys, PasskeyRelyingParty $party): never
     {
         $errors = new WP_Error;
         // Slashed by WordPress, like every posted value.
         $answer = $_POST['portcullis_passkey'] ?? null;
         $name = $_POST['portcullis_passkey_name'] ?? null;
 
-        $outcome = $this->passkeys?->confirm(
+        $outcome = $passkeys->confirm(
             $user->ID,
             is_string($answer) ? wp_unslash($answer) : '',
             wp_get_session_token(),
@@ -325,7 +326,7 @@ final class SecurityScreen
         match ($outcome) {
             PasskeyEnrolment::Added => $errors->add('portcullis_passkey_added', __('The passkey was added. You can use it at your next sign-in.', 'portcullis'), 'message'),
             PasskeyEnrolment::AlreadyKnown => $errors->add('portcullis_passkey_known', __('This passkey is already on your account.', 'portcullis')),
-            default => $errors->add('portcullis_rejected', __('The passkey could not be added. Confirm with your second factor and try again.', 'portcullis')),
+            PasskeyEnrolment::Rejected => $errors->add('portcullis_rejected', __('The passkey could not be added. Confirm with your second factor and try again.', 'portcullis')),
         };
 
         if ($outcome === PasskeyEnrolment::Added) {
@@ -335,16 +336,16 @@ final class SecurityScreen
         $this->manage($user, '', $errors);
     }
 
-    private function addPasskey(WP_User $user, PasskeyRelyingParty $party): never
+    private function addPasskey(WP_User $user, EnrolPasskey $passkeys, PasskeyRelyingParty $party): never
     {
-        $options = $this->passkeys?->options(
+        $options = $passkeys->options(
             $user->ID,
             wp_get_session_token(),
             $party,
             wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES),
             $user->user_login,
             $user->display_name !== '' ? $user->display_name : $user->user_login,
-        ) ?? [];
+        );
 
         $this->draw($this->forms->passkey(self::url(), wp_nonce_field(self::ACTION, '_wpnonce', true, false), $options).$this->backLink($user));
     }
@@ -403,9 +404,11 @@ final class SecurityScreen
             $errors->add('portcullis_sent', esc_html($method->prompt($user->ID, true)), 'message');
         }
 
-        $party = $this->passkeyParty();
-        $removing = $party instanceof PasskeyRelyingParty && str_starts_with($asked, 'passkey_remove:') ? substr($asked, strlen('passkey_remove:')) : null;
-        $adding = $party instanceof PasskeyRelyingParty && $asked === 'passkey_add';
+        $passkeys = $this->passkeys;
+        $party = $passkeys instanceof EnrolPasskey ? $this->passkeyParty($passkeys) : null;
+        $passkeys = $party instanceof PasskeyRelyingParty ? $passkeys : null;
+        $removing = $passkeys instanceof EnrolPasskey && str_starts_with($asked, 'passkey_remove:') ? substr($asked, strlen('passkey_remove:')) : null;
+        $adding = $passkeys instanceof EnrolPasskey && $asked === 'passkey_add';
 
         if ($asked === 'codes' || $adding || $removing !== null || ($asked === 'disable' && ! $required) || ($asked === 'app' && ($byEmail || $added !== null))) {
             try {
@@ -424,11 +427,11 @@ final class SecurityScreen
                 }
 
                 if ($adding && $party instanceof PasskeyRelyingParty) {
-                    $this->addPasskey($user, $party);
+                    $this->addPasskey($user, $passkeys, $party);
                 }
 
-                if ($removing !== null) {
-                    $this->passkeys?->remove($user->ID, $removing) === true
+                if ($removing !== null && $passkeys instanceof EnrolPasskey) {
+                    $passkeys->remove($user->ID, $removing)
                         ? $errors->add('portcullis_passkey_removed', __('The passkey was removed.', 'portcullis'), 'message')
                         : $errors->add('portcullis_passkey_missing', __('That passkey was already removed.', 'portcullis'));
 
@@ -486,7 +489,7 @@ final class SecurityScreen
             .($required
                 ? '<p style="margin-top:12px">'.esc_html__('Your role requires two-factor authentication: it cannot be turned off.', 'portcullis').'</p>'
                 : $this->button('disable', __('Turn off', 'portcullis'), false))
-            .($party instanceof PasskeyRelyingParty ? $this->passkeyList($this->passkeys?->keys($user->ID) ?? []) : '')
+            .($passkeys instanceof EnrolPasskey ? $this->passkeyList($passkeys->keys($user->ID)) : '')
             // Last: Enter in the field submits the first button.
             .$forget,
         ).$this->backLink($user), $errors);
