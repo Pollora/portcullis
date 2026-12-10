@@ -18,6 +18,7 @@ use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
 use Pollora\Portcullis\Tests\Support\InMemorySlugProvider;
+use Pollora\Portcullis\Tests\Support\Login;
 use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 use Pollora\Portcullis\Tests\Support\Wp;
 
@@ -81,6 +82,22 @@ it('removes the second factor and lifts its lockout', function (): void {
         ->and($this->events->heard)->toBe([['disabled', 7, true]])
         ->and($attempts->lockedUntil([$subject], 100))->toBeNull()
         ->and(WP_CLI::$successes)->toBe(['Second factor of camille removed.']);
+});
+
+it('ends the sessions of the account whose second factor it removes', function (): void {
+    $this->factors->saveTotp(7, 'v1:sealed', 1);
+    Login::$sessions = ['session-1', 'session-2'];
+
+    twoFactorCommand($this->factors, $this->cipher)->reset(['camille']);
+
+    expect(Login::$sessions)->toBe([]);
+});
+
+it('ends no session when it does not know the user', function (): void {
+    Login::$sessions = ['session-1'];
+
+    expect(fn () => twoFactorCommand($this->factors, $this->cipher)->reset(['nobody']))->toThrow(CliHalt::class)
+        ->and(Login::$sessions)->toBe(['session-1']);
 });
 
 it('still removes the second factor when the counters cannot be reached', function (): void {

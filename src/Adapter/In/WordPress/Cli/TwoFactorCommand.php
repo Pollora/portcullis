@@ -19,6 +19,7 @@ use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use Pollora\Portcullis\Port\Out\SecretCipherPort;
 use RuntimeException;
 use WP_CLI;
+use WP_Session_Tokens;
 use WP_User;
 
 /**
@@ -132,6 +133,10 @@ final class TwoFactorCommand
     /**
      * Removes the second factor of an account, which then logs in with its password alone.
      *
+     * Its sessions end too, as its trusted browsers do: a reset answers a lost
+     * phone or a doubt about the account. Whoever wants a session again signs in,
+     * and is asked to set a second factor up when a role of the account requires one.
+     *
      * ## OPTIONS
      *
      * <user>
@@ -150,6 +155,7 @@ final class TwoFactorCommand
         $user = $this->user($args[0] ?? '');
 
         (new RemoveSecondFactor($this->factors, $this->events, $this->methods))->remove($user->ID, byOperator: true);
+        WP_Session_Tokens::get_instance($user->ID)->destroy_all();
 
         try {
             $this->clearAttempts($user->ID);
