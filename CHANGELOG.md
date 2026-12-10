@@ -8,6 +8,10 @@
 
 ### Security
 
+- A session opened with the password alone now ends once its account must set a
+  second factor up and can no longer put it off: when a role becomes required,
+  or when the grace period of a session opened with "later" is over. Signing in
+  again leads to the setup. Application passwords are not affected.
 - `wp portcullis 2fa reset <user>` now ends the sessions of the account, as it
   already forgot its trusted browsers.
 
