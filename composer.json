@@ -30,7 +30,11 @@
         "laravel/pint": "^1.18",
         "pestphp/pest": "^3.8",
         "phpstan/phpstan": "^2.1",
-        "pollora/harness": "^0.1.45"
+        "pollora/harness": "^0.1.45",
+        "web-auth/webauthn-lib": "^5.3"
+    },
+    "suggest": {
+        "web-auth/webauthn-lib": "Passkeys and security keys as a second factor (^5.3)."
     },
     "autoload": {
         "psr-4": {
