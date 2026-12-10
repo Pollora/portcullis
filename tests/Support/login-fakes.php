@@ -28,6 +28,14 @@ if (! class_exists('WP_Session_Tokens')) {
         {
             Login::$sessions = array_values(array_diff(Login::$sessions, [$token]));
         }
+
+        /**
+         * @return array<string, mixed>|null
+         */
+        public function get(string $token): ?array
+        {
+            return in_array($token, Login::$sessions, true) ? Login::$sessionData[$token] ?? [] : null;
+        }
     }
 }
 
@@ -36,6 +44,8 @@ if (! function_exists('wp_set_auth_cookie')) {
     {
         $token = 'session-'.(count(Login::$sessions) + 1);
         Login::$sessions[] = $token;
+        $session = apply_filters('attach_session_information', [], $user_id);
+        Login::$sessionData[$token] = is_array($session) ? $session : [];
         $expire = $remember ? 1_900_000_000 : 0;
 
         do_action('set_auth_cookie', 'cookie', $expire, $expire, $user_id, 'auth', $token);
@@ -190,7 +200,7 @@ if (! function_exists('wp_nonce_field')) {
 
     function wp_get_session_token(): string
     {
-        return 'token-of-this-session';
+        return Login::$sessionToken;
     }
 }
 

@@ -192,10 +192,102 @@ it('leaves the sign-on alone', function (Closure $arrange): void {
             return $user;
         }, 20);
     }],
-    'for the user already signed in' => [function (): void {
-        Login::$currentUser = 7;
+    'for the user already signed in with their second factor' => [function (): void {
+        signedInWith(['portcullis_second_factor' => true]);
     }],
 ]);
+
+/**
+ * The request carries a session of account 7, holding what was attached to it.
+ *
+ * @param  array<string, mixed>  $session
+ */
+function signedInWith(array $session): void
+{
+    Login::$currentUser = 7;
+    Login::$sessions = ['token-of-this-session'];
+    Login::$sessionData = ['token-of-this-session' => $session];
+}
+
+it('asks the second step of who is signed in without having passed it', function (Closure $arrange): void {
+    $arrange();
+
+    signOn($this->user, remember: true);
+
+    expect(Login::$cookies)->toBe([])
+        ->and($this->step->cookie)->not->toBeNull();
+})->with([
+    'with the password alone' => [function (): void {
+        signedInWith([]);
+    }],
+    'with a mark that is not the one' => [function (): void {
+        signedInWith(['portcullis_second_factor' => 'yes']);
+    }],
+    'with a session that no longer exists' => [function (): void {
+        signedInWith(['portcullis_second_factor' => true]);
+        Login::$sessionToken = 'another-token';
+    }],
+]);
+
+it('asks for the setup a signed-in account owes, rather than renewing its session', function (): void {
+    mustEnrol($this->user, $this->factors, '0');
+    signedInWith([]);
+
+    signOn($this->user, remember: true);
+
+    expect(Login::$cookies)->toBe([])
+        ->and(wizard($this->step, ''))->toContain('Protect your account');
+});
+
+it('marks the session opened after the second factor, and only that one', function (): void {
+    signOn($this->user);
+    codeScreen(Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)), (string) $this->step->cookie);
+    wp_set_auth_cookie(8);
+
+    expect(Login::$sessionData)->toBe(['session-1' => ['portcullis_second_factor' => true], 'session-2' => []]);
+
+    // Signing in again from that session asks nothing more.
+    Login::$sessionToken = 'session-1';
+    ($this->nextRequest)();
+    signOn($this->user, remember: true);
+
+    expect(Login::$cookies)->toContain([7, true])->and(Login::$sessions)->toHaveCount(3);
+});
+
+it('marks the session a trusted browser opens', function (): void {
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+    signOnAndTrust($this->user, $this->step, Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)));
+    $this->clock->advance(86400);
+    ($this->nextRequest)();
+    Login::$sessions = [];
+    Login::$sessionData = [];
+
+    signOn($this->user);
+
+    expect(Login::$sessionData)->toBe(['session-1' => ['portcullis_second_factor' => true]]);
+});
+
+it('marks the session opened once a second factor is set up', function (): void {
+    mustEnrol($this->user, $this->factors, '0');
+    signOn($this->user);
+    wizard($this->step, 'start');
+    wizard($this->step, 'confirm', Totp::codeAt($this->enrol->key(7, (string) $this->step->cookie), intdiv($this->clock->now(), 30)));
+
+    wizard($this->step, 'finish');
+
+    expect(Login::$currentUser)->toBe(7)
+        ->and(Login::$sessionData)->toBe(['session-1' => ['portcullis_second_factor' => true]]);
+});
+
+it('does not mark the session of an account that put its setup off', function (): void {
+    mustEnrol($this->user, $this->factors);
+    signOn($this->user);
+
+    wizard($this->step, 'later');
+
+    expect(Login::$currentUser)->toBe(7)
+        ->and(Login::$sessionData)->toBe(['session-1' => []]);
+});
 
 it('ignores a session being read again, without a password', function (): void {
     signOn($this->user, password: '');

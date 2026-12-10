@@ -21,6 +21,12 @@ final class Login
     /** @var list<string> Session tokens that still exist. */
     public static array $sessions = [];
 
+    /** @var array<string, array<string, mixed>> What `attach_session_information` stored with each session, by token. */
+    public static array $sessionData = [];
+
+    /** Token of the session the request carries. */
+    public static string $sessionToken = 'token-of-this-session';
+
     /** @var list<array{string, string, list<string>}> Screens drawn: title, message, error codes. */
     public static array $screens = [];
 
@@ -56,6 +62,8 @@ final class Login
         self::$referer = false;
         self::$cookies = [];
         self::$sessions = [];
+        self::$sessionData = [];
+        self::$sessionToken = 'token-of-this-session';
         self::$screens = [];
         self::$editors = [];
         self::$readers = [];
