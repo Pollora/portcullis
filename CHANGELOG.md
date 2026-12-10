@@ -6,6 +6,11 @@
 
 - `passkey` is now the name of a built-in method: an added method can no longer take it.
 
+### Security
+
+- `wp portcullis 2fa reset <user>` now ends the sessions of the account, as it
+  already forgot its trusted browsers.
+
 ## [2.3.1] - 2026-12-09
 
 ### Fixed
