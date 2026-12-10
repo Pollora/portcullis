@@ -242,5 +242,9 @@ return [
         'Use a passkey' => 'Passkey verwenden',
         'The passkey could not be checked. Please try again.' => 'Der Passkey konnte nicht geprüft werden. Bitte versuchen Sie es erneut.',
         'That passkey could not be verified. Try again, or type a code.' => 'Dieser Passkey konnte nicht bestätigt werden. Versuchen Sie es erneut oder geben Sie einen Code ein.',
+        'Allow passkeys' => 'Passkeys erlauben',
+        'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => 'Personen mit einem zweiten Faktor können Passkeys hinzufügen und ihre Anmeldung dann mit Fingerabdruck, Gesicht oder Geräte-PIN bestätigen.',
+        'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => 'Passkeys sind erlaubt, funktionieren aber erst, wenn die WebAuthn-Bibliothek installiert ist: composer require web-auth/webauthn-lib.',
+        'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => 'Passkeys sind erlaubt, aber Browser bieten sie nur einer Website an, die über HTTPS unter einem Domainnamen ausgeliefert wird.',
     ],
 ];

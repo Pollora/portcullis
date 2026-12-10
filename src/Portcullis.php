@@ -234,7 +234,7 @@ final class Portcullis
         HookRegistrarPort $registrar,
     ): void {
         $factors = new UserMetaSecondFactorStore;
-        $view = new SettingsView($policy, new WordPressAccountDirectory, $factors, $throttleSettings, $provider, new FilteredSecondFactorMethods($registrar));
+        $view = new SettingsView($policy, new WordPressAccountDirectory, $factors, $throttleSettings, $provider, new FilteredSecondFactorMethods($registrar), new LibraryPasskeyVerifier, new WordPressPasskeyRelyingParty);
         $store ??= self::defaultAttemptStore();
         $clock = new SystemClock;
         $events = new WordPressSecondFactorEvents($registrar);

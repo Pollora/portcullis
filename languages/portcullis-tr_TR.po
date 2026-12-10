@@ -732,3 +732,15 @@ msgstr "Geçiş anahtarı kontrol edilemedi. Lütfen yeniden deneyin."
 
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "Bu geçiş anahtarı doğrulanamadı. Yeniden deneyin veya bir kod yazın."
+
+msgid "Allow passkeys"
+msgstr "Geçiş anahtarlarına izin ver"
+
+msgid "People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN."
+msgstr "İkinci faktörü olan kişiler geçiş anahtarı ekleyebilir, ardından girişlerini parmak izi, yüz veya cihaz PIN’i ile onaylayabilir."
+
+msgid "Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "Geçiş anahtarlarına izin verildi, ancak WebAuthn kütüphanesi kurulana kadar çalışamazlar: composer require web-auth/webauthn-lib."
+
+msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
+msgstr "Geçiş anahtarlarına izin verildi, ancak tarayıcılar bunları yalnızca bir alan adı altında HTTPS ile sunulan sitelere önerir."

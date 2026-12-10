@@ -16,6 +16,7 @@ use Pollora\Portcullis\Domain\Exception\InvalidLoginSlugException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
 use Pollora\Portcullis\Domain\Model\IgnoredSetting;
 use Pollora\Portcullis\Domain\Model\LoginSlug;
+use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
 use Pollora\Portcullis\Domain\Model\PolicyRefusal;
 use Pollora\Portcullis\Domain\Model\ResolvedTwoFactorPolicy;
 use Pollora\Portcullis\Domain\Model\ScopePolicy;
@@ -24,6 +25,8 @@ use Pollora\Portcullis\Domain\Model\SubjectScope;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
 use Pollora\Portcullis\Port\Out\AccountDirectoryPort;
+use Pollora\Portcullis\Port\Out\PasskeyRelyingPartyPort;
+use Pollora\Portcullis\Port\Out\PasskeyVerifierPort;
 use Pollora\Portcullis\Port\Out\SecondFactorMethod;
 use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
@@ -46,6 +49,8 @@ final class SettingsView
         private readonly ThrottleSettingsPort $throttle,
         private readonly SlugProviderPort $slug,
         private readonly ?SecondFactorMethodsPort $methods = null,
+        private readonly ?PasskeyVerifierPort $passkeys = null,
+        private readonly ?PasskeyRelyingPartyPort $relyingParty = null,
     ) {}
 
     /**
@@ -66,6 +71,8 @@ final class SettingsView
             'graceHelp' => __('Counted from the first sign-in that asks for it. A change also applies to the accounts already counting down.', 'portcullis'),
             'email' => __('Also allow codes by email', 'portcullis'),
             'emailHelp' => __('Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it.', 'portcullis'),
+            'passkey' => __('Allow passkeys', 'portcullis'),
+            'passkeyHelp' => __('People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.', 'portcullis'),
             'addedHelp' => __('Added by a plugin or the theme. Accounts that already use it keep it.', 'portcullis'),
             'trusted' => __('Days a browser can be trusted', 'portcullis'),
             'trustedHelp' => __('Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in.', 'portcullis'),
@@ -307,6 +314,14 @@ final class SettingsView
         foreach (array_diff($resolved->policy->addedMethods, $this->registeredMethods()) as $unknown) {
             /* translators: %s: name of a second factor method */
             $notices[] = sprintf(__('The method %s is allowed, but nothing registers it.', 'portcullis'), $unknown);
+        }
+
+        $passkeys = $resolved->policy->enabled && $resolved->policy->passkeys;
+
+        if ($passkeys && $this->passkeys instanceof PasskeyVerifierPort && ! $this->passkeys->isAvailable()) {
+            $notices[] = __('Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.', 'portcullis');
+        } elseif ($passkeys && $this->relyingParty instanceof PasskeyRelyingPartyPort && ! $this->relyingParty->relyingParty() instanceof PasskeyRelyingParty) {
+            $notices[] = __('Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.', 'portcullis');
         }
 
         return array_values($notices);

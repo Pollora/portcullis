@@ -25,6 +25,7 @@ use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\InvalidThrottlePolicyException;
+use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Domain\Model\ThrottleSettings;
 use Pollora\Portcullis\Domain\Model\Totp;
@@ -32,6 +33,7 @@ use Pollora\Portcullis\Domain\Model\TotpSecret;
 use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
 use Pollora\Portcullis\Tests\Support\Admin;
 use Pollora\Portcullis\Tests\Support\FakeSecondFactorMethod;
+use Pollora\Portcullis\Tests\Support\FixedPasskeyRelyingParty;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySlugProvider;
@@ -39,6 +41,7 @@ use Pollora\Portcullis\Tests\Support\Login;
 use Pollora\Portcullis\Tests\Support\RecordingMailbox;
 use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 use Pollora\Portcullis\Tests\Support\ResponseSent;
+use Pollora\Portcullis\Tests\Support\ScriptedPasskeyVerifier;
 use Pollora\Portcullis\Tests\Support\Wp;
 
 if (is_string(getenv('PORTCULLIS_WP_LOAD')) && getenv('PORTCULLIS_WP_LOAD') !== '') {
@@ -704,6 +707,25 @@ it('only offers a recovery code to who lost the method of their account', functi
     (new UserMetaSecondFactorStore)->enableMethod(1, 'gone');
 
     expect(settingsView()->data($user)['me'])->toMatchArray(['proof' => ['label' => 'A recovery code', 'secret' => false]]);
+});
+
+it('warns when allowed passkeys cannot work here', function (array $file, bool $library, ?string $loginUrl, array $notices): void {
+    $party = $loginUrl === null ? null : PasskeyRelyingParty::at($loginUrl);
+    $view = new SettingsView(resolver($file), new WordPressAccountDirectory, new UserMetaSecondFactorStore, throttleShown(), new InMemorySlugProvider(null), new FilteredSecondFactorMethods(new WordPressHookRegistrar), new ScriptedPasskeyVerifier(available: $library), new FixedPasskeyRelyingParty($party));
+
+    expect($view->data(account(1))['notices'])->toBe($notices);
+})->with([
+    'library missing' => [['enabled' => true], false, 'https://example.test/wp-login.php', ['Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.']],
+    'not over HTTPS' => [['enabled' => true], true, null, ['Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.']],
+    'both missing, the library first' => [['enabled' => true], false, null, ['Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.']],
+    'all there' => [['enabled' => true], true, 'https://example.test/wp-login.php', []],
+    'passkeys not allowed' => [['enabled' => true, 'methods' => ['totp']], false, null, []],
+    'second step off' => [['enabled' => false], false, null, []],
+]);
+
+it('offers passkeys among the methods while they are allowed', function (): void {
+    expect(settingsView(['enabled' => true])->data(account(1))['settings']['methods']['value'])->toContain('passkey')
+        ->and(settingsView(['enabled' => true, 'methods' => ['totp']])->data(account(1))['settings']['methods']['value'])->not->toContain('passkey');
 });
 
 it('offers a switch for each registered method, and warns about one nothing registers', function (): void {

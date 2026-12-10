@@ -242,5 +242,9 @@ return [
         'Use a passkey' => 'Usar uma chave de acesso',
         'The passkey could not be checked. Please try again.' => 'Não foi possível verificar a chave de acesso. Tente novamente.',
         'That passkey could not be verified. Try again, or type a code.' => 'Não foi possível verificar essa chave de acesso. Tente novamente ou digite um código.',
+        'Allow passkeys' => 'Permitir chaves de acesso',
+        'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => 'Quem tem um segundo fator pode adicionar chaves de acesso e confirmar o login com a digital, o rosto ou o PIN do dispositivo.',
+        'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => 'As chaves de acesso estão permitidas, mas só funcionarão quando a biblioteca WebAuthn estiver instalada: composer require web-auth/webauthn-lib.',
+        'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => 'As chaves de acesso estão permitidas, mas os navegadores só as oferecem a um site servido por HTTPS com um nome de domínio.',
     ],
 ];

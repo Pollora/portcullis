@@ -242,5 +242,9 @@ return [
         'Use a passkey' => '使用通行密钥',
         'The passkey could not be checked. Please try again.' => '无法检查通行密钥。请重试。',
         'That passkey could not be verified. Try again, or type a code.' => '无法验证该通行密钥。请重试，或输入验证码。',
+        'Allow passkeys' => '允许通行密钥',
+        'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => '已设置第二因素的用户可以添加通行密钥，然后用指纹、面容或设备 PIN 码确认登录。',
+        'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => '已允许通行密钥，但在安装 WebAuthn 库之前无法使用：composer require web-auth/webauthn-lib。',
+        'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => '已允许通行密钥，但浏览器只会向以域名通过 HTTPS 提供的网站提供通行密钥。',
     ],
 ];
