@@ -30,7 +30,7 @@
         "laravel/pint": "^1.18",
         "pestphp/pest": "^3.8",
         "phpstan/phpstan": "^2.1",
-        "pollora/harness": "^0.1.49"
+        "pollora/harness": "^0.1.51"
     },
     "autoload": {
         "psr-4": {
