@@ -67,6 +67,19 @@ it('verifies a signature of the registered key, and gives its counter', function
         ->and($this->verifier->verify($this->authenticator->get($login->challenge, 'example.com', $this->handle), $login, $key ?? throw new LogicException, $this->handle))->toBe(1);
 });
 
+it('takes a key whose coordinates start with a zero byte', function (): void {
+    // About one key in 64 has one; draw until one comes, so the case never depends on luck.
+    do {
+        $authenticator = new SoftwareAuthenticator;
+    } while ($authenticator->shortestCoordinate() === 32);
+
+    $key = $this->verifier->register($authenticator->create($this->ceremony->challenge, 'example.com'), $this->ceremony, $this->handle);
+    $login = new PasskeyCeremony(random_bytes(32), 'example.com', ['https://example.com']);
+
+    expect($key)->not->toBeNull()
+        ->and($this->verifier->verify($authenticator->get($login->challenge, 'example.com', $this->handle), $login, $key ?? throw new LogicException, $this->handle))->toBe(1);
+});
+
 it('refuses an assertion that does not prove the account', function (Closure $spoil): void {
     $key = $this->verifier->register($this->authenticator->create($this->ceremony->challenge, 'example.com'), $this->ceremony, $this->handle) ?? throw new LogicException;
     $login = new PasskeyCeremony(random_bytes(32), 'example.com', ['https://example.com']);
