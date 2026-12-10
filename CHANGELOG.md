@@ -6,6 +6,12 @@
 
 - `passkey` is now the name of a built-in method: an added method can no longer take it.
 
+### Security
+
+- Taking over the second factors of the Two Factor plugin from Settings › Secure
+  login now asks who does it for their password, or their own code, as lowering
+  the protection already did. `wp portcullis 2fa import` is unchanged.
+
 ## [2.3.1] - 2026-12-09
 
 ### Fixed

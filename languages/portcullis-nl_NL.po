@@ -200,6 +200,9 @@ msgstr "Je hebt nog geen tweede factor. Stel eerst de jouwe in: pas daarna kun j
 msgid "This lowers the protection of the site: confirm it is you."
 msgstr "Dit verlaagt de beveiliging van de site: bevestig dat jij het bent."
 
+msgid "This takes over the second factors of other accounts: confirm it is you."
+msgstr "Dit neemt de tweede factoren van andere accounts over: bevestig dat jij het bent."
+
 msgid "That is not right. Nothing was saved."
 msgstr "Dat klopt niet. Er is niets opgeslagen."
 
