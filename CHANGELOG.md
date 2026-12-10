@@ -14,6 +14,12 @@
   again leads to the setup. Application passwords are not affected.
 - `wp portcullis 2fa reset <user>` now ends the sessions of the account, as it
   already forgot its trusted browsers.
+- Typing the password again while signed in no longer skips the second step
+  unless the current session was itself opened after the second factor (or by a
+  trusted browser). A session opened with the password alone, such as one from
+  before an account had to set a second factor up, could otherwise be renewed
+  as a fresh "Remember Me" session. Sessions opened before this version carry
+  no such mark: their owner is asked for the code once more.
 
 ## [2.3.1] - 2026-12-09
 

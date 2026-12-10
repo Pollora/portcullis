@@ -104,7 +104,7 @@ final class SecondFactorScreen
     private function afterEnrolment(WP_User $user, PendingLogin $login, string $token, string $hidden, string $asked): never
     {
         if ($asked === 'finish') {
-            $this->session->grant($user, $login, $token);
+            $this->session->grant($user, $login, $token, secondFactor: true);
         }
 
         $this->draw($this->enrolment->done($this->url(), $hidden), new WP_Error, $login);
@@ -192,7 +192,7 @@ final class SecondFactorScreen
                 $this->trustBrowser($user);
             }
 
-            $this->session->grant($user, $login, $token);
+            $this->session->grant($user, $login, $token, secondFactor: true);
         }
 
         $this->report('pollora/portcullis/second_factor_failed', $user->ID);

@@ -22,11 +22,19 @@ final class SessionGrant
         private readonly HookRegistrarPort $hooks,
     ) {}
 
-    public function grant(WP_User $user, PendingLogin $login, string $token): never
+    /**
+     * @param  bool  $secondFactor  Whether the second factor was just passed or set up,
+     *                              which the session then carries.
+     */
+    public function grant(WP_User $user, PendingLogin $login, string $token, bool $secondFactor = false): never
     {
         // A second request racing on the same sign-on gets nothing.
         if (! $this->pending->close($token)) {
             $this->restart();
+        }
+
+        if ($secondFactor) {
+            SecondFactorSession::vouchFor($user->ID, $this->hooks);
         }
 
         $this->step->takeTokenBack();
