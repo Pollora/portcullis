@@ -243,5 +243,9 @@ return [
         'Use a passkey' => 'Usar una llave de acceso',
         'The passkey could not be checked. Please try again.' => 'No se pudo comprobar la llave de acceso. Inténtalo de nuevo.',
         'That passkey could not be verified. Try again, or type a code.' => 'No se pudo verificar esa llave de acceso. Inténtalo de nuevo o escribe un código.',
+        'Allow passkeys' => 'Permitir llaves de acceso',
+        'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => 'Quienes tienen un segundo factor pueden añadir llaves de acceso y confirmar su inicio de sesión con la huella, la cara o el PIN del dispositivo.',
+        'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => 'Las llaves de acceso están permitidas, pero no funcionarán hasta que se instale la biblioteca WebAuthn: composer require web-auth/webauthn-lib.',
+        'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => 'Las llaves de acceso están permitidas, pero los navegadores solo las ofrecen a un sitio servido por HTTPS con un nombre de dominio.',
     ],
 ];

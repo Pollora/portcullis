@@ -177,6 +177,14 @@ export default function App( { strings } ) {
 								disabled={ settings.methods.locked }
 								onChange={ ( on ) => set( 'methods', toggle( form.methods, 'email', on ) ) }
 							/>
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ strings.passkey }
+								help={ strings.passkeyHelp }
+								checked={ form.methods.includes( 'passkey' ) }
+								disabled={ settings.methods.locked }
+								onChange={ ( on ) => set( 'methods', toggle( form.methods, 'passkey', on ) ) }
+							/>
 							{ view.addedMethods.map( ( method ) => (
 								<ToggleControl
 									__nextHasNoMarginBottom

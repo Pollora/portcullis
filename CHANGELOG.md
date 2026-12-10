@@ -19,6 +19,9 @@
   passes `passkey`.
 - `wp portcullis 2fa status` lists the passkeys of an account, with the domain
   each belongs to.
+- Settings > Secure login has a switch for passkeys, and says when they are
+  allowed but cannot work: the WebAuthn library missing, or a site not served
+  over HTTPS under a domain name.
 
 ## [2.4.0] - 2026-12-10
 

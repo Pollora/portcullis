@@ -132,6 +132,12 @@ msgstr ""
 msgid "Weaker than an app: whoever reads the mailbox can sign in. Accounts that already use it keep it."
 msgstr ""
 
+msgid "Allow passkeys"
+msgstr ""
+
+msgid "People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN."
+msgstr ""
+
 msgid "Added by a plugin or the theme. Accounts that already use it keep it."
 msgstr ""
 
@@ -259,6 +265,12 @@ msgid "A second factor is required for the role %s, which does not exist."
 msgstr ""
 
 msgid "The method %s is allowed, but nothing registers it."
+msgstr ""
+
+msgid "Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr ""
+
+msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr ""
 
 msgid "Administrators protected: %1$d of %2$d"

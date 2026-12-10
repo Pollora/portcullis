@@ -735,3 +735,15 @@ msgstr "No se pudo comprobar la llave de acceso. Inténtalo de nuevo."
 
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "No se pudo verificar esa llave de acceso. Inténtalo de nuevo o escribe un código."
+
+msgid "Allow passkeys"
+msgstr "Permitir llaves de acceso"
+
+msgid "People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN."
+msgstr "Quienes tienen un segundo factor pueden añadir llaves de acceso y confirmar su inicio de sesión con la huella, la cara o el PIN del dispositivo."
+
+msgid "Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "Las llaves de acceso están permitidas, pero no funcionarán hasta que se instale la biblioteca WebAuthn: composer require web-auth/webauthn-lib."
+
+msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
+msgstr "Las llaves de acceso están permitidas, pero los navegadores solo las ofrecen a un sitio servido por HTTPS con un nombre de dominio."

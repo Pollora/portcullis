@@ -722,3 +722,15 @@ msgstr "패스키를 확인할 수 없습니다. 다시 시도하세요."
 
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "해당 패스키를 검증할 수 없습니다. 다시 시도하거나 코드를 입력하세요."
+
+msgid "Allow passkeys"
+msgstr "패스키 허용"
+
+msgid "People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN."
+msgstr "2단계 인증 수단이 있는 사용자는 패스키를 추가한 뒤 지문, 얼굴 또는 기기 PIN으로 로그인을 확인할 수 있습니다."
+
+msgid "Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "패스키가 허용되어 있지만 WebAuthn 라이브러리를 설치하기 전에는 작동하지 않습니다: composer require web-auth/webauthn-lib."
+
+msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
+msgstr "패스키가 허용되어 있지만 브라우저는 도메인 이름으로 HTTPS를 통해 제공되는 사이트에만 패스키를 제공합니다."

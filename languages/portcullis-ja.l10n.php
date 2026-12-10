@@ -243,5 +243,9 @@ return [
         'Use a passkey' => 'パスキーを使用',
         'The passkey could not be checked. Please try again.' => 'パスキーを確認できませんでした。もう一度お試しください。',
         'That passkey could not be verified. Try again, or type a code.' => 'そのパスキーを検証できませんでした。もう一度試すか、コードを入力してください。',
+        'Allow passkeys' => 'パスキーを許可',
+        'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => '2 要素目を設定した人はパスキーを追加し、指紋・顔・デバイスの PIN でサインインを確認できます。',
+        'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => 'パスキーは許可されていますが、WebAuthn ライブラリをインストールするまで動作しません: composer require web-auth/webauthn-lib。',
+        'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => 'パスキーは許可されていますが、ブラウザーはドメイン名で HTTPS 配信されているサイトにしかパスキーを提示しません。',
     ],
 ];
