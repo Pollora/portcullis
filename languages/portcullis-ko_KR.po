@@ -629,3 +629,78 @@ msgstr "평소처럼 로그인한 다음 프로필을 열고 “계정 보안”
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "본인이 아니라면 비밀번호를 변경하고 사이트 관리자에게 문의하세요."
+
+msgid "Add a passkey"
+msgstr "패스키 추가"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "브라우저가 이 기기, 휴대폰 또는 보안 키에 패스키를 만들도록 요청합니다. 지문, 얼굴 또는 PIN으로 확인합니다."
+
+msgid "Name of this passkey (optional)"
+msgstr "이 패스키의 이름(선택 사항)"
+
+msgid "My laptop"
+msgstr "내 노트북"
+
+msgid "Follow the instructions of your browser."
+msgstr "브라우저의 안내를 따르세요."
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "패스키가 만들어지지 않았습니다. 준비되면 다시 시도하세요."
+
+msgid "This device already holds a passkey of your account."
+msgstr "이 기기에는 이미 계정의 패스키가 있습니다."
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "이 브라우저는 패스키를 만들 수 없습니다. 최신 브라우저를 사용하세요."
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "패스키를 만들려면 JavaScript가 필요합니다."
+
+msgid "Create the passkey"
+msgstr "패스키 만들기"
+
+msgid "Passkey"
+msgstr "패스키"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "패스키가 추가되었습니다. 다음 로그인부터 사용할 수 있습니다."
+
+msgid "This passkey is already on your account."
+msgstr "이 패스키는 이미 계정에 있습니다."
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "패스키를 추가하지 못했습니다. 2단계 인증으로 확인한 뒤 다시 시도하세요."
+
+msgid "never used"
+msgstr "사용한 적 없음"
+
+msgid "last used %s"
+msgstr "마지막 사용: %s"
+
+msgid "added %s"
+msgstr "추가: %s"
+
+msgid "Remove"
+msgstr "삭제"
+
+msgid "Remove %s"
+msgstr "%s 삭제"
+
+msgid "Passkeys"
+msgstr "패스키"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "패스키는 지문, 얼굴 또는 기기 PIN으로 로그인을 확인합니다."
+
+msgid "The passkey was removed."
+msgstr "패스키가 삭제되었습니다."
+
+msgid "That passkey was already removed."
+msgstr "그 패스키는 이미 삭제되었습니다."
+
+msgid "A passkey was added"
+msgstr "패스키가 추가되었습니다"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "이제 새 패스키로 로그인을 확인할 수 있습니다."

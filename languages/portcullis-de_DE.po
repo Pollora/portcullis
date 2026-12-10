@@ -642,3 +642,78 @@ msgstr "Melden Sie sich wie gewohnt an, öffnen Sie dann Ihr Profil und wählen 
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "Wenn Sie das nicht waren, ändern Sie Ihr Passwort und wenden Sie sich an einen Administrator der Website."
+
+msgid "Add a passkey"
+msgstr "Passkey hinzufügen"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "Ihr Browser fordert Sie auf, einen Passkey auf diesem Gerät, auf Ihrem Telefon oder auf einem Sicherheitsschlüssel zu erstellen. Sie bestätigen ihn mit Fingerabdruck, Gesicht oder PIN."
+
+msgid "Name of this passkey (optional)"
+msgstr "Name dieses Passkeys (optional)"
+
+msgid "My laptop"
+msgstr "Mein Laptop"
+
+msgid "Follow the instructions of your browser."
+msgstr "Folgen Sie den Anweisungen Ihres Browsers."
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "Es wurde kein Passkey erstellt. Versuchen Sie es erneut, wenn Sie bereit sind."
+
+msgid "This device already holds a passkey of your account."
+msgstr "Dieses Gerät enthält bereits einen Passkey Ihres Kontos."
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "Dieser Browser kann keine Passkeys erstellen. Verwenden Sie einen aktuellen Browser."
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "Zum Erstellen eines Passkeys wird JavaScript benötigt."
+
+msgid "Create the passkey"
+msgstr "Passkey erstellen"
+
+msgid "Passkey"
+msgstr "Passkey"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "Der Passkey wurde hinzugefügt. Sie können ihn bei Ihrer nächsten Anmeldung verwenden."
+
+msgid "This passkey is already on your account."
+msgstr "Dieser Passkey ist bereits in Ihrem Konto."
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "Der Passkey konnte nicht hinzugefügt werden. Bestätigen Sie mit Ihrem zweiten Faktor und versuchen Sie es erneut."
+
+msgid "never used"
+msgstr "nie verwendet"
+
+msgid "last used %s"
+msgstr "zuletzt verwendet am %s"
+
+msgid "added %s"
+msgstr "hinzugefügt am %s"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Remove %s"
+msgstr "%s entfernen"
+
+msgid "Passkeys"
+msgstr "Passkeys"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "Ein Passkey bestätigt Ihre Anmeldung mit Fingerabdruck, Gesicht oder der PIN Ihres Geräts."
+
+msgid "The passkey was removed."
+msgstr "Der Passkey wurde entfernt."
+
+msgid "That passkey was already removed."
+msgstr "Dieser Passkey wurde bereits entfernt."
+
+msgid "A passkey was added"
+msgstr "Ein Passkey wurde hinzugefügt"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "Ein neuer Passkey kann jetzt Ihre Anmeldungen bestätigen."

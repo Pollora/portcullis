@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- Passkeys, as an addition to the second factor of an account. From the
+  account security screen, an account that already has a second factor can add
+  passkeys, name them, and remove them; each change asks for a code, and adding
+  one signs other sessions out and forgets the trusted browsers. Needs
+  `web-auth/webauthn-lib` (suggested, not required) and a site served over
+  HTTPS. `PORTCULLIS_PASSKEY_DOMAIN` can name a parent domain for the keys.
+- The action `pollora/portcullis/second_factor_enabled` passes `passkey` when a
+  passkey is added, and the owner of the account gets an email.
+
 ### Changed
 
 - `passkey` is now the name of a built-in method: an added method can no longer take it.

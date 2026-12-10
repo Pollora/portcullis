@@ -391,6 +391,36 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
+msgid "Add a passkey"
+msgstr ""
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr ""
+
+msgid "Name of this passkey (optional)"
+msgstr ""
+
+msgid "My laptop"
+msgstr ""
+
+msgid "Follow the instructions of your browser."
+msgstr ""
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr ""
+
+msgid "This device already holds a passkey of your account."
+msgstr ""
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr ""
+
+msgid "Creating a passkey needs JavaScript."
+msgstr ""
+
+msgid "Create the passkey"
+msgstr ""
+
 msgid "Your account is protected"
 msgstr ""
 
@@ -489,7 +519,46 @@ msgstr ""
 msgid "Set it up"
 msgstr ""
 
+msgid "Passkey"
+msgstr ""
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr ""
+
+msgid "This passkey is already on your account."
+msgstr ""
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr ""
+
+msgid "never used"
+msgstr ""
+
+msgid "last used %s"
+msgstr ""
+
+msgid "added %s"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove %s"
+msgstr ""
+
+msgid "Passkeys"
+msgstr ""
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr ""
+
 msgid "Every browser will be asked for a code again."
+msgstr ""
+
+msgid "The passkey was removed."
+msgstr ""
+
+msgid "That passkey was already removed."
 msgstr ""
 
 msgid "Two-factor authentication is now off for your account."
@@ -576,7 +645,13 @@ msgstr[1] ""
 msgid "If you are not signing in, someone knows your password: change it."
 msgstr ""
 
+msgid "A passkey was added"
+msgstr ""
+
 msgid "Two-factor authentication is on"
+msgstr ""
+
+msgid "A new passkey can now confirm your sign-ins."
 msgstr ""
 
 msgid "%s now protects your account."

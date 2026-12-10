@@ -1,0 +1,127 @@
+/*
+ * Portcullis: asks the browser for a passkey, then posts its answer.
+ *
+ * Reads the options the server wrote in #portcullis_passkey_options, turns their
+ * base64url values into bytes, and posts the answer as JSON in the field
+ * portcullis_passkey. A cancelled or failed prompt only says so: the button asks
+ * again with the same options, whose challenge is still waiting on the server.
+ */
+(function () {
+    'use strict';
+
+    var form = document.getElementById('portcullis_passkey_form');
+
+    if (!form) {
+        return;
+    }
+
+    var button = document.getElementById('portcullis_passkey_start');
+    var status = document.getElementById('portcullis_passkey_status');
+    var field = form.querySelector('input[name="portcullis_passkey"]');
+    var creating = form.getAttribute('data-ceremony') === 'create';
+
+    function say(key) {
+        status.textContent = status.getAttribute('data-' + key) || '';
+        status.hidden = status.textContent === '';
+    }
+
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+        say('unsupported');
+
+        return;
+    }
+
+    var options = JSON.parse(document.getElementById('portcullis_passkey_options').textContent);
+
+    function bytes(text) {
+        var base64 = text.replace(/-/g, '+').replace(/_/g, '/');
+
+        while (base64.length % 4) {
+            base64 += '=';
+        }
+
+        var raw = atob(base64);
+        var out = new Uint8Array(raw.length);
+
+        for (var i = 0; i < raw.length; i++) {
+            out[i] = raw.charCodeAt(i);
+        }
+
+        return out.buffer;
+    }
+
+    function text(buffer) {
+        var view = new Uint8Array(buffer);
+        var raw = '';
+
+        for (var i = 0; i < view.length; i++) {
+            raw += String.fromCharCode(view[i]);
+        }
+
+        return btoa(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function withBytes(list) {
+        return (list || []).map(function (credential) {
+            return Object.assign({}, credential, { id: bytes(credential.id) });
+        });
+    }
+
+    // What PublicKeyCredential.toJSON() gives, for browsers that lack it.
+    function answer(credential) {
+        if (typeof credential.toJSON === 'function') {
+            return credential.toJSON();
+        }
+
+        var response = credential.response;
+        var out = {
+            id: credential.id,
+            rawId: text(credential.rawId),
+            type: credential.type,
+            authenticatorAttachment: credential.authenticatorAttachment || null,
+            clientExtensionResults: credential.getClientExtensionResults ? credential.getClientExtensionResults() : {},
+            response: { clientDataJSON: text(response.clientDataJSON) }
+        };
+
+        if (response.attestationObject) {
+            out.response.attestationObject = text(response.attestationObject);
+            out.response.transports = response.getTransports ? response.getTransports() : [];
+        } else {
+            out.response.authenticatorData = text(response.authenticatorData);
+            out.response.signature = text(response.signature);
+
+            if (response.userHandle) {
+                out.response.userHandle = text(response.userHandle);
+            }
+        }
+
+        return out;
+    }
+
+    function ask() {
+        var publicKey = Object.assign({}, options, { challenge: bytes(options.challenge) });
+
+        if (creating) {
+            publicKey.user = Object.assign({}, options.user, { id: bytes(options.user.id) });
+            publicKey.excludeCredentials = withBytes(options.excludeCredentials);
+        } else {
+            publicKey.allowCredentials = withBytes(options.allowCredentials);
+        }
+
+        button.disabled = true;
+        say('waiting');
+
+        var asked = creating ? navigator.credentials.create({ publicKey: publicKey }) : navigator.credentials.get({ publicKey: publicKey });
+
+        asked.then(function (credential) {
+            field.value = JSON.stringify(answer(credential));
+            form.submit();
+        }, function (error) {
+            button.disabled = false;
+            say(error && error.name === 'InvalidStateError' ? 'known' : 'cancelled');
+        });
+    }
+
+    button.hidden = false;
+    button.addEventListener('click', ask);
+})();

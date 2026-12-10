@@ -655,3 +655,78 @@ msgstr "Zaloguj się jak zwykle, a potem otwórz swój profil i wybierz „Bezpi
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "Jeśli to nie Ty, zmień hasło i skontaktuj się z administratorem witryny."
+
+msgid "Add a passkey"
+msgstr "Dodaj klucz dostępu"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "Przeglądarka poprosi o utworzenie klucza dostępu na tym urządzeniu, na telefonie lub na kluczu bezpieczeństwa. Potwierdzisz go odciskiem palca, twarzą lub kodem PIN."
+
+msgid "Name of this passkey (optional)"
+msgstr "Nazwa tego klucza dostępu (opcjonalnie)"
+
+msgid "My laptop"
+msgstr "Mój laptop"
+
+msgid "Follow the instructions of your browser."
+msgstr "Postępuj zgodnie z instrukcjami przeglądarki."
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "Nie utworzono klucza dostępu. Spróbuj ponownie, gdy będziesz gotowy."
+
+msgid "This device already holds a passkey of your account."
+msgstr "To urządzenie ma już klucz dostępu do Twojego konta."
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "Ta przeglądarka nie potrafi tworzyć kluczy dostępu. Użyj aktualnej przeglądarki."
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "Utworzenie klucza dostępu wymaga JavaScriptu."
+
+msgid "Create the passkey"
+msgstr "Utwórz klucz dostępu"
+
+msgid "Passkey"
+msgstr "Klucz dostępu"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "Klucz dostępu został dodany. Możesz go użyć przy następnym logowaniu."
+
+msgid "This passkey is already on your account."
+msgstr "Ten klucz dostępu jest już na Twoim koncie."
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "Nie udało się dodać klucza dostępu. Potwierdź drugim składnikiem i spróbuj ponownie."
+
+msgid "never used"
+msgstr "nigdy nieużywany"
+
+msgid "last used %s"
+msgstr "ostatnio użyty %s"
+
+msgid "added %s"
+msgstr "dodany %s"
+
+msgid "Remove"
+msgstr "Usuń"
+
+msgid "Remove %s"
+msgstr "Usuń %s"
+
+msgid "Passkeys"
+msgstr "Klucze dostępu"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "Klucz dostępu potwierdza logowanie odciskiem palca, twarzą lub kodem PIN urządzenia."
+
+msgid "The passkey was removed."
+msgstr "Klucz dostępu został usunięty."
+
+msgid "That passkey was already removed."
+msgstr "Ten klucz dostępu został już usunięty."
+
+msgid "A passkey was added"
+msgstr "Dodano klucz dostępu"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "Nowy klucz dostępu może teraz potwierdzać Twoje logowania."

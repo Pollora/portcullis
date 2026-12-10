@@ -60,6 +60,11 @@ final class UserMetaSecondFactorStore implements EmailSendLockPort, PasskeyStore
     public const string PASSKEY_USER = '_portcullis_passkey_user';
 
     /**
+     * The challenge of the passkey ceremony under way, one per account.
+     */
+    public const string PASSKEY_CHALLENGE = '_portcullis_passkey_challenge';
+
+    /**
      * Fingerprint of the password, then `hash:since` for each browser.
      */
     public const string TRUSTED = '_portcullis_trusted_browsers';
@@ -295,6 +300,29 @@ final class UserMetaSecondFactorStore implements EmailSendLockPort, PasskeyStore
         delete_user_meta($userId, self::RECOVERY_CODE);
         delete_user_meta($userId, self::PASSKEY);
         delete_user_meta($userId, self::PASSKEY_USER);
+        delete_user_meta($userId, self::PASSKEY_CHALLENGE);
+    }
+
+    public function savePasskeyChallenge(int $userId, string $challenge): void
+    {
+        update_user_meta($userId, self::PASSKEY_CHALLENGE, wp_slash($challenge));
+    }
+
+    public function passkeyChallenge(int $userId): ?string
+    {
+        $challenge = get_user_meta($userId, self::PASSKEY_CHALLENGE, true);
+
+        return is_string($challenge) && $challenge !== '' ? $challenge : null;
+    }
+
+    public function takePasskeyChallenge(int $userId, string $challenge): bool
+    {
+        // delete_metadata() reports whether its DELETE removed a row: of two
+        // requests holding the same value, the second removes nothing.
+        $taken = delete_user_meta($userId, self::PASSKEY_CHALLENGE, wp_slash($challenge));
+        wp_cache_delete($userId, 'user_meta');
+
+        return $taken;
     }
 
     public function passkeys(int $userId): array

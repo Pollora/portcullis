@@ -104,4 +104,31 @@ function passkeyStoreContract(string $dataset): void
 
         expect($store->passkeys($user))->toEqual([$key('first')]);
     })->with($dataset);
+
+    it('gives a challenge to exactly one taker, quotes and backslashes included', function (Closure $make): void {
+        [$store, $user, $other] = $make();
+        $challenge = 'enrol:"a\\b":c';
+
+        expect($store->passkeyChallenge($user))->toBeNull();
+
+        $store->savePasskeyChallenge($user, 'earlier');
+        $store->savePasskeyChallenge($user, $challenge);
+
+        expect($store->passkeyChallenge($user))->toBe($challenge)
+            ->and($store->passkeyChallenge($other))->toBeNull()
+            ->and($store->takePasskeyChallenge($user, 'earlier'))->toBeFalse()
+            ->and($store->takePasskeyChallenge($other, $challenge))->toBeFalse()
+            ->and($store->takePasskeyChallenge($user, $challenge))->toBeTrue()
+            ->and($store->takePasskeyChallenge($user, $challenge))->toBeFalse()
+            ->and($store->passkeyChallenge($user))->toBeNull();
+    })->with($dataset);
+
+    it('forgets the challenge with the rest', function (Closure $make): void {
+        [$store, $user] = $make();
+        $store->savePasskeyChallenge($user, 'pending');
+
+        $store->forget($user);
+
+        expect($store->passkeyChallenge($user))->toBeNull();
+    })->with($dataset);
 }

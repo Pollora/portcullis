@@ -8,6 +8,7 @@ use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\EnrolMethod;
+use Pollora\Portcullis\Application\Service\EnrolPasskey;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
@@ -16,9 +17,13 @@ use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
 use Pollora\Portcullis\Domain\Model\OtpauthUri;
+use Pollora\Portcullis\Domain\Model\Passkey;
+use Pollora\Portcullis\Domain\Model\PasskeyEnrolment;
+use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
 use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\LoginStepPort;
+use Pollora\Portcullis\Port\Out\PasskeyRelyingPartyPort;
 use Pollora\Portcullis\Port\Out\SecondFactorMethod;
 use Pollora\Portcullis\Port\Out\SecondFactorMethodsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
@@ -54,6 +59,8 @@ final class SecurityScreen
         private readonly TrustedBrowsers $browsers,
         private readonly SecondFactorMethodsPort $methods,
         private readonly EnrolMethod $enrolMethod,
+        private readonly ?EnrolPasskey $passkeys = null,
+        private readonly ?PasskeyRelyingPartyPort $relyingParty = null,
     ) {}
 
     public function register(): void
@@ -99,6 +106,14 @@ final class SecurityScreen
 
         if ($marked && $asked === 'confirm' && $this->factors->totpSecret($user->ID) === null) {
             $this->confirmApp($user);
+        }
+
+        $party = $protected ? $this->passkeyParty() : null;
+
+        // No mark: what allows the key in is the challenge this session was
+        // given after a code, and which the answer spends.
+        if ($party instanceof PasskeyRelyingParty && $asked === 'passkey_confirm') {
+            $this->confirmPasskey($user, $party);
         }
 
         if (! $protected) {
@@ -278,9 +293,95 @@ final class SecurityScreen
         $this->draw($this->forms->scan(self::url(), $hidden, $secret, OtpauthUri::for($secret, $site, $user->user_login)), $errors);
     }
 
-    private function manage(WP_User $user, string $asked): never
+    /**
+     * Where passkeys can be added: allowed, checkable, and a site browsers
+     * offer them to; `null` otherwise.
+     */
+    private function passkeyParty(): ?PasskeyRelyingParty
+    {
+        if (! $this->passkeys instanceof EnrolPasskey || ! $this->requirement->offersPasskeys() || ! $this->passkeys->isAvailable()) {
+            return null;
+        }
+
+        return $this->relyingParty?->relyingParty();
+    }
+
+    private function confirmPasskey(WP_User $user, PasskeyRelyingParty $party): never
     {
         $errors = new WP_Error;
+        // Slashed by WordPress, like every posted value.
+        $answer = $_POST['portcullis_passkey'] ?? null;
+        $name = $_POST['portcullis_passkey_name'] ?? null;
+
+        $outcome = $this->passkeys?->confirm(
+            $user->ID,
+            is_string($answer) ? wp_unslash($answer) : '',
+            wp_get_session_token(),
+            $party,
+            is_string($name) ? wp_unslash($name) : '',
+            __('Passkey', 'portcullis'),
+        );
+
+        match ($outcome) {
+            PasskeyEnrolment::Added => $errors->add('portcullis_passkey_added', __('The passkey was added. You can use it at your next sign-in.', 'portcullis'), 'message'),
+            PasskeyEnrolment::AlreadyKnown => $errors->add('portcullis_passkey_known', __('This passkey is already on your account.', 'portcullis')),
+            default => $errors->add('portcullis_rejected', __('The passkey could not be added. Confirm with your second factor and try again.', 'portcullis')),
+        };
+
+        if ($outcome === PasskeyEnrolment::Added) {
+            wp_destroy_other_sessions();
+        }
+
+        $this->manage($user, '', $errors);
+    }
+
+    private function addPasskey(WP_User $user, PasskeyRelyingParty $party): never
+    {
+        $options = $this->passkeys?->options(
+            $user->ID,
+            wp_get_session_token(),
+            $party,
+            wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES),
+            $user->user_login,
+            $user->display_name !== '' ? $user->display_name : $user->user_login,
+        ) ?? [];
+
+        $this->draw($this->forms->passkey(self::url(), wp_nonce_field(self::ACTION, '_wpnonce', true, false), $options).$this->backLink($user));
+    }
+
+    /**
+     * @param  list<Passkey>  $keys
+     */
+    private function passkeyList(array $keys): string
+    {
+        $format = get_option('date_format');
+        $format = is_string($format) && $format !== '' ? $format : 'Y-m-d';
+
+        $items = '';
+
+        foreach ($keys as $key) {
+            $used = $key->usedAt === null
+                ? __('never used', 'portcullis')
+                /* translators: %s: a date */
+                : sprintf(__('last used %s', 'portcullis'), wp_date($format, $key->usedAt));
+
+            $items .= '<li style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #dcdcde">'
+                .'<span><strong>'.esc_html($key->name).'</strong><br><small style="color:#646970">'
+                /* translators: %s: a date */
+                .esc_html(sprintf(__('added %s', 'portcullis'), wp_date($format, $key->createdAt)).', '.$used).'</small></span>'
+                .'<button type="submit" name="portcullis_do" value="'.esc_attr('passkey_remove:'.Passkey::encode($key->id)).'" class="button-link">'
+                /* translators: %s: name of a passkey */
+                .'<span aria-hidden="true">'.esc_html__('Remove', 'portcullis').'</span><span class="screen-reader-text">'.esc_html(sprintf(__('Remove %s', 'portcullis'), $key->name)).'</span></button></li>';
+        }
+
+        return '<h3 style="font-size:14px;margin:20px 0 4px">'.esc_html__('Passkeys', 'portcullis').'</h3>'
+            .'<p style="color:#646970;margin-bottom:8px">'.esc_html__('A passkey confirms your sign-in with your fingerprint, face or device PIN.', 'portcullis').'</p>'
+            .($items === '' ? '' : '<ul style="margin:0 0 8px;list-style:none">'.$items.'</ul>')
+            .$this->button('passkey_add', __('Add a passkey', 'portcullis'), false);
+    }
+
+    private function manage(WP_User $user, string $asked, WP_Error $errors = new WP_Error): never
+    {
         $required = $this->requirement->isRequiredFor(Account::roles($user));
         $byEmail = $this->factors->usesEmail($user->ID);
         $added = $this->factors->method($user->ID);
@@ -302,7 +403,11 @@ final class SecurityScreen
             $errors->add('portcullis_sent', esc_html($method->prompt($user->ID, true)), 'message');
         }
 
-        if ($asked === 'codes' || ($asked === 'disable' && ! $required) || ($asked === 'app' && ($byEmail || $added !== null))) {
+        $party = $this->passkeyParty();
+        $removing = $party instanceof PasskeyRelyingParty && str_starts_with($asked, 'passkey_remove:') ? substr($asked, strlen('passkey_remove:')) : null;
+        $adding = $party instanceof PasskeyRelyingParty && $asked === 'passkey_add';
+
+        if ($asked === 'codes' || $adding || $removing !== null || ($asked === 'disable' && ! $required) || ($asked === 'app' && ($byEmail || $added !== null))) {
             try {
                 $outcome = $this->verify->verify($user->ID, $this->postedCode());
             } catch (MissingEncryptionKeyException|UndecryptableSecretException) {
@@ -316,6 +421,18 @@ final class SecurityScreen
 
                 if ($asked === 'app') {
                     $this->scan($user, $errors);
+                }
+
+                if ($adding && $party instanceof PasskeyRelyingParty) {
+                    $this->addPasskey($user, $party);
+                }
+
+                if ($removing !== null) {
+                    $this->passkeys?->remove($user->ID, $removing) === true
+                        ? $errors->add('portcullis_passkey_removed', __('The passkey was removed.', 'portcullis'), 'message')
+                        : $errors->add('portcullis_passkey_missing', __('That passkey was already removed.', 'portcullis'));
+
+                    $this->manage($user, '', $errors);
                 }
 
                 $this->remove->remove($user->ID);
@@ -369,6 +486,7 @@ final class SecurityScreen
             .($required
                 ? '<p style="margin-top:12px">'.esc_html__('Your role requires two-factor authentication: it cannot be turned off.', 'portcullis').'</p>'
                 : $this->button('disable', __('Turn off', 'portcullis'), false))
+            .($party instanceof PasskeyRelyingParty ? $this->passkeyList($this->passkeys?->keys($user->ID) ?? []) : '')
             // Last: Enter in the field submits the first button.
             .$forget,
         ).$this->backLink($user), $errors);

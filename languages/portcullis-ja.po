@@ -629,3 +629,78 @@ msgstr "いつもどおりログインしてから、プロフィールを開い
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "心当たりがない場合は、パスワードを変更し、サイトの管理者に連絡してください。"
+
+msgid "Add a passkey"
+msgstr "パスキーを追加"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "ブラウザーが、このデバイス、スマートフォン、またはセキュリティキーにパスキーを作成するよう求めます。指紋、顔、または PIN で確認します。"
+
+msgid "Name of this passkey (optional)"
+msgstr "このパスキーの名前（任意）"
+
+msgid "My laptop"
+msgstr "自分のノートパソコン"
+
+msgid "Follow the instructions of your browser."
+msgstr "ブラウザーの指示に従ってください。"
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "パスキーは作成されませんでした。準備ができたらもう一度お試しください。"
+
+msgid "This device already holds a passkey of your account."
+msgstr "このデバイスには、すでにあなたのアカウントのパスキーがあります。"
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "このブラウザーではパスキーを作成できません。最新のブラウザーをお使いください。"
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "パスキーの作成には JavaScript が必要です。"
+
+msgid "Create the passkey"
+msgstr "パスキーを作成"
+
+msgid "Passkey"
+msgstr "パスキー"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "パスキーを追加しました。次回のサインインから使えます。"
+
+msgid "This passkey is already on your account."
+msgstr "このパスキーはすでにアカウントにあります。"
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "パスキーを追加できませんでした。2 要素目で確認してから、もう一度お試しください。"
+
+msgid "never used"
+msgstr "未使用"
+
+msgid "last used %s"
+msgstr "最終使用日 %s"
+
+msgid "added %s"
+msgstr "追加日 %s"
+
+msgid "Remove"
+msgstr "削除"
+
+msgid "Remove %s"
+msgstr "%s を削除"
+
+msgid "Passkeys"
+msgstr "パスキー"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "パスキーは、指紋、顔、またはデバイスの PIN でサインインを確認します。"
+
+msgid "The passkey was removed."
+msgstr "パスキーを削除しました。"
+
+msgid "That passkey was already removed."
+msgstr "そのパスキーはすでに削除されています。"
+
+msgid "A passkey was added"
+msgstr "パスキーが追加されました"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "新しいパスキーでサインインを確認できるようになりました。"

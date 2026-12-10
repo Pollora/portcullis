@@ -642,3 +642,78 @@ msgstr "Connectez-vous comme d’habitude, puis ouvrez votre profil et choisisse
 
 msgid "If it was not you, change your password and contact an administrator of the site."
 msgstr "Si ce n'était pas vous, changez votre mot de passe et contactez un administrateur du site."
+
+msgid "Add a passkey"
+msgstr "Ajouter une clé d’accès"
+
+msgid "Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN."
+msgstr "Votre navigateur va vous proposer de créer une clé d’accès sur cet appareil, sur votre téléphone ou sur une clé de sécurité. Vous la confirmerez avec votre empreinte, votre visage ou votre code PIN."
+
+msgid "Name of this passkey (optional)"
+msgstr "Nom de cette clé d’accès (facultatif)"
+
+msgid "My laptop"
+msgstr "Mon ordinateur portable"
+
+msgid "Follow the instructions of your browser."
+msgstr "Suivez les instructions de votre navigateur."
+
+msgid "No passkey was created. Try again when you are ready."
+msgstr "Aucune clé d’accès n’a été créée. Réessayez quand vous serez prêt."
+
+msgid "This device already holds a passkey of your account."
+msgstr "Cet appareil contient déjà une clé d’accès de votre compte."
+
+msgid "This browser cannot create passkeys. Use a recent browser."
+msgstr "Ce navigateur ne sait pas créer de clé d’accès. Utilisez un navigateur récent."
+
+msgid "Creating a passkey needs JavaScript."
+msgstr "La création d’une clé d’accès nécessite JavaScript."
+
+msgid "Create the passkey"
+msgstr "Créer la clé d’accès"
+
+msgid "Passkey"
+msgstr "Clé d’accès"
+
+msgid "The passkey was added. You can use it at your next sign-in."
+msgstr "La clé d’accès a été ajoutée. Vous pourrez l’utiliser à votre prochaine connexion."
+
+msgid "This passkey is already on your account."
+msgstr "Cette clé d’accès est déjà sur votre compte."
+
+msgid "The passkey could not be added. Confirm with your second factor and try again."
+msgstr "La clé d’accès n’a pas pu être ajoutée. Confirmez avec votre second facteur et réessayez."
+
+msgid "never used"
+msgstr "jamais utilisée"
+
+msgid "last used %s"
+msgstr "utilisée pour la dernière fois le %s"
+
+msgid "added %s"
+msgstr "ajoutée le %s"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Remove %s"
+msgstr "Retirer %s"
+
+msgid "Passkeys"
+msgstr "Clés d’accès"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr "Une clé d’accès confirme votre connexion avec votre empreinte, votre visage ou le code PIN de votre appareil."
+
+msgid "The passkey was removed."
+msgstr "La clé d’accès a été retirée."
+
+msgid "That passkey was already removed."
+msgstr "Cette clé d’accès avait déjà été retirée."
+
+msgid "A passkey was added"
+msgstr "Une clé d’accès a été ajoutée"
+
+msgid "A new passkey can now confirm your sign-ins."
+msgstr "Une nouvelle clé d’accès peut désormais confirmer vos connexions."

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\In\WordPress;
 
+use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Domain\Model\TotpSecret;
 
 /**
@@ -24,7 +25,10 @@ final class EnrolmentForms
     /**
      * @param  string  $script  Path of the library that draws QR codes.
      */
-    public function __construct(private readonly string $script = __DIR__.'/../../../../assets/vendor/qrcode-generator.js') {}
+    public function __construct(
+        private readonly string $script = __DIR__.'/../../../../assets/vendor/qrcode-generator.js',
+        private readonly string $passkeyScript = __DIR__.'/../../../../assets/passkey.js',
+    ) {}
 
     /**
      * Step 1: why, and how long it takes.
@@ -158,6 +162,35 @@ final class EnrolmentForms
             .'<a class="button" download="recovery-codes.txt" href="data:text/plain;charset=utf-8,'.esc_attr(rawurlencode($text)).'">'.esc_html__('Download', 'portcullis').'</a></p>'
             .$end)
             .'<script>(function(){var b=document.getElementById("portcullis_copy"),l=document.getElementById("portcullis_codes");if(!navigator.clipboard){return;}b.hidden=false;b.addEventListener("click",function(){navigator.clipboard.writeText(l.dataset.codes);});})();</script>';
+    }
+
+    /**
+     * Adds a passkey: the browser asks the person, then the page posts its answer.
+     *
+     * Needs JavaScript and a browser that knows passkeys; the page says so
+     * otherwise. The options are escaped for a script element.
+     *
+     * @param  array<string, mixed>  $options  What `navigator.credentials.create()` is given.
+     */
+    public function passkey(string $action, string $hidden, array $options): string
+    {
+        return '<form id="portcullis_passkey_form" data-ceremony="create" action="'.esc_url($action).'" method="post">'.$hidden
+            .'<input type="hidden" name="portcullis_do" value="passkey_confirm">'
+            .'<input type="hidden" name="portcullis_passkey" value="">'
+            .self::HEADING.esc_html__('Add a passkey', 'portcullis').'</h2>'
+            .'<p style="margin-bottom:16px">'.esc_html__('Your browser will ask you to create a passkey on this device, or on your phone or a security key. You will confirm it with your fingerprint, face or PIN.', 'portcullis').'</p>'
+            .'<p><label for="portcullis_passkey_name">'.esc_html__('Name of this passkey (optional)', 'portcullis').'</label>'
+            .'<input type="text" name="portcullis_passkey_name" id="portcullis_passkey_name" class="input" maxlength="'.Passkey::NAME_LENGTH.'" autocomplete="off" placeholder="'.esc_attr__('My laptop', 'portcullis').'"></p>'
+            .'<p id="portcullis_passkey_status" role="status" hidden'
+            .' data-waiting="'.esc_attr__('Follow the instructions of your browser.', 'portcullis').'"'
+            .' data-cancelled="'.esc_attr__('No passkey was created. Try again when you are ready.', 'portcullis').'"'
+            .' data-known="'.esc_attr__('This device already holds a passkey of your account.', 'portcullis').'"'
+            .' data-unsupported="'.esc_attr__('This browser cannot create passkeys. Use a recent browser.', 'portcullis').'"></p>'
+            .'<noscript><p>'.esc_html__('Creating a passkey needs JavaScript.', 'portcullis').'</p></noscript>'
+            .'<button type="button" id="portcullis_passkey_start" class="button button-primary button-large"'.self::WIDE.' hidden>'.esc_html__('Create the passkey', 'portcullis').'</button>'
+            .'</form>'
+            .'<script type="application/json" id="portcullis_passkey_options">'.wp_json_encode($options, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES).'</script>'
+            .'<script>'.file_get_contents($this->passkeyScript).'</script>';
     }
 
     /**
