@@ -31,6 +31,17 @@ final class SoftwareAuthenticator
     }
 
     /**
+     * Bytes in the shorter coordinate of the key as OpenSSL gives it, before padding.
+     */
+    public function shortestCoordinate(): int
+    {
+        $details = openssl_pkey_get_details($this->key);
+        $ec = is_array($details) && is_array($details['ec'] ?? null) ? $details['ec'] : [];
+
+        return min(strlen(is_string($ec['x'] ?? null) ? $ec['x'] : ''), strlen(is_string($ec['y'] ?? null) ? $ec['y'] : ''));
+    }
+
+    /**
      * The JSON a browser posts after `navigator.credentials.create()`.
      */
     public function create(string $challenge, string $rpId): string
@@ -39,7 +50,8 @@ final class SoftwareAuthenticator
         $ec = is_array($details) && is_array($details['ec'] ?? null) ? $details['ec'] : [];
         $x = $ec['x'] ?? null;
         $y = $ec['y'] ?? null;
-        $cose = self::cbor([1 => 2, 3 => -7, -1 => 1, -2 => self::bytes(is_string($x) ? $x : ''), -3 => self::bytes(is_string($y) ? $y : '')]);
+        // OpenSSL drops the leading zero bytes of a coordinate; COSE wants all 32.
+        $cose = self::cbor([1 => 2, 3 => -7, -1 => 1, -2 => self::bytes(self::coordinate($x)), -3 => self::bytes(self::coordinate($y))]);
         $authData = hash('sha256', $rpId, true).chr($this->flags() | 0x40).pack('N', $this->counter)
             .str_repeat("\0", 16).pack('n', strlen($this->id)).$this->id.$cose;
 
@@ -89,6 +101,11 @@ final class SoftwareAuthenticator
     /**
      * A byte string for {@see self::cbor()}, told apart from text.
      */
+    private static function coordinate(mixed $value): string
+    {
+        return str_pad(is_string($value) ? $value : '', 32, "\0", STR_PAD_LEFT);
+    }
+
     private static function bytes(string $bytes): object
     {
         return (object) ['bytes' => $bytes];
