@@ -194,6 +194,9 @@ msgstr "第2要素がまだ設定されていません。先にご自身の設�
 msgid "This lowers the protection of the site: confirm it is you."
 msgstr "この変更はサイトの保護を弱めます。ご本人であることを確認してください。"
 
+msgid "This takes over the second factors of other accounts: confirm it is you."
+msgstr "他のアカウントの第2要素を引き継ぎます。ご本人であることを確認してください。"
+
 msgid "That is not right. Nothing was saved."
 msgstr "入力内容が正しくありません。何も保存されませんでした。"
 

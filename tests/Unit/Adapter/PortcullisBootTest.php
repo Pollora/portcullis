@@ -312,7 +312,8 @@ it('adds the second step of the sign-on only when two-factor authentication is o
     unset($_ENV['PORTCULLIS_2FA']);
 
     expect(isset(Wp::$hooks['send_auth_cookies']))->toBe($expected)
-        ->and(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBe($expected);
+        ->and(isset(Wp::$hooks['login_form_portcullis_2fa']))->toBe($expected)
+        ->and(isset(Wp::$hooks['auth_cookie_valid']))->toBe($expected);
 })->with([
     [null, false],
     ['false', false],

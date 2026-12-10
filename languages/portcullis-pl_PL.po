@@ -206,6 +206,9 @@ msgstr "Nie masz jeszcze drugiego składnika. Najpierw skonfiguruj własny: dopi
 msgid "This lowers the protection of the site: confirm it is you."
 msgstr "To obniża poziom ochrony witryny: potwierdź, że to Ty."
 
+msgid "This takes over the second factors of other accounts: confirm it is you."
+msgstr "To przejmuje drugie składniki innych kont: potwierdź, że to Ty."
+
 msgid "That is not right. Nothing was saved."
 msgstr "To się nie zgadza. Nic nie zostało zapisane."
 

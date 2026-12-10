@@ -200,6 +200,9 @@ msgstr "Non hai ancora un secondo fattore. Configura prima il tuo: solo dopo pot
 msgid "This lowers the protection of the site: confirm it is you."
 msgstr "Questa modifica riduce la protezione del sito: conferma la tua identità."
 
+msgid "This takes over the second factors of other accounts: confirm it is you."
+msgstr "Questa operazione importa i secondi fattori di altri account: conferma la tua identità."
+
 msgid "That is not right. Nothing was saved."
 msgstr "Il dato inserito non è corretto. Non è stato salvato nulla."
 

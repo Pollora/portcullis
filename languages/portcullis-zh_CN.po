@@ -194,6 +194,9 @@ msgstr "您尚未设置第二验证因素。请先完成设置:之后才能对�
 msgid "This lowers the protection of the site: confirm it is you."
 msgstr "此操作会降低站点的防护级别:请确认是您本人。"
 
+msgid "This takes over the second factors of other accounts: confirm it is you."
+msgstr "此操作会接管其他账户的第二验证因素:请确认是您本人。"
+
 msgid "That is not right. Nothing was saved."
 msgstr "输入不正确。未保存任何内容。"
 

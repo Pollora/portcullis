@@ -69,6 +69,7 @@ return [
         'A password is all it takes to sign in. Turn it on, set up your own, then choose who must have one.' => '지금은 비밀번호만으로 로그인할 수 있습니다. 이 단계를 켜고 본인의 2차 인증 수단을 설정한 다음, 누가 반드시 사용해야 하는지 선택하세요.',
         'You have no second factor yet. Set yours up first: you can only require it for your own role afterwards.' => '아직 2차 인증 수단이 없습니다. 먼저 본인의 것을 설정하세요. 본인의 역할에는 그 후에만 필수로 지정할 수 있습니다.',
         'This lowers the protection of the site: confirm it is you.' => '이 변경은 사이트의 보호 수준을 낮춥니다. 본인임을 확인하세요.',
+        'This takes over the second factors of other accounts: confirm it is you.' => '다른 계정의 2차 인증 수단을 가져옵니다. 본인임을 확인하세요.',
         'That is not right. Nothing was saved.' => '입력한 내용이 올바르지 않습니다. 아무것도 저장되지 않았습니다.',
         'Too many wrong answers. Wait before trying again.' => '잘못된 입력이 너무 많습니다. 잠시 기다린 후 다시 시도하세요.',
         'This setting is decided by the environment or the configuration file.' => '이 설정은 환경 변수 또는 설정 파일에서 결정됩니다.',
