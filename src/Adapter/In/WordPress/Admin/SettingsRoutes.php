@@ -8,11 +8,8 @@ use Pollora\Portcullis\Adapter\In\WordPress\Account;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
-use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
-use Pollora\Portcullis\Domain\Exception\UndecryptableSecretException;
 use Pollora\Portcullis\Domain\Model\PolicyRefusal;
-use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use WP_Error;
 use WP_REST_Request;
@@ -119,42 +116,10 @@ final class SettingsRoutes
     }
 
     /**
-     * A code from who has a second factor, the password from who has none, both
-     * under the limit of wrong answers of the second factor.
+     * A code from who has a second factor, the password from who has none.
      */
     private function confirm(WP_User $user, string $proof): ?PolicyRefusal
     {
-        // With nowhere to count the wrong answers, nothing is accepted.
-        if (! $this->verify instanceof VerifySecondFactor) {
-            return PolicyRefusal::ConfirmationNeeded;
-        }
-
-        // The code to type has to reach them first. A code that still works is not replaced.
-        if ($this->view->usesEmail($user) && ! $this->verify->isLockedOut($user->ID)) {
-            $this->emails?->send($user->ID);
-        }
-
-        if (! $this->verify->isLockedOut($user->ID)) {
-            $this->view->addedMethod($user)?->prompt($user->ID, false);
-        }
-
-        if ($proof === '') {
-            return PolicyRefusal::ConfirmationNeeded;
-        }
-
-        try {
-            $outcome = $this->view->hasOwnFactor($user)
-                ? $this->verify->verify($user->ID, $proof)
-                // Slashed, as WordPress compares the passwords posted to the login screen.
-                : $this->verify->counted($user->ID, static fn (): bool => wp_check_password(wp_slash($proof), Account::passwordHash($user), $user->ID));
-        } catch (MissingEncryptionKeyException|UndecryptableSecretException) {
-            $outcome = SecondFactorOutcome::Rejected;
-        }
-
-        return match ($outcome) {
-            SecondFactorOutcome::Passed => null,
-            SecondFactorOutcome::Rejected => PolicyRefusal::ConfirmationRejected,
-            SecondFactorOutcome::LockedOut => PolicyRefusal::ConfirmationLockedOut,
-        };
+        return (new IdentityProof($this->view, $this->verify, $this->emails))->refusal($user, $proof);
     }
 }

@@ -2,18 +2,35 @@
 
 declare(strict_types=1);
 
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\IdentityProof;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\ImportRoutes;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\ImportView;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsAccess;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsView;
 use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
+use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\TwoFactorPluginFactors;
+use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressAccountDirectory;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
+use Pollora\Portcullis\Application\Service\DeriveSubjects;
+use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\ImportLegacyFactors;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\VerifySecondFactor;
+use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
+use Pollora\Portcullis\Domain\Model\ThrottleSettings;
+use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
 use Pollora\Portcullis\Tests\Support\Admin;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
+use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
+use Pollora\Portcullis\Tests\Support\InMemorySlugProvider;
+use Pollora\Portcullis\Tests\Support\Login;
+use Pollora\Portcullis\Tests\Support\RecordingMailbox;
+use Pollora\Portcullis\Tests\Support\RecordingSecondFactorEvents;
 use Pollora\Portcullis\Tests\Support\UserMeta;
 use Pollora\Portcullis\Tests\Support\Wp;
 
@@ -67,6 +84,50 @@ function untakeable(int $id, string $login, string $provider = 'Two_Factor_FIDO'
     Wp::$usersById[$id] = new WP_User($id, $login);
     Wp::$usersById[$id]->display_name = ucfirst($login);
     UserMeta::$rows[$id]['_two_factor_enabled_providers'] = [[$provider]];
+}
+
+/**
+ * What the screen asks of who takes the accounts over: user 1, an administrator
+ * without a second factor, whose password is "o'hara".
+ */
+function importProof(): IdentityProof
+{
+    $user = new WP_User(1, 'admin');
+    $user->roles = ['administrator'];
+    $user->user_pass = password_hash(wp_slash("o'hara"), PASSWORD_BCRYPT);
+    Wp::$usersById[1] = $user;
+    Login::$currentUser = 1;
+
+    $store = new UserMetaSecondFactorStore;
+    $policy = new ResolveTwoFactorPolicy([new FileTwoFactorSettings(fn (): array => ['two_factor' => ['enabled' => true]])]);
+    $throttle = new class implements ThrottleSettingsPort
+    {
+        public function isEnabled(): bool
+        {
+            return false;
+        }
+
+        public function settings(): ThrottleSettings
+        {
+            return new ThrottleSettings(ThrottlePolicy::defaults(), [], [], str_repeat('s', 32), true);
+        }
+    };
+    $view = new SettingsView($policy, new WordPressAccountDirectory, $store, $throttle, new InMemorySlugProvider(null), new FilteredSecondFactorMethods(new WordPressHookRegistrar));
+    $emails = new EmailCodes($store, new WordPressRecoveryCodeHasher, new RecordingMailbox, new FrozenClock(1_000_000));
+    $verify = new VerifySecondFactor($store, new SodiumSecretCipher('a-secret-long-enough-to-take-factors-over'), new WordPressRecoveryCodeHasher, new InMemoryAttemptStore, new DeriveSubjects(str_repeat('s', 32)), new FrozenClock(1_000_000), new RecordingSecondFactorEvents, $emails, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
+
+    return new IdentityProof($view, $verify, $emails);
+}
+
+/**
+ * @param  array<string, mixed>  $body
+ */
+function importing(array $body = []): WP_REST_Request
+{
+    $request = new WP_REST_Request('POST', '/portcullis/v1/import');
+    $request->set_body((string) json_encode($body));
+
+    return $request;
 }
 
 it('says nothing, and asks for no key, on a site that never had the plugin', function (): void {
@@ -162,9 +223,9 @@ it('takes the accounts over and then leads to the plugins', function (bool $mult
     Wp::$multisite = $multisite;
     emailOnly(7);
     emailOnly(8, 'bob');
-    $routes = new ImportRoutes(importView($this->factors), new WordPressHookRegistrar);
+    $routes = new ImportRoutes(importView($this->factors), new WordPressHookRegistrar, importProof());
 
-    expect($routes->import())->toBe(['message' => '2 accounts taken over.', 'panel' => [
+    expect($routes->import(importing(['confirmation' => "o'hara"])))->toBe(['message' => '2 accounts taken over.', 'panel' => [
         'detail' => 'Every second factor of the plugin has been taken over.',
         'advice' => 'Deactivate Two Factor: the codes are then asked here. Sign in to check, then delete the plugin, which erases the keys it kept unencrypted.',
         'ready' => false,
@@ -173,7 +234,7 @@ it('takes the accounts over and then leads to the plugins', function (bool $mult
         'plugins' => $url,
     ]])
         ->and($this->factors->usesEmail(7))->toBeTrue()
-        ->and($routes->import())->toHaveKey('message', 'Nothing was left to take over.');
+        ->and($routes->import(importing(['confirmation' => "o'hara"])))->toHaveKey('message', 'Nothing was left to take over.');
 })->with([
     'one site' => [false, 'https://example.test/wp/wp-admin/plugins.php'],
     'network' => [true, 'https://example.test/wp/wp-admin/network/plugins.php'],
@@ -196,7 +257,7 @@ it('does not send to the plugins while nothing would ask for the codes here', fu
 
 it('serves the proposal to who administers the settings, and hands a refusal back', function (): void {
     emailOnly(7);
-    $routes = new ImportRoutes(importView($this->factors, enabled: false), new WordPressHookRegistrar);
+    $routes = new ImportRoutes(importView($this->factors, enabled: false), new WordPressHookRegistrar, importProof());
     $routes->register();
     do_action('rest_api_init');
     $declared = Admin::$routes['portcullis/v1/import'];
@@ -205,5 +266,43 @@ it('serves the proposal to who administers the settings, and hands a refusal bac
         ->and(array_column($declared, 'permission_callback'))->toBe(array_fill(0, 2, [SettingsAccess::class, 'allowed']))
         ->and(array_column($declared, 'show_in_index'))->toBe([false, false])
         ->and($routes->read())->toHaveKey('panel.ready', false)
-        ->and($routes->import())->toBeInstanceOf(WP_Error::class);
+        ->and(errorOf($routes->import(importing(['confirmation' => "o'hara"])))->get_error_code())->toBe('portcullis_refused');
+});
+
+it('takes nothing over before who asks proves it is them', function (): void {
+    emailOnly(7);
+    $routes = new ImportRoutes(importView($this->factors), new WordPressHookRegistrar, importProof());
+
+    $asked = errorOf($routes->import(importing()));
+    $wrong = errorOf($routes->import(importing(['confirmation' => 'nope'])));
+
+    expect($asked->get_error_code())->toBe('portcullis_confirm')
+        ->and($asked->error_data['portcullis_confirm'] ?? null)->toBe(['status' => 422])
+        ->and($asked->get_error_message())->toContain('confirm it is you')
+        ->and($wrong->get_error_code())->toBe('portcullis_confirm')
+        ->and($wrong->get_error_message())->toContain('not right')
+        ->and($this->factors->usesEmail(7))->toBeFalse();
+
+    expect($routes->import(importing(['confirmation' => " o'hara "])))->toHaveKey('message', '1 account taken over.')
+        ->and($this->factors->usesEmail(7))->toBeTrue();
+});
+
+it('stops taking proofs after too many wrong ones', function (): void {
+    emailOnly(7);
+    $routes = new ImportRoutes(importView($this->factors), new WordPressHookRegistrar, importProof());
+
+    foreach (range(1, 5) as $attempt) {
+        $routes->import(importing(['confirmation' => 'nope'.$attempt]));
+    }
+
+    expect(errorOf($routes->import(importing(['confirmation' => "o'hara"])))->get_error_message())->toContain('Too many')
+        ->and($this->factors->usesEmail(7))->toBeFalse();
+});
+
+it('takes nothing over without a way to check the proof', function (): void {
+    emailOnly(7);
+    importProof();
+
+    expect(errorOf((new ImportRoutes(importView($this->factors), new WordPressHookRegistrar))->import(importing(['confirmation' => "o'hara"])))->get_error_code())->toBe('portcullis_confirm')
+        ->and($this->factors->usesEmail(7))->toBeFalse();
 });

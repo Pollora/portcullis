@@ -200,6 +200,9 @@ msgstr "Sie haben noch keinen zweiten Faktor. Richten Sie zuerst Ihren ein: Erst
 msgid "This lowers the protection of the site: confirm it is you."
 msgstr "Dies verringert den Schutz der Website: Bestätigen Sie, dass Sie es sind."
 
+msgid "This takes over the second factors of other accounts: confirm it is you."
+msgstr "Damit werden die zweiten Faktoren anderer Konten übernommen: Bestätigen Sie, dass Sie es sind."
+
 msgid "That is not right. Nothing was saved."
 msgstr "Das ist nicht korrekt. Es wurde nichts gespeichert."
 

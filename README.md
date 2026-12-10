@@ -603,7 +603,8 @@ wp plugin deactivate two-factor      # from then on, portcullis asks for the cod
 ```
 
 Without a terminal, **Settings › Secure login** proposes the same take-over once
-the second step is on, and says what to do next.
+the second step is on, asks for your password or your own code before doing it,
+and says what to do next.
 
 Sign in to check, then delete the plugin: that erases the keys it kept
 unencrypted. Deleting it **before** importing loses them.

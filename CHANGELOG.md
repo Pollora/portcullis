@@ -20,6 +20,9 @@
   before an account had to set a second factor up, could otherwise be renewed
   as a fresh "Remember Me" session. Sessions opened before this version carry
   no such mark: their owner is asked for the code once more.
+- Taking over the second factors of the Two Factor plugin from Settings › Secure
+  login now asks who does it for their password, or their own code, as lowering
+  the protection already did. `wp portcullis 2fa import` is unchanged.
 
 ## [2.3.1] - 2026-12-09
 

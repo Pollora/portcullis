@@ -7,6 +7,7 @@ namespace Pollora\Portcullis;
 use InvalidArgumentException;
 use Pollora\Portcullis\Adapter\In\WordPress\AccountEnumerationGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\AccountIdentifier;
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\IdentityProof;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\ImportRoutes;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\ImportView;
 use Pollora\Portcullis\Adapter\In\WordPress\Admin\PendingView;
@@ -242,7 +243,7 @@ final class Portcullis
         $follow = new FollowUpEnrolments(new WordPressAccountDirectory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
 
         (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar, new PendingView($follow, $clock), $verify, $emails))->register();
-        (new ImportRoutes(new ImportView(new ImportLegacyFactors(new TwoFactorPluginFactors, $factors, SodiumSecretCipher::fromEnvironment(), $clock), $policy), $registrar))->register();
+        (new ImportRoutes(new ImportView(new ImportLegacyFactors(new TwoFactorPluginFactors, $factors, SodiumSecretCipher::fromEnvironment(), $clock), $policy), $registrar, new IdentityProof($view, $verify, $emails)))->register();
         (new SettingsPage($registrar, static function (): never {
             exit;
         }))->register();
