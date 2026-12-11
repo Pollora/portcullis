@@ -247,5 +247,6 @@ return [
         'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => 'Osoby z drugim składnikiem mogą dodać klucze dostępu, a potem potwierdzać logowanie odciskiem palca, twarzą lub kodem PIN urządzenia.',
         'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => 'Klucze dostępu są dozwolone, ale nie zadziałają, dopóki nie zostanie zainstalowana biblioteka WebAuthn: composer require web-auth/webauthn-lib.',
         'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => 'Klucze dostępu są dozwolone, ale przeglądarki oferują je tylko witrynom serwowanym przez HTTPS pod nazwą domeny.',
+        'Leave it empty to confirm with a passkey.' => 'Zostaw puste, aby potwierdzić kluczem dostępu.',
     ],
 ];

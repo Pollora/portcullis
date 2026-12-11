@@ -417,6 +417,11 @@ a key whose signature counter goes back (a sign that it was copied) is refused.
 The button is not offered in the overlay shown when a session expires in the
 admin, nor when a recovery code is asked for.
 
+On the account security screen, a change can then be confirmed with a passkey
+instead of a code: leave the code field empty and choose the change. The answer
+is tied to the session and to that screen, so an answer given to sign in cannot
+confirm a change, nor the reverse, and it counts against the same limit.
+
 They need `composer require web-auth/webauthn-lib` and a site served over HTTPS
 (or `localhost`); without either, nothing about them is shown. They are on when
 `PORTCULLIS_2FA_METHODS` is not set; when it is, add `passkey` to it. Keys belong

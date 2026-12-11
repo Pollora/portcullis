@@ -317,10 +317,11 @@ final class Portcullis
         $passkeyVerifier = new LibraryPasskeyVerifier;
         $challenges = new PasskeyChallenges($factors, $clock);
         $relyingParty = new WordPressPasskeyRelyingParty;
-        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, new SignInWithPasskey($factors, $passkeyVerifier, $challenges, $clock), $relyingParty))->register();
+        $signInWithPasskey = new SignInWithPasskey($factors, $passkeyVerifier, $challenges, $clock);
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $signInWithPasskey, $relyingParty))->register();
         $passkeys = new EnrolPasskey($factors, $passkeyVerifier, $challenges, $clock, $browsers, $events);
 
-        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $passkeys, $relyingParty))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $passkeys, $relyingParty, $signInWithPasskey))->register();
     }
 
     /**

@@ -436,6 +436,12 @@ msgstr ""
 msgid "Create the passkey"
 msgstr ""
 
+msgid "No passkey was used. Try again, or type a code."
+msgstr ""
+
+msgid "This browser cannot use passkeys. Type a code instead."
+msgstr ""
+
 msgid "Your account is protected"
 msgstr ""
 
@@ -490,12 +496,6 @@ msgid "Verify"
 msgstr ""
 
 msgid "Sign in with another account"
-msgstr ""
-
-msgid "No passkey was used. Try again, or type a code."
-msgstr ""
-
-msgid "This browser cannot use passkeys. Type a code instead."
 msgstr ""
 
 msgid "Use a passkey"
@@ -629,6 +629,9 @@ msgid "To change something, type a code received by email or a recovery code."
 msgstr ""
 
 msgid "To change something, type a code from your app or a recovery code."
+msgstr ""
+
+msgid "Leave it empty to confirm with a passkey."
 msgstr ""
 
 msgid "Email me a code"

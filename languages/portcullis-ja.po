@@ -734,3 +734,6 @@ msgstr "パスキーは許可されていますが、WebAuthn ライブラリを
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr "パスキーは許可されていますが、ブラウザーはドメイン名で HTTPS 配信されているサイトにしかパスキーを提示しません。"
+
+msgid "Leave it empty to confirm with a passkey."
+msgstr "パスキーで確認する場合は空欄のままにしてください。"

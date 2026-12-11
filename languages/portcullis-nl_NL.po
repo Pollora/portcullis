@@ -747,3 +747,6 @@ msgstr "Passkeys zijn toegestaan, maar werken pas als de WebAuthn-bibliotheek is
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr "Passkeys zijn toegestaan, maar browsers bieden ze alleen aan voor een site die via HTTPS onder een domeinnaam wordt geserveerd."
+
+msgid "Leave it empty to confirm with a passkey."
+msgstr "Laat het leeg om met een passkey te bevestigen."

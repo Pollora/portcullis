@@ -760,3 +760,6 @@ msgstr "Klucze dostępu są dozwolone, ale nie zadziałają, dopóki nie zostani
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr "Klucze dostępu są dozwolone, ale przeglądarki oferują je tylko witrynom serwowanym przez HTTPS pod nazwą domeny."
+
+msgid "Leave it empty to confirm with a passkey."
+msgstr "Zostaw puste, aby potwierdzić kluczem dostępu."
