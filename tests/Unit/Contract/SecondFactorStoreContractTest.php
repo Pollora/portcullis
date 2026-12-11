@@ -151,3 +151,24 @@ it('does not replace a key another request changed meanwhile', function (): void
 
     expect($store->replacePasskey(1, $key, $key->usedAt(2, 5)))->toBeFalse();
 });
+
+it('forgets the method that gives codes, and keeps the passkeys and the recovery codes', function (): void {
+    $kept = [
+        UserMetaSecondFactorStore::RECOVERY_CODE => ['hash'],
+        UserMetaSecondFactorStore::PASSKEY => ['key'],
+        UserMetaSecondFactorStore::PASSKEY_USER => ['handle'],
+        UserMetaSecondFactorStore::GRACE => ['5'],
+    ];
+    $forgotten = [
+        UserMetaSecondFactorStore::METHOD, UserMetaSecondFactorStore::EMAIL, UserMetaSecondFactorStore::EMAIL_CODE,
+        UserMetaSecondFactorStore::EMAIL_SENDS, UserMetaSecondFactorStore::CANDIDATE, UserMetaSecondFactorStore::SECRET,
+        UserMetaSecondFactorStore::LAST_STEP, UserMetaSecondFactorStore::TRUSTED,
+    ];
+    UserMeta::$rows[1] = $kept + array_fill_keys($forgotten, ['value']);
+    UserMeta::$rows[2] = [UserMetaSecondFactorStore::SECRET => ['other']];
+
+    (new UserMetaSecondFactorStore)->forgetCodeMethod(1);
+
+    expect(UserMeta::$rows[1])->toBe($kept + array_fill_keys($forgotten, []))
+        ->and(UserMeta::$rows[2])->toBe([UserMetaSecondFactorStore::SECRET => ['other']]);
+});

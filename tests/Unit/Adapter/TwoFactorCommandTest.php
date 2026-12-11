@@ -72,6 +72,30 @@ it('lists the passkeys of an account, with the domain each belongs to', function
     expect(WP_CLI::$lines)->toBe(['Authenticator app: set up.', 'Passkeys:          2: Phone (example.test), Key (old.example).', 'Recovery codes:    0 left.']);
 });
 
+it('says when passkeys alone protect an account', function (): void {
+    $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Phone', 1));
+    $this->factors->replaceRecoveryCodes(7, ['a']);
+
+    twoFactorCommand($this->factors, $this->cipher)->status(['camille']);
+
+    expect(WP_CLI::$lines)->toBe([
+        'Authenticator app: not set up.',
+        'Passkeys:          1: Phone (example.test).',
+        'Passkeys only:     a passkey or a recovery code completes sign-in.',
+        'Recovery codes:    1 left.',
+    ]);
+});
+
+it('does not call passkeys alone an account that also has a method giving codes', function (): void {
+    $this->factors->enableEmail(7);
+    $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Phone', 1));
+
+    twoFactorCommand($this->factors, $this->cipher)->status(['camille']);
+
+    expect(WP_CLI::$lines)->not->toContain('Passkeys only:     a passkey or a recovery code completes sign-in.')
+        ->and(WP_CLI::$lines)->toContain('Codes by email:    set up.');
+});
+
 it('warns when the key cannot be read here', function (): void {
     $this->factors->saveTotp(7, 'v1:from-another-installation', 1);
 

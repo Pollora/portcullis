@@ -422,6 +422,16 @@ instead of a code: leave the code field empty and choose the change. The answer
 is tied to the session and to that screen, so an answer given to sign in cannot
 confirm a change, nor the reverse, and it counts against the same limit.
 
+An account with a passkey of the site's domain can then keep only its passkeys:
+**Keep only my passkeys** removes the authenticator app, the codes by email or
+the method a plugin added, after the same confirmation. Its passkeys, or a
+recovery code, then confirm its sign-ins, in the overlay of an expired session
+too; when no recovery code is left, new ones are made and shown. Removing the
+last passkey of such an account turns two-factor authentication off, which a
+role that requires it refuses. The action
+`pollora/portcullis/second_factor_method_removed` passes the account and what
+was removed (`totp`, `email` or `added`), and the owner gets an email.
+
 They need `composer require web-auth/webauthn-lib` and a site served over HTTPS
 (or `localhost`); without either, nothing about them is shown. They are on when
 `PORTCULLIS_2FA_METHODS` is not set; when it is, add `passkey` to it. Keys belong

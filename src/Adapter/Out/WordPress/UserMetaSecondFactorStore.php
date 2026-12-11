@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Adapter\Out\WordPress;
 
 use Pollora\Portcullis\Domain\Model\Passkey;
+use Pollora\Portcullis\Port\Out\CodeMethodStorePort;
 use Pollora\Portcullis\Port\Out\EmailSendLockPort;
 use Pollora\Portcullis\Port\Out\PasskeyStorePort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
@@ -18,7 +19,7 @@ use wpdb;
  * holds the expected value: the update carries the previous value in its WHERE
  * clause, and a deletion reports whether it removed anything.
  */
-final class UserMetaSecondFactorStore implements EmailSendLockPort, PasskeyStorePort, SecondFactorStorePort
+final class UserMetaSecondFactorStore implements CodeMethodStorePort, EmailSendLockPort, PasskeyStorePort, SecondFactorStorePort
 {
     public const string SECRET = '_portcullis_totp_secret';
 
@@ -283,6 +284,18 @@ final class UserMetaSecondFactorStore implements EmailSendLockPort, PasskeyStore
     public function markReminded(int $userId, int $now): void
     {
         update_user_meta($userId, self::REMINDED, (string) $now);
+    }
+
+    public function forgetCodeMethod(int $userId): void
+    {
+        delete_user_meta($userId, self::METHOD);
+        delete_user_meta($userId, self::EMAIL);
+        delete_user_meta($userId, self::EMAIL_CODE);
+        delete_user_meta($userId, self::EMAIL_SENDS);
+        delete_user_meta($userId, self::CANDIDATE);
+        delete_user_meta($userId, self::SECRET);
+        delete_user_meta($userId, self::LAST_STEP);
+        $this->forgetTrustedBrowsers($userId);
     }
 
     public function forget(int $userId): void
