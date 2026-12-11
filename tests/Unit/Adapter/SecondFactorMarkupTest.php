@@ -27,6 +27,19 @@ it('draws the introduction of the setup', function (?int $daysLeft): void {
     expect((new EnrolmentForms)->intro(MARKUP_ACTION, MARKUP_HIDDEN, $daysLeft))->toMatchSnapshot();
 })->with([[null], [1], [14]]);
 
+it('names the passkey in the introduction only when one can be chosen', function (): void {
+    $app = '<p style="margin-bottom:16px">Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…).</p>';
+    $both = '<p style="margin-bottom:16px">Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey.</p>';
+
+    $alone = (new EnrolmentForms)->intro(MARKUP_ACTION, MARKUP_HIDDEN, null);
+
+    expect($alone)->toContain($app)
+        ->and($alone)->not->toContain('passkey')
+        ->and((new EnrolmentForms)->intro(MARKUP_ACTION, MARKUP_HIDDEN, 3, passkey: true))
+        ->toContain(str_replace('passkey.</p>', 'passkey. You have 3 days left.</p>', $both))
+        ->toContain('value="passkey_start"');
+});
+
 it('draws the scan step, with the library inlined', function (): void {
     $script = tempnam(sys_get_temp_dir(), 'portcullis-qr');
     file_put_contents($script, '/* qr library */');

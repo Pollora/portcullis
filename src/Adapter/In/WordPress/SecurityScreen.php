@@ -187,8 +187,13 @@ final class SecurityScreen
             $added .= $this->button('start_method:'.$id, sprintf(__('Use %s instead', 'portcullis'), $method->label()), false);
         }
 
+        // Read right above the choice of a passkey, when there is one: it names both ways.
+        $intro = $firstParty instanceof PasskeyRelyingParty
+            ? __('Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes.', 'portcullis')
+            : __('Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes.', 'portcullis');
+
         $this->draw($this->form(
-            '<p style="margin-bottom:16px">'.esc_html__('Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes.', 'portcullis').'</p>'
+            '<p style="margin-bottom:16px">'.esc_html($intro).'</p>'
             .'<p><label for="portcullis_password">'.esc_html__('Your password', 'portcullis').'</label>'
             .'<input type="password" name="portcullis_password" id="portcullis_password" class="input" required autocomplete="current-password"></p>'
             .$this->button('start', __('Set it up', 'portcullis'), true)

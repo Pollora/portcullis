@@ -176,7 +176,7 @@ final class SecondFactorScreen
         // alone is offered them everywhere: otherwise each expired session would spend a recovery code.
         if ($passkeys instanceof SignInWithPasskey && $party instanceof PasskeyRelyingParty && ($passkeyOnly || (! $recovery && ! $login->interim)) && ! $this->onHold($user->ID)) {
             $options = $passkeys->options($user->ID, $token, $party);
-            $passkey = $options === null ? '' : $this->form->passkey($url, $proof, $options);
+            $passkey = $options === null ? '' : $this->form->passkey($url, $proof, $options, $passkeyOnly);
         }
 
         $this->draw($this->form->render(

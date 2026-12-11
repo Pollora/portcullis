@@ -267,5 +267,10 @@ return [
         'The passkey could not be added. Try again.' => 'De passkey kon niet worden toegevoegd. Probeer het opnieuw.',
         'The passkey could not be added. Type your password and try again.' => 'De passkey kon niet worden toegevoegd. Typ je wachtwoord en probeer het opnieuw.',
         'Choose another method' => 'Een andere methode kiezen',
+        'Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey.' => 'Je account heeft bij het inloggen een tweede controle nodig. Het duurt ongeveer 2 minuten, met een authenticator-app op je telefoon (Google Authenticator, 1Password, Bitwarden…) of met een passkey.',
+        'Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes.' => 'Voeg bij het inloggen een tweede controle toe met een authenticator-app op je telefoon of met een passkey. Het duurt ongeveer 2 minuten.',
+        'Or type a recovery code' => 'Of typ een herstelcode',
+        'No passkey was used. Try again, or type a recovery code.' => 'Er is geen passkey gebruikt. Probeer het opnieuw of typ een herstelcode.',
+        'This browser cannot use passkeys. Type a recovery code instead.' => 'Deze browser kan geen passkeys gebruiken. Typ in plaats daarvan een herstelcode.',
     ],
 ];

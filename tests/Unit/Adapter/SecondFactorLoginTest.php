@@ -2299,6 +2299,21 @@ describe('passkeys at sign-on', function (): void {
             ->and($this->factors->passkeyChallenge(7))->toStartWith('sign-in:'.hash('sha256', (string) $this->step->cookie).':');
     });
 
+    it('keeps the code field first for an account with a code', function (): void {
+        signOn($this->user);
+
+        $screen = codeScreen();
+
+        expect((int) strpos($screen, 'id="loginform"'))->toBeLessThan((int) strpos($screen, 'id="portcullis_passkey_form"'))
+            ->and($screen)->not->toContain('data-first action')
+            ->toContain('<label class="screen-reader-text" for="portcullis_code">Enter the 6-digit code</label>')
+            ->toContain('required autofocus')
+            ->toContain('<input type="submit" class="button button-primary button-large" style="width:100%" value="Verify">')
+            ->toContain('<button type="button" id="portcullis_passkey_start" class="button button-large" style="width:100%" hidden>Use a passkey</button>')
+            ->toContain('data-cancelled="No passkey was used. Try again, or type a code."')
+            ->toContain('data-unsupported="This browser cannot use passkeys. Type a code instead."');
+    });
+
     it('draws the button that signs with a passkey', function (): void {
         $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
         signOn($this->user);
@@ -2596,8 +2611,51 @@ describe('signing in with passkeys alone', function (): void {
         expect($screen)->toContain('data-ceremony="get"')
             ->toContain('Use a passkey')
             ->toContain('Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.')
-            ->toContain('<label class="screen-reader-text" for="portcullis_code">Enter a recovery code</label>')
+            ->toContain('<label for="portcullis_code">Or type a recovery code</label>')
             ->and(shownErrors())->toBe([]);
+    });
+
+    it('puts the passkey first, as the main button, and the recovery codes under it', function (): void {
+        $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+        signOn($this->user);
+
+        $screen = codeScreen();
+        $passkey = (int) strpos($screen, 'id="portcullis_passkey_form"');
+        $codes = (int) strpos($screen, 'id="loginform"');
+        $script = (int) strpos($screen, 'id="portcullis_passkey_options"');
+
+        expect($passkey)->toBeGreaterThan(0)
+            ->and($codes)->toBeGreaterThan($passkey)
+            ->and($script)->toBeGreaterThan($codes)
+            // The heading and the box to trust the browser belong to the passkey: a recovery code never trusts it.
+            ->and(substr($screen, $passkey, $codes - $passkey))->toContain('data-first action=')
+            ->toContain('>Use a passkey</h2>')
+            ->toContain('name="portcullis_trust"')
+            ->toContain('<button type="button" id="portcullis_passkey_start" class="button button-primary button-large" style="width:100%" hidden>Use a passkey</button>')
+            ->toContain('data-cancelled="No passkey was used. Try again, or type a recovery code."')
+            ->toContain('data-unsupported="This browser cannot use passkeys. Type a recovery code instead."')
+            ->and($recovery = substr($screen, $codes, $script - $codes))->toContain('<input type="submit" class="button button-large" style="width:100%" value="Verify">')
+            ->and($recovery)->not->toContain('portcullis_trust')
+            ->and($recovery)->not->toContain('<h2')
+            ->and($recovery)->not->toContain('autofocus')
+            ->and(substr_count($screen, '<form '))->toBe(2);
+
+        expect(preg_replace('/"challenge":"[A-Za-z0-9_-]+"/', '"challenge":"pinned"', pinned($screen)))->toMatchSnapshot();
+    });
+
+    it('makes the recovery codes the way on when no passkey can be used', function (): void {
+        $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+        $this->relyingParty->party = null;
+        signOn($this->user);
+
+        $screen = codeScreen();
+
+        expect($screen)->toContain('<form name="portcullisform" id="loginform" action="https://example.test/wp/wp-login.php?action=portcullis_2fa&amp;mode=recovery" method="post"><h2 style="font-size:18px;line-height:1.3;margin:0 0 8px">Use a passkey</h2>')
+            ->toContain('<label for="portcullis_code">Enter a recovery code</label>')
+            ->toContain('required autofocus')
+            ->toContain('<input type="submit" class="button button-primary button-large" style="width:100%" value="Verify">')
+            ->and($screen)->not->toContain('portcullis_trust')
+            ->and($screen)->not->toContain('portcullis_passkey_form');
     });
 
     it('offers the passkey in the overlay of an expired session', function (): void {
@@ -2739,7 +2797,7 @@ describe('a passkey as the first second factor at sign-on', function (): void {
 
         expect(Login::$currentUser)->toBe(0)
             ->and($screen)->toContain('data-ceremony="get"')
-            ->toContain('<label class="screen-reader-text" for="portcullis_code">Enter a recovery code</label>')
+            ->toContain('<label for="portcullis_code">Or type a recovery code</label>')
             ->and($screen)->not->toContain('Protect your account');
     });
 
@@ -2847,7 +2905,8 @@ describe('a passkey as the first second factor on the security screen', function
     });
 
     it('asks for the password before issuing a challenge, then keeps the key and shows its codes', function (): void {
-        expect(security())->toContain('value="start_passkey"')->toContain('Use a passkey');
+        expect(security())->toContain('value="start_passkey"')->toContain('Use a passkey')
+            ->toContain('>Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes.</p>');
 
         $refused = security(['portcullis_do' => 'start_passkey', 'portcullis_password' => 'wrong']);
 
@@ -2933,7 +2992,8 @@ describe('a passkey as the first second factor on the security screen', function
     it('offers no passkey, and issues no challenge, where passkeys cannot work', function (Closure $spoil): void {
         $spoil->call($this);
 
-        expect(security())->not->toContain('start_passkey');
+        expect(security())->not->toContain('start_passkey')
+            ->toContain('>Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes.</p>');
 
         $page = security(['portcullis_do' => 'start_passkey', 'portcullis_password' => 's3cret']);
 
