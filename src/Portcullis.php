@@ -363,13 +363,16 @@ final class Portcullis
     }
 
     /**
-     * Wires the account enumeration protection, when it is enabled.
+     * Wires the account enumeration protection, when it is enabled, and tells
+     * {@see AccountEnumeration} whether it is.
      *
      * @param  AccountEnumerationSettingsPort  $settings  Source of the settings.
      * @param  HookRegistrarPort  $registrar  Hook system of the host.
      */
     private static function bootAccountEnumeration(AccountEnumerationSettingsPort $settings, HookRegistrarPort $registrar): void
     {
+        AccountEnumeration::answer($settings->isEnabled());
+
         if (! $settings->isEnabled()) {
             return;
         }

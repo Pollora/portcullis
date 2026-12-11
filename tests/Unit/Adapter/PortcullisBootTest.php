@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Pollora\Portcullis\AccountEnumeration;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbSchema;
 use Pollora\Portcullis\Domain\Exception\InvalidThrottlePolicyException;
 use Pollora\Portcullis\Domain\Model\AuthorArchivePolicy;
@@ -96,6 +97,7 @@ function bootThrottle(bool $enabled, ?Closure $settings = null): ThrottleSetting
 function resetBoot(): void
 {
     (new ReflectionProperty(Portcullis::class, 'booted'))->setValue(null, false);
+    AccountEnumeration::answer(false);
 }
 
 function hasHooks(string ...$hooks): bool
@@ -191,6 +193,20 @@ it('does not hide account slugs when the protection is off', function (): void {
     bootWith();
 
     expect(hasHooks('rest_endpoints'))->toBeFalse();
+});
+
+it('tells other code whether it hides the accounts', function (bool $enabled): void {
+    AccountEnumeration::answer(! $enabled);
+
+    bootWith(['enumerationSettings' => new FixedEnumerationSettings($enabled, AuthorArchivePolicy::Untouched)]);
+
+    expect(AccountEnumeration::isProtected())->toBe($enabled);
+})->with(['on' => [true], 'off' => [false]]);
+
+it('says the accounts are not hidden when the kill switch is off', function (): void {
+    bootWith(['toggle' => bootToggle(false), 'enumerationSettings' => new FixedEnumerationSettings(true, AuthorArchivePolicy::Untouched)]);
+
+    expect(AccountEnumeration::isProtected())->toBeFalse();
 });
 
 it('guards the author archives on their own, without hiding the REST routes', function (): void {

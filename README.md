@@ -613,6 +613,16 @@ Another package or a theme can read the state of the second factor through
 
 None of them changes anything: asking does not start a grace period.
 
+### Asking about the account enumeration protection
+
+`Pollora\Portcullis\AccountEnumeration::isProtected()` says whether visitors are
+kept from listing the accounts (the REST users routes, the users sitemap, the
+author of oEmbed, the comment classes). It is false when Portcullis is not
+booted, is switched off with `PORTCULLIS_ENABLED`, or the protection is with
+`PORTCULLIS_HIDE_ACCOUNTS`, and it follows the settings passed to
+`Portcullis::boot()`. A package that closes the same doors can ask it and step
+aside, instead of reading the settings again.
+
 ## Coming from the Two Factor plugin
 
 Nobody sets anything up again: authenticator keys and backup codes are taken over
