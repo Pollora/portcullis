@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\In\WordPress\Cli;
 
+use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Application\Service\ClearAttempts;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\ImportLegacyFactors;
@@ -93,6 +94,11 @@ final class TwoFactorCommand
         if ($keys !== []) {
             // The domain tells which keys work at this address.
             WP_CLI::line(sprintf('Passkeys:          %d: %s.', count($keys), implode(', ', array_map(static fn (Passkey $key): string => $key->name.' ('.$key->rpId.')', $keys))));
+        }
+
+        if ($this->passkeys instanceof PasskeyStorePort && (new AccountFactors($this->factors, $this->passkeys))->isPasskeyOnly($user->ID)) {
+            // No method gives codes: a passkey or a recovery code signs the account in.
+            WP_CLI::line('Passkeys only:     a passkey or a recovery code completes sign-in.');
         }
 
         WP_CLI::line(sprintf('Recovery codes:    %d left.', count($this->factors->recoveryCodeHashes($user->ID))));
