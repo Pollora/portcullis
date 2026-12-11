@@ -439,6 +439,22 @@ to the host of `wp-login.php`, or to the parent domain named by
 `PORTCULLIS_PASSKEY_DOMAIN`, so that they also work on its other subdomains.
 Changing that domain later leaves the keys made before it unusable.
 
+Unlike codes by email or an added method, passkeys withdrawn from the list are
+no longer offered to anyone, not even the accounts that sign in with passkeys
+alone. So the settings screen refuses to turn passkeys off while such accounts
+exist, and names them. Each of them can set up an authenticator app first, or
+an administrator can run `wp portcullis 2fa reset <login>`. The configuration
+file and the environment are not refused: when they leave passkeys out, or when
+passkeys are allowed but cannot work (the library missing, a site not served
+over HTTPS), the settings screen names those accounts in a notice.
+
+The same happens when the site moves to another domain, or
+`PORTCULLIS_PASSKEY_DOMAIN` changes: the passkeys made before no longer answer.
+An account of passkeys alone then reads "Your passkeys cannot be used on this
+site at the moment" at sign-in, and gets in with a recovery code only, until it
+sets up an authenticator app, or is reset with
+`wp portcullis 2fa reset <login>`.
+
 #### Adding a method
 
 A plugin or a theme can add a second factor proven by something typed into one
