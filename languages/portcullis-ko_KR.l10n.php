@@ -260,5 +260,8 @@ return [
         'Keep only my passkeys' => '패스키만 유지',
         'Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor.' => '지금은 이 사이트에서 패스키를 사용할 수 없습니다. 복구 코드를 사용하거나 관리자에게 두 번째 인증 수단을 초기화해 달라고 요청하세요.',
         'Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.' => '계정의 패스키로 확인하거나 저장해 둔 복구 코드 중 하나를 입력하세요. 각 코드는 한 번만 사용할 수 있습니다.',
+        'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => '패스키를 끌 수 없습니다. 다음 계정은 패스키만으로 로그인합니다: %s. 각 계정이 먼저 인증 앱을 설정하거나, 관리자가 wp portcullis 2fa reset <login>을 실행할 수 있습니다.',
+        'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => '다음 계정은 패스키만으로 로그인하지만, 여기서는 패스키를 사용할 수 없습니다: %s. 사용할 수 있을 때까지 복구 코드가 유일한 로그인 수단입니다.',
+        '%1$s and %2$d more' => '%1$s 외 %2$d개',
     ],
 ];

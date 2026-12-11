@@ -25,6 +25,7 @@ use Pollora\Portcullis\Domain\Model\SubjectScope;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
 use Pollora\Portcullis\Port\Out\AccountDirectoryPort;
+use Pollora\Portcullis\Port\Out\PasskeyOnlyAccountsPort;
 use Pollora\Portcullis\Port\Out\PasskeyRelyingPartyPort;
 use Pollora\Portcullis\Port\Out\PasskeyVerifierPort;
 use Pollora\Portcullis\Port\Out\SecondFactorMethod;
@@ -42,6 +43,12 @@ use WP_User;
  */
 final class SettingsView
 {
+    /** How many accounts of passkeys alone a sentence names. */
+    private const int NAMED_ACCOUNTS = 5;
+
+    /**
+     * @param  PasskeyOnlyAccountsPort|null  $passkeyOnly  Finds the accounts that sign in with passkeys alone.
+     */
     public function __construct(
         private readonly ResolveTwoFactorPolicy $policy,
         private readonly AccountDirectoryPort $accounts,
@@ -51,6 +58,7 @@ final class SettingsView
         private readonly ?SecondFactorMethodsPort $methods = null,
         private readonly ?PasskeyVerifierPort $passkeys = null,
         private readonly ?PasskeyRelyingPartyPort $relyingParty = null,
+        private readonly ?PasskeyOnlyAccountsPort $passkeyOnly = null,
     ) {}
 
     /**
@@ -224,7 +232,25 @@ final class SettingsView
             /* translators: %s: role slug. */
             PolicyRefusal::UnknownRole => sprintf(__('There is no role named %s.', 'portcullis'), $refusal->setting),
             PolicyRefusal::WouldRequireYouFirst => __('Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role.', 'portcullis'),
+            /* translators: %s: logins of accounts, separated by commas. */
+            PolicyRefusal::WouldStrandPasskeyAccounts => sprintf(__('Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.', 'portcullis'), $this->named($refusal->accounts, $refusal->harmed)),
         };
+    }
+
+    /**
+     * Logins as one list, with how many more there are. Plain text: the screen
+     * shows it as text, never as markup.
+     *
+     * @param  list<string>  $logins  The first of them.
+     * @param  int  $total  How many there are in all.
+     */
+    private function named(array $logins, int $total): string
+    {
+        $named = implode(', ', $logins);
+        $more = $total - count($logins);
+
+        /* translators: 1: logins of accounts, separated by commas, 2: how many other accounts. */
+        return $more > 0 ? sprintf(_n('%1$s and %2$d more', '%1$s and %2$d more', $more, 'portcullis'), $named, $more) : $named;
     }
 
     /**
@@ -317,14 +343,40 @@ final class SettingsView
         }
 
         $passkeys = $resolved->policy->enabled && $resolved->policy->passkeys;
+        $usable = $passkeys;
 
         if ($passkeys && $this->passkeys instanceof PasskeyVerifierPort && ! $this->passkeys->isAvailable()) {
             $notices[] = __('Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.', 'portcullis');
+            $usable = false;
         } elseif ($passkeys && $this->relyingParty instanceof PasskeyRelyingPartyPort && ! $this->relyingParty->relyingParty() instanceof PasskeyRelyingParty) {
             $notices[] = __('Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.', 'portcullis');
+            $usable = false;
         }
 
-        return array_values($notices);
+        // Settings of a file or the environment never meet the refusal of the screen: their harm is told here.
+        if ($resolved->policy->enabled && ! $usable) {
+            $notices[] = $this->stranded();
+        }
+
+        return array_values(array_filter($notices, is_string(...)));
+    }
+
+    /**
+     * Names the accounts of passkeys alone, while passkeys cannot be used.
+     */
+    private function stranded(): ?string
+    {
+        if (! $this->passkeyOnly instanceof PasskeyOnlyAccountsPort) {
+            return null;
+        }
+
+        $harmed = $this->passkeyOnly->countPasskeyOnly();
+
+        return $harmed === 0 ? null : sprintf(
+            /* translators: %s: logins of accounts, separated by commas. */
+            __('These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.', 'portcullis'),
+            $this->named($this->passkeyOnly->passkeyOnlyLogins(self::NAMED_ACCOUNTS), $harmed),
+        );
     }
 
     /**

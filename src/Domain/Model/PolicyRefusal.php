@@ -15,6 +15,8 @@ enum PolicyRefusal: string
     case UnknownRole = 'unknown_role';
     /** It would require a second factor of the person saving, who has none. */
     case WouldRequireYouFirst = 'would_require_you_first';
+    /** It turns passkeys off while accounts sign in with passkeys alone. */
+    case WouldStrandPasskeyAccounts = 'would_strand_passkey_accounts';
     /** It lowers the protection: the person saving has to prove who they are. */
     case ConfirmationNeeded = 'confirmation_needed';
     case ConfirmationRejected = 'confirmation_rejected';
