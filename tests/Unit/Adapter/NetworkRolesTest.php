@@ -6,6 +6,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\Account;
 use Pollora\Portcullis\Adapter\Out\WordPress\Network;
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressAccountDirectory;
+use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Tests\Support\Admin;
 use Pollora\Portcullis\Tests\Support\UserMeta;
@@ -189,4 +190,51 @@ it('counts an account protected by a passkey alone', function (): void {
 
     expect($directory->count(['administrator'], true))->toBe(3)
         ->and(array_column($directory->unprotected(['administrator'], 50), 'login'))->not->toContain('ada');
+});
+
+it('finds the accounts of passkeys alone as the screens tell them, across the network', function (): void {
+    network();
+    member(6, 'yann', [3 => 'editor']);
+    member(7, 'eve');
+    member(8, 'finn', [2 => 'subscriber']);
+    member(9, 'gus', [3 => 'author']);
+    $store = new UserMetaSecondFactorStore;
+    $key = static fn (string $id): Passkey => new Passkey($id, 'key', 0, 'example.com', 'Key', 1);
+
+    // Passkeys alone, on the main site, on another site only, and with no role at all.
+    $store->addPasskey(2, $key('ada'));
+    $store->addPasskey(6, $key('yann'));
+    $store->addPasskey(6, $key('yann-2'));
+    $store->addPasskey(7, $key('eve'));
+    // Passkeys next to an app (bob), codes by email (finn) or an added method (gus).
+    $store->addPasskey(3, $key('bob'));
+    $store->addPasskey(8, $key('finn'));
+    $store->enableEmail(8);
+    $store->addPasskey(9, $key('gus'));
+    $store->enableMethod(9, 'sms');
+    $factors = new AccountFactors($store, $store);
+    $directory = new WordPressAccountDirectory(false);
+
+    $alone = array_values(array_map(
+        static fn (WP_User $user): string => $user->user_login,
+        array_filter(Wp::$usersById, static fn (WP_User $user): bool => $factors->isPasskeyOnly($user->ID)),
+    ));
+    sort($alone);
+
+    expect($alone)->toBe(['ada', 'eve', 'yann'])
+        ->and($directory->passkeyOnlyLogins(50))->toBe($alone)
+        ->and($directory->passkeyOnlyLogins(2))->toBe(['ada', 'eve'])
+        ->and($directory->countPasskeyOnly())->toBe(3);
+});
+
+it('counts the accounts of passkeys alone with a query that fetches one identifier', function (): void {
+    Admin::$userQueries = [];
+
+    expect((new WordPressAccountDirectory(false))->countPasskeyOnly())->toBe(0)
+        ->and(array_column(Admin::$userQueries, 'blog_id'))->toBe([0])
+        ->and(array_column(Admin::$userQueries, 'fields'))->toBe(['ID'])
+        ->and(array_column(Admin::$userQueries, 'number'))->toBe([1])
+        ->and(array_column(Admin::$userQueries, 'count_total'))->toBe([true])
+        // Without an OR, WordPress would count an account once per passkey.
+        ->and(array_column(Admin::$userQueries, 'meta_query')[0][0] ?? null)->toBe(['relation' => 'OR', ['key' => UserMetaSecondFactorStore::PASSKEY, 'compare' => 'EXISTS']]);
 });
