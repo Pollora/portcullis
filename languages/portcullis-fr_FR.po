@@ -786,3 +786,14 @@ msgstr "Vos clés d’accès ne peuvent pas être utilisées sur ce site pour le
 
 msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
 msgstr "Confirmez avec une clé d’accès de votre compte, ou saisissez l’un des codes de secours que vous avez conservés. Chaque code ne fonctionne qu’une fois."
+
+msgid "Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>."
+msgstr "Les clés d’accès ne peuvent pas être désactivées : ces comptes se connectent avec leurs seules clés d’accès : %s. Chacun d’eux peut d’abord configurer une application d’authentification, ou un administrateur peut lancer wp portcullis 2fa reset <login>."
+
+msgid "These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them."
+msgstr "Ces comptes se connectent avec leurs seules clés d’accès, et les clés d’accès ne peuvent pas être utilisées ici : %s. D’ici là, un code de secours est leur seul moyen d’entrer."
+
+msgid "%1$s and %2$d more"
+msgid_plural "%1$s and %2$d more"
+msgstr[0] "%1$s et %2$d autre"
+msgstr[1] "%1$s et %2$d autres"

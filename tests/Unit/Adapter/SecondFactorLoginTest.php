@@ -1051,6 +1051,18 @@ it('counts wrong emailed codes and stops sending once on hold', function (): voi
         ->and(Login::$cookies)->toBe([]);
 });
 
+it('still emails its code to an account using email once the site no longer offers it', function (): void {
+    usesEmail($this->user, $this->factors);
+    $_ENV['PORTCULLIS_2FA_METHODS'] = 'totp';
+    signOn($this->user);
+    codeScreen();
+
+    codeScreen($this->mailbox->lastCode(), $this->step->cookie);
+
+    expect($this->mailbox->received)->toHaveCount(1)
+        ->and(Login::$cookies)->toBe([[7, false]]);
+});
+
 it('sends another code on request, without checking anything', function (int $seconds, int $emails): void {
     usesEmail($this->user, $this->factors);
     signOn($this->user);
@@ -2631,6 +2643,9 @@ describe('signing in with passkeys alone', function (): void {
         }],
         'with a passkey of another site' => [function (): void {
             passkeysAlone($this->factors, 'other.example');
+        }],
+        'once the methods of the site leave passkeys out' => [function (): void {
+            $_ENV['PORTCULLIS_2FA_METHODS'] = 'totp,email';
         }],
     ]);
 });

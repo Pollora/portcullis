@@ -238,7 +238,8 @@ final class Portcullis
         HookRegistrarPort $registrar,
     ): void {
         $factors = new UserMetaSecondFactorStore;
-        $view = new SettingsView($policy, new WordPressAccountDirectory, $factors, $throttleSettings, $provider, new FilteredSecondFactorMethods($registrar), new LibraryPasskeyVerifier, new WordPressPasskeyRelyingParty);
+        $directory = new WordPressAccountDirectory;
+        $view = new SettingsView($policy, $directory, $factors, $throttleSettings, $provider, new FilteredSecondFactorMethods($registrar), new LibraryPasskeyVerifier, new WordPressPasskeyRelyingParty, $directory);
         $store ??= self::defaultAttemptStore();
         $clock = new SystemClock;
         $events = new WordPressSecondFactorEvents($registrar);
@@ -247,9 +248,9 @@ final class Portcullis
         $verify = $store instanceof AttemptStorePort
             ? new VerifySecondFactor($factors, SodiumSecretCipher::fromEnvironment(), $hasher, $store, self::secondFactorSubjects(), $clock, $events, $emails, new FilteredSecondFactorMethods($registrar))
             : null;
-        $follow = new FollowUpEnrolments(new WordPressAccountDirectory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
+        $follow = new FollowUpEnrolments($directory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
 
-        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings), $registrar, new PendingView($follow, $clock), $verify, $emails))->register();
+        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings, $directory), $registrar, new PendingView($follow, $clock), $verify, $emails))->register();
         (new ImportRoutes(new ImportView(new ImportLegacyFactors(new TwoFactorPluginFactors, $factors, SodiumSecretCipher::fromEnvironment(), $clock), $policy), $registrar, new IdentityProof($view, $verify, $emails)))->register();
         (new SettingsPage($registrar, static function (): never {
             exit;

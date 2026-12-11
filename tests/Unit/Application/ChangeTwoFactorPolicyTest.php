@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Domain\Exception\PasskeysStillNeededException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
 use Pollora\Portcullis\Domain\Model\PolicyRefusal;
 use Pollora\Portcullis\Domain\Model\SettingSource;
 use Pollora\Portcullis\Port\Out\TwoFactorSettingsLayerPort;
 use Pollora\Portcullis\Port\Out\TwoFactorSettingsWriterPort;
+use Pollora\Portcullis\Tests\Support\FixedPasskeyOnlyAccounts;
 
 /**
  * A database layer that remembers what it was asked to save.
@@ -301,4 +303,67 @@ it('saves passkeys as a built-in method, without asking for a confirmation', fun
     $change->change(['methods' => ['totp', 'passkey']], [], true, [], fn (): PolicyRefusal => PolicyRefusal::ConfirmationNeeded);
 
     expect($settings->saved)->toBe([['methods' => ['totp', 'passkey']]]);
+});
+
+describe('turning passkeys off', function (): void {
+    it('refuses while accounts sign in with passkeys alone, before asking for any proof', function (array $stored, array $changes): void {
+        $settings = new RememberingSettings($stored);
+        $accounts = new FixedPasskeyOnlyAccounts(['ada', 'bob']);
+        $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings, $accounts);
+
+        try {
+            $change->change($changes, [], true, KNOWN, fn (): never => throw new LogicException('No proof is asked for a refused change.'));
+            $refusal = null;
+        } catch (PasskeysStillNeededException $refusal) {
+        }
+
+        expect($refusal?->accounts)->toBe(['ada', 'bob'])
+            ->and($refusal?->harmed)->toBe(2)
+            ->and($settings->saved)->toBe([]);
+    })->with([
+        'while the methods are not named' => [['enabled' => true], ['methods' => ['totp', 'recovery_codes']]],
+        'while passkeys are named' => [['enabled' => true, 'methods' => ['totp', 'passkey']], ['methods' => ['totp', 'email']]],
+        'with a change that lowers the protection too' => [['enabled' => true], ['methods' => ['totp'], 'grace_days' => 30]],
+        'while the second step is off' => [['enabled' => false], ['methods' => ['totp']]],
+    ]);
+
+    it('names five of them, and counts them all', function (): void {
+        $settings = new RememberingSettings(['enabled' => true]);
+        $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings, new FixedPasskeyOnlyAccounts(['a', 'b', 'c', 'd', 'e', 'f']));
+
+        try {
+            $change->change(['methods' => ['totp']], [], true, KNOWN, proven(...));
+            $refusal = null;
+        } catch (PasskeysStillNeededException $refusal) {
+        }
+
+        expect($refusal?->accounts)->toBe(['a', 'b', 'c', 'd', 'e'])
+            ->and($refusal?->harmed)->toBe(6);
+    });
+
+    it('turns them off when no account relies on them alone, or nothing can tell', function (?FixedPasskeyOnlyAccounts $accounts): void {
+        $settings = new RememberingSettings(['enabled' => true]);
+
+        (new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings, $accounts))->change(['methods' => ['totp']], [], true, KNOWN, proven(...));
+
+        expect($settings->saved)->toBe([['methods' => ['totp']]]);
+    })->with([
+        'nobody' => [new FixedPasskeyOnlyAccounts],
+        'no directory' => [null],
+    ]);
+
+    it('looks for no account when passkeys stay as they were, or are turned on', function (array $stored, array $changes): void {
+        $settings = new RememberingSettings($stored);
+        $accounts = new FixedPasskeyOnlyAccounts(['ada']);
+
+        (new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings, $accounts))->change($changes, [], true, KNOWN, proven(...));
+
+        expect($accounts->asked)->toBe(0)
+            ->and($settings->saved)->toBe([$changes]);
+    })->with([
+        'kept on' => [['enabled' => true], ['methods' => ['totp', 'passkey']]],
+        'kept on, the methods untouched' => [['enabled' => true], ['grace_days' => 3]],
+        'kept off' => [['enabled' => true, 'methods' => ['totp']], ['methods' => ['totp', 'email']]],
+        'turned on' => [['enabled' => true, 'methods' => ['totp']], ['methods' => ['totp', 'passkey']]],
+    ]);
 });

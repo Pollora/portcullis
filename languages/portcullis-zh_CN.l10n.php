@@ -260,5 +260,8 @@ return [
         'Keep only my passkeys' => '只保留我的通行密钥',
         'Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor.' => '目前无法在此站点使用您的通行密钥。请使用恢复码，或请管理员重置您的第二重验证。',
         'Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.' => '请使用账户的通行密钥确认，或输入您保存的某个恢复码。每个恢复码只能使用一次。',
+        'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => '无法关闭通行密钥：以下账户仅使用通行密钥登录：%s。它们可以先各自设置身份验证器应用，或由管理员运行 wp portcullis 2fa reset <login>。',
+        'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => '以下账户仅使用通行密钥登录，但此处无法使用通行密钥：%s。在恢复可用之前，恢复码是它们唯一的登录方式。',
+        '%1$s and %2$d more' => '%1$s 等另外 %2$d 个',
     ],
 ];

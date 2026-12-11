@@ -10,6 +10,10 @@
   offered its passkeys at sign-in and in the overlay of an expired session;
   removing its last passkey turns two-factor authentication off. New action
   `pollora/portcullis/second_factor_method_removed`.
+- Settings > Secure login refuses to turn passkeys off while accounts sign in
+  with passkeys alone, and names them: they would be left with their recovery
+  codes only. When the configuration file or the environment turns passkeys
+  off, or passkeys cannot work on the site, a notice names those accounts.
 
 - Passkeys, as an addition to the second factor of an account. From the
   account security screen, an account that already has a second factor can add
