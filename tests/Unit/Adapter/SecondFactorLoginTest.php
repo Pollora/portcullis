@@ -2582,6 +2582,7 @@ describe('signing in with passkeys alone', function (): void {
         expect($screen)->toContain('data-ceremony="get"')
             ->toContain('Use a passkey')
             ->toContain('Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.')
+            ->toContain('<label class="screen-reader-text" for="portcullis_code">Enter a recovery code</label>')
             ->and(shownErrors())->toBe([]);
     });
 

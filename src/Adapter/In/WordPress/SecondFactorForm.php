@@ -46,13 +46,18 @@ final class SecondFactorForm
             /* translators: %s: name of the site */
             : sprintf(__('Open your authenticator app and copy the code shown for “%s”.', 'portcullis'), $site);
 
+        // The field of a passkey-only account takes a recovery code, whatever the title says.
+        $field = $title;
+
         if ($passkeyOnly) {
             $title = __('Use a passkey', 'portcullis');
+            $field = __('Enter a recovery code', 'portcullis');
             $help = __('Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.', 'portcullis');
         }
 
         if ($byEmail) {
             $title = __('Enter the code sent by email', 'portcullis');
+            $field = $title;
             /* translators: %s: email address, partly hidden */
             $help = sprintf(__('Type the 6-digit code sent to %s. It works for 10 minutes.', 'portcullis'), $emailedTo);
         }
@@ -61,6 +66,7 @@ final class SecondFactorForm
 
         if ($added) {
             $title = $method;
+            $field = $title;
             $help = $prompt;
         }
 
@@ -82,7 +88,7 @@ final class SecondFactorForm
         return '<form name="portcullisform" id="loginform" action="'.esc_url($action).'" method="post">'
             .'<h2 style="font-size:18px;line-height:1.3;margin:0 0 8px">'.esc_html($title).'</h2>'
             .'<p id="portcullis_help" style="margin-bottom:16px">'.esc_html($help).'</p>'
-            .'<p><label class="screen-reader-text" for="portcullis_code">'.esc_html($title).'</label>'
+            .'<p><label class="screen-reader-text" for="portcullis_code">'.esc_html($field).'</label>'
             .'<input type="text" name="portcullis_code" id="portcullis_code" class="input" size="20" required autofocus style="font-family:monospace;text-align:center;letter-spacing:.2em" '.$attributes.' aria-describedby="portcullis_help"></p>'
             .'<input type="hidden" name="portcullis_proof" value="'.esc_attr($proof).'">'
             .($trustDays > 0
