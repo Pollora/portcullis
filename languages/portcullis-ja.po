@@ -737,3 +737,39 @@ msgstr "パスキーは許可されていますが、ブラウザーはドメイ
 
 msgid "Leave it empty to confirm with a passkey."
 msgstr "パスキーで確認する場合は空欄のままにしてください。"
+
+msgid "Your account now signs in with passkeys"
+msgstr "アカウントはパスキーでサインインするようになりました"
+
+msgid "Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "コードはメールで送信されなくなりました。今後はパスキーまたはリカバリーコードでサインインを確認します。"
+
+msgid "Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "2 つ目の要素が削除されました。今後はパスキーまたはリカバリーコードでサインインを確認します。"
+
+msgid "Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "認証アプリが削除されました。今後はパスキーまたはリカバリーコードでサインインを確認します。"
+
+msgid "Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey."
+msgstr "あなたの権限グループでは 2 段階認証が必須です。最後のパスキーを削除する前に認証アプリを設定してください。"
+
+msgid "Your passkeys now confirm your sign-ins, or a recovery code."
+msgstr "今後はパスキーまたはリカバリーコードでサインインを確認します。"
+
+msgid "Your passkeys protect your account."
+msgstr "パスキーがアカウントを保護しています。"
+
+msgid "To change something, type a recovery code."
+msgstr "変更するには、リカバリーコードを入力してください。"
+
+msgid "Set up an authenticator app"
+msgstr "認証アプリを設定"
+
+msgid "Keep only my passkeys"
+msgstr "パスキーのみを残す"
+
+msgid "Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "現在このサイトではパスキーを使用できません。リカバリーコードを使うか、管理者に 2 つ目の要素のリセットを依頼してください。"
+
+msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
+msgstr "アカウントのパスキーで確認するか、保存したリカバリーコードのいずれかを入力してください。各コードは 1 回だけ使えます。"

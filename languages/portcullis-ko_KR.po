@@ -737,3 +737,39 @@ msgstr "패스키가 허용되어 있지만 브라우저는 도메인 이름으�
 
 msgid "Leave it empty to confirm with a passkey."
 msgstr "패스키로 확인하려면 비워 두세요."
+
+msgid "Your account now signs in with passkeys"
+msgstr "이제 계정이 패스키로 로그인합니다"
+
+msgid "Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "더 이상 이메일로 코드를 보내지 않습니다. 이제 패스키 또는 복구 코드로 로그인을 확인합니다."
+
+msgid "Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "두 번째 인증 수단이 제거되었습니다. 이제 패스키 또는 복구 코드로 로그인을 확인합니다."
+
+msgid "Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "인증 앱이 제거되었습니다. 이제 패스키 또는 복구 코드로 로그인을 확인합니다."
+
+msgid "Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey."
+msgstr "역할상 2단계 인증이 필요합니다. 마지막 패스키를 제거하기 전에 인증 앱을 설정하세요."
+
+msgid "Your passkeys now confirm your sign-ins, or a recovery code."
+msgstr "이제 패스키 또는 복구 코드로 로그인을 확인합니다."
+
+msgid "Your passkeys protect your account."
+msgstr "패스키가 계정을 보호합니다."
+
+msgid "To change something, type a recovery code."
+msgstr "변경하려면 복구 코드를 입력하세요."
+
+msgid "Set up an authenticator app"
+msgstr "인증 앱 설정"
+
+msgid "Keep only my passkeys"
+msgstr "패스키만 유지"
+
+msgid "Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "지금은 이 사이트에서 패스키를 사용할 수 없습니다. 복구 코드를 사용하거나 관리자에게 두 번째 인증 수단을 초기화해 달라고 요청하세요."
+
+msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
+msgstr "계정의 패스키로 확인하거나 저장해 둔 복구 코드 중 하나를 입력하세요. 각 코드는 한 번만 사용할 수 있습니다."

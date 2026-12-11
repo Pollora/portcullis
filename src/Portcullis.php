@@ -65,6 +65,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\WordPressSecondFactorEvents;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbAttemptStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpdbSchema;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpLoginScreenRenderer;
+use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Application\Service\ActivateTotp;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\CheckLockout;
@@ -81,6 +82,7 @@ use Pollora\Portcullis\Application\Service\FollowUpEnrolments;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
 use Pollora\Portcullis\Application\Service\ImportLegacyFactors;
+use Pollora\Portcullis\Application\Service\KeepPasskeysOnly;
 use Pollora\Portcullis\Application\Service\MatchHiddenLoginRequest;
 use Pollora\Portcullis\Application\Service\PasskeyChallenges;
 use Pollora\Portcullis\Application\Service\PendingLogins;
@@ -318,10 +320,11 @@ final class Portcullis
         $challenges = new PasskeyChallenges($factors, $clock);
         $relyingParty = new WordPressPasskeyRelyingParty;
         $signInWithPasskey = new SignInWithPasskey($factors, $passkeyVerifier, $challenges, $clock);
-        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $signInWithPasskey, $relyingParty))->register();
+        $standing = new AccountFactors($factors, $factors);
+        (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $signInWithPasskey, $relyingParty, $standing))->register();
         $passkeys = new EnrolPasskey($factors, $passkeyVerifier, $challenges, $clock, $browsers, $events);
 
-        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $passkeys, $relyingParty, $signInWithPasskey))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $passkeys, $relyingParty, $signInWithPasskey, $standing, new KeepPasskeysOnly($factors, $standing, $factors, $events, new FilteredSecondFactorMethods($registrar), new RenewRecoveryCodes($codes, $events))))->register();
     }
 
     /**

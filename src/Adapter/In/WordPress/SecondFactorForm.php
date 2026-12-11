@@ -32,8 +32,9 @@ final class SecondFactorForm
      * @param  string  $prompt  What the added method asks to do.
      * @param  bool  $resends  Whether the added method can send again.
      * @param  string  $passkey  What {@see self::passkey()} drew, to offer a passkey instead.
+     * @param  bool  $passkeyOnly  Whether the account has passkeys alone: the field takes its recovery codes.
      */
-    public function render(string $action, ?string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site, ?string $emailedTo = null, int $trustDays = 0, ?string $method = null, string $prompt = '', bool $resends = false, string $passkey = ''): string
+    public function render(string $action, ?string $switchUrl, string $restartUrl, string $proof, bool $recovery, string $site, ?string $emailedTo = null, int $trustDays = 0, ?string $method = null, string $prompt = '', bool $resends = false, string $passkey = '', bool $passkeyOnly = false): string
     {
         $byEmail = $emailedTo !== null && ! $recovery;
         $title = $recovery
@@ -44,6 +45,11 @@ final class SecondFactorForm
             ? __('Type one of the recovery codes you saved. Each code works once.', 'portcullis')
             /* translators: %s: name of the site */
             : sprintf(__('Open your authenticator app and copy the code shown for “%s”.', 'portcullis'), $site);
+
+        if ($passkeyOnly) {
+            $title = __('Use a passkey', 'portcullis');
+            $help = __('Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.', 'portcullis');
+        }
 
         if ($byEmail) {
             $title = __('Enter the code sent by email', 'portcullis');

@@ -750,3 +750,39 @@ msgstr "As chaves de acesso estão permitidas, mas os navegadores só as oferece
 
 msgid "Leave it empty to confirm with a passkey."
 msgstr "Deixe em branco para confirmar com uma chave de acesso."
+
+msgid "Your account now signs in with passkeys"
+msgstr "Sua conta agora entra com chaves de acesso"
+
+msgid "Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Os códigos não são mais enviados por e-mail: suas chaves de acesso, ou um código de recuperação, confirmam agora seus acessos."
+
+msgid "Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Seu segundo fator foi removido: suas chaves de acesso, ou um código de recuperação, confirmam agora seus acessos."
+
+msgid "Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Seu aplicativo autenticador foi removido: suas chaves de acesso, ou um código de recuperação, confirmam agora seus acessos."
+
+msgid "Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey."
+msgstr "Sua função exige a autenticação em dois fatores: configure um aplicativo autenticador antes de remover sua última chave de acesso."
+
+msgid "Your passkeys now confirm your sign-ins, or a recovery code."
+msgstr "Suas chaves de acesso confirmam agora seus acessos, ou um código de recuperação."
+
+msgid "Your passkeys protect your account."
+msgstr "Suas chaves de acesso protegem sua conta."
+
+msgid "To change something, type a recovery code."
+msgstr "Para alterar algo, digite um código de recuperação."
+
+msgid "Set up an authenticator app"
+msgstr "Configurar um aplicativo autenticador"
+
+msgid "Keep only my passkeys"
+msgstr "Manter só minhas chaves de acesso"
+
+msgid "Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Suas chaves de acesso não podem ser usadas neste site no momento. Use um código de recuperação ou peça a um administrador para redefinir seu segundo fator."
+
+msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
+msgstr "Confirme com uma chave de acesso da sua conta ou digite um dos códigos de recuperação que você guardou. Cada código funciona uma vez."

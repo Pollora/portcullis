@@ -7,6 +7,7 @@ namespace Pollora\Portcullis\Adapter\Out\WordPress;
 use Closure;
 use Pollora\Portcullis\Domain\Model\EnrolmentStanding;
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
+use Pollora\Portcullis\Port\Out\CodeMethodEventsPort;
 use Pollora\Portcullis\Port\Out\EmailCodeSenderPort;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
@@ -19,7 +20,7 @@ use WP_User;
  * The emails carry no key and no link, and only the one asked for at sign-in
  * carries a code, which reaches no action and no log.
  */
-final class WordPressSecondFactorEvents implements EmailCodeSenderPort, SecondFactorEventsPort
+final class WordPressSecondFactorEvents implements CodeMethodEventsPort, EmailCodeSenderPort, SecondFactorEventsPort
 {
     /**
      * Below this many recovery codes, the email asks for new ones.
@@ -81,6 +82,21 @@ final class WordPressSecondFactorEvents implements EmailCodeSenderPort, SecondFa
                 $byOperator
                     ? __('An administrator removed two-factor authentication from your account.', 'portcullis')
                     : __('Two-factor authentication was turned off for your account.', 'portcullis'),
+            ]);
+        });
+    }
+
+    public function codeMethodRemoved(int $userId, string $method): void
+    {
+        $this->quietly(function () use ($userId, $method): void {
+            $this->hooks->doAction('pollora/portcullis/second_factor_method_removed', $userId, $method);
+            $this->mail($userId, 'method_removed', static fn (): array => [
+                __('Your account now signs in with passkeys', 'portcullis'),
+                match ($method) {
+                    'email' => __('Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins.', 'portcullis'),
+                    'added' => __('Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins.', 'portcullis'),
+                    default => __('Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins.', 'portcullis'),
+                },
             ]);
         });
     }

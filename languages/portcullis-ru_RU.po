@@ -763,3 +763,39 @@ msgstr "Ключи доступа разрешены, но браузеры пр
 
 msgid "Leave it empty to confirm with a passkey."
 msgstr "Оставьте поле пустым, чтобы подтвердить ключом доступа."
+
+msgid "Your account now signs in with passkeys"
+msgstr "Теперь ваша учётная запись входит с ключами доступа"
+
+msgid "Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Коды больше не отправляются по почте: ваши ключи доступа или код восстановления теперь подтверждают вход."
+
+msgid "Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Ваш второй фактор удалён: ваши ключи доступа или код восстановления теперь подтверждают вход."
+
+msgid "Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Ваше приложение-аутентификатор удалено: ваши ключи доступа или код восстановления теперь подтверждают вход."
+
+msgid "Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey."
+msgstr "Ваша роль требует двухфакторной аутентификации: настройте приложение-аутентификатор, прежде чем удалить последний ключ доступа."
+
+msgid "Your passkeys now confirm your sign-ins, or a recovery code."
+msgstr "Теперь вход подтверждают ваши ключи доступа или код восстановления."
+
+msgid "Your passkeys protect your account."
+msgstr "Ваши ключи доступа защищают учётную запись."
+
+msgid "To change something, type a recovery code."
+msgstr "Чтобы что-то изменить, введите код восстановления."
+
+msgid "Set up an authenticator app"
+msgstr "Настроить приложение-аутентификатор"
+
+msgid "Keep only my passkeys"
+msgstr "Оставить только мои ключи доступа"
+
+msgid "Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Ваши ключи доступа сейчас нельзя использовать на этом сайте. Используйте код восстановления или попросите администратора сбросить второй фактор."
+
+msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
+msgstr "Подтвердите ключом доступа своей учётной записи или введите один из сохранённых кодов восстановления. Каждый код работает один раз."

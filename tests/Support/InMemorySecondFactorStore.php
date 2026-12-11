@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Tests\Support;
 
 use Pollora\Portcullis\Domain\Model\Passkey;
+use Pollora\Portcullis\Port\Out\CodeMethodStorePort;
 use Pollora\Portcullis\Port\Out\EmailSendLockPort;
 use Pollora\Portcullis\Port\Out\PasskeyStorePort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
@@ -12,7 +13,7 @@ use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 /**
  * Reference implementation of the second factor store.
  */
-final class InMemorySecondFactorStore implements EmailSendLockPort, PasskeyStorePort, SecondFactorStorePort
+final class InMemorySecondFactorStore implements CodeMethodStorePort, EmailSendLockPort, PasskeyStorePort, SecondFactorStorePort
 {
     /** @var array<int, array{string, int}> */
     private array $totp = [];
@@ -224,6 +225,12 @@ final class InMemorySecondFactorStore implements EmailSendLockPort, PasskeyStore
         $this->codes[$userId] = $left;
 
         return $removed;
+    }
+
+    public function forgetCodeMethod(int $userId): void
+    {
+        unset($this->methods[$userId], $this->email[$userId], $this->emailCodes[$userId], $this->emailSends[$userId]);
+        unset($this->candidates[$userId], $this->totp[$userId], $this->trusted[$userId]);
     }
 
     public function forget(int $userId): void
