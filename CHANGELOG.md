@@ -4,6 +4,10 @@
 
 ### Added
 
+- `Pollora\Portcullis\AccountEnumeration::isProtected()` tells other code
+  whether visitors are kept from listing the accounts, so that a package which
+  closes the same doors, such as pollora/hornet, can step aside.
+
 - Passkeys, as an addition to the second factor of an account. From the
   account security screen, an account that already has a second factor can add
   passkeys, name them, and remove them; each change asks for a code, and adding
