@@ -57,6 +57,26 @@ it('hands the options of a passkey confirmation to the script, safe inside the p
         .'<script>/* passkey */</script>');
 });
 
+it('offers to trust the browser for a single day', function (): void {
+    expect((new SecondFactorForm)->render(MARKUP_ACTION, null, 'https://example.test/wp-login.php', 'proof', false, 'Bee', trustDays: 1))
+        ->toContain('<p style="margin-bottom:16px"><label><input type="checkbox" name="portcullis_trust" value="1"> Do not ask again on this browser for 1 day</label></p>');
+});
+
+it('draws the passkey button of the code screen, its options safe inside the page', function (): void {
+    $script = tempnam(sys_get_temp_dir(), 'portcullis-passkey');
+    file_put_contents($script, '/* passkey */');
+
+    $html = (new SecondFactorForm($script))->passkey(MARKUP_ACTION, 'proof', ['note' => '</script>&'], true);
+    unlink($script);
+
+    expect($html)->toBe('<form id="portcullis_passkey_form" data-ceremony="get" data-first action="https://example.test/wp-login.php?action=portcullis_2fa" method="post">'
+        .'<input type="hidden" name="portcullis_proof" value="proof"><input type="hidden" name="portcullis_do" value="passkey"><input type="hidden" name="portcullis_passkey" value="">'
+        .'<p id="portcullis_passkey_status" role="status" hidden style="margin-bottom:8px" data-waiting="Follow the instructions of your browser." data-cancelled="No passkey was used. Try again, or type a recovery code." data-unsupported="This browser cannot use passkeys. Type a recovery code instead."></p>'
+        .'<button type="button" id="portcullis_passkey_start" class="button button-primary button-large" style="width:100%" hidden>Use a passkey</button></form>'
+        .'<script type="application/json" id="portcullis_passkey_options">{"note":"\\u003C/script\\u003E\\u0026"}</script>'
+        .'<script>/* passkey */</script>');
+});
+
 it('draws the scan step, with the library inlined', function (): void {
     $script = tempnam(sys_get_temp_dir(), 'portcullis-qr');
     file_put_contents($script, '/* qr library */');
