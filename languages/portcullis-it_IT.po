@@ -809,3 +809,18 @@ msgstr "Impossibile aggiungere la passkey. Inserisci la password e riprova."
 
 msgid "Choose another method"
 msgstr "Scegli un altro metodo"
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey."
+msgstr "Il tuo account richiede una seconda verifica all’accesso. Servono circa 2 minuti, con un’app di autenticazione sul telefono (Google Authenticator, 1Password, Bitwarden…) o con una passkey."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes."
+msgstr "Aggiungi una seconda verifica all’accesso con un’app di autenticazione sul telefono o con una passkey. Servono circa 2 minuti."
+
+msgid "Or type a recovery code"
+msgstr "Oppure digita un codice di recupero"
+
+msgid "No passkey was used. Try again, or type a recovery code."
+msgstr "Non è stata usata nessuna passkey. Riprova o digita un codice di recupero."
+
+msgid "This browser cannot use passkeys. Type a recovery code instead."
+msgstr "Questo browser non può usare le passkey. Digita invece un codice di recupero."

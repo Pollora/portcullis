@@ -267,5 +267,10 @@ return [
         'The passkey could not be added. Try again.' => 'Geçiş anahtarı eklenemedi. Tekrar deneyin.',
         'The passkey could not be added. Type your password and try again.' => 'Geçiş anahtarı eklenemedi. Parolanızı yazıp tekrar deneyin.',
         'Choose another method' => 'Başka bir yöntem seçin',
+        'Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey.' => 'Hesabınız girişte ikinci bir doğrulama gerektiriyor. Telefonunuzdaki bir kimlik doğrulama uygulamasıyla (Google Authenticator, 1Password, Bitwarden…) ya da bir geçiş anahtarıyla yaklaşık 2 dakika sürer.',
+        'Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes.' => 'Telefonunuzdaki bir kimlik doğrulama uygulamasıyla ya da bir geçiş anahtarıyla girişe ikinci bir doğrulama ekleyin. Yaklaşık 2 dakika sürer.',
+        'Or type a recovery code' => 'Ya da bir kurtarma kodu yazın',
+        'No passkey was used. Try again, or type a recovery code.' => 'Hiçbir geçiş anahtarı kullanılmadı. Yeniden deneyin veya bir kurtarma kodu yazın.',
+        'This browser cannot use passkeys. Type a recovery code instead.' => 'Bu tarayıcı geçiş anahtarlarını kullanamıyor. Bunun yerine bir kurtarma kodu yazın.',
     ],
 ];

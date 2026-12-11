@@ -337,6 +337,9 @@ msgstr ""
 msgid "A code was sent less than a minute ago: give it time to arrive."
 msgstr ""
 
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey."
+msgstr ""
+
 msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…)."
 msgstr ""
 
@@ -518,6 +521,15 @@ msgstr[1] ""
 msgid "Verify"
 msgstr ""
 
+msgid "No passkey was used. Try again, or type a recovery code."
+msgstr ""
+
+msgid "This browser cannot use passkeys. Type a recovery code instead."
+msgstr ""
+
+msgid "Or type a recovery code"
+msgstr ""
+
 msgid "Sign in with another account"
 msgstr ""
 
@@ -573,6 +585,9 @@ msgid "Your account is protected by the Two Factor plugin: manage it from your p
 msgstr ""
 
 msgid "That password is not right."
+msgstr ""
+
+msgid "Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes."
 msgstr ""
 
 msgid "Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes."

@@ -809,3 +809,18 @@ msgstr "No se ha podido añadir la llave de acceso. Escribe tu contraseña e int
 
 msgid "Choose another method"
 msgstr "Elegir otro método"
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey."
+msgstr "Su cuenta necesita una segunda comprobación al iniciar sesión. Se tarda unos 2 minutos, con una aplicación de autenticación en su teléfono (Google Authenticator, 1Password, Bitwarden…) o con una llave de acceso."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes."
+msgstr "Añada una segunda comprobación al iniciar sesión con una aplicación de autenticación en su teléfono o con una llave de acceso. Se tarda unos 2 minutos."
+
+msgid "Or type a recovery code"
+msgstr "O escriba un código de recuperación"
+
+msgid "No passkey was used. Try again, or type a recovery code."
+msgstr "No se usó ninguna llave de acceso. Inténtalo de nuevo o escribe un código de recuperación."
+
+msgid "This browser cannot use passkeys. Type a recovery code instead."
+msgstr "Este navegador no puede usar llaves de acceso. Escribe un código de recuperación en su lugar."

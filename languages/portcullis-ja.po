@@ -795,3 +795,18 @@ msgstr "パスキーを追加できませんでした。パスワードを入力
 
 msgid "Choose another method"
 msgstr "別の方法を選ぶ"
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey."
+msgstr "このアカウントは、ログイン時に2つ目の確認が必要です。スマートフォンの認証アプリ(Google Authenticator、1Password、Bitwarden など)またはパスキーを使って、約2分で設定できます。"
+
+msgid "Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes."
+msgstr "スマートフォンの認証アプリまたはパスキーで、ログイン時の確認をもう一段階追加しましょう。約2分で完了します。"
+
+msgid "Or type a recovery code"
+msgstr "またはリカバリーコードを入力"
+
+msgid "No passkey was used. Try again, or type a recovery code."
+msgstr "パスキーは使用されませんでした。もう一度試すか、リカバリーコードを入力してください。"
+
+msgid "This browser cannot use passkeys. Type a recovery code instead."
+msgstr "このブラウザーではパスキーを使用できません。代わりにリカバリーコードを入力してください。"
