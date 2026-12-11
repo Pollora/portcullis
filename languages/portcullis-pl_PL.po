@@ -811,3 +811,15 @@ msgid_plural "%1$s and %2$d more"
 msgstr[0] "%1$s i jeszcze %2$d"
 msgstr[1] "%1$s i jeszcze %2$d"
 msgstr[2] "%1$s i jeszcze %2$d"
+
+msgid "They sign you in if you lose your passkey. Each one works once. They will not be shown again."
+msgstr "Pozwalają się zalogować w razie utraty klucza dostępu. Każdy działa tylko raz. Nie zostaną ponownie wyświetlone."
+
+msgid "The passkey could not be added. Try again."
+msgstr "Nie udało się dodać klucza dostępu. Spróbuj ponownie."
+
+msgid "The passkey could not be added. Type your password and try again."
+msgstr "Nie udało się dodać klucza dostępu. Wpisz hasło i spróbuj ponownie."
+
+msgid "Choose another method"
+msgstr "Wybierz inną metodę"

@@ -797,3 +797,15 @@ msgid "%1$s and %2$d more"
 msgid_plural "%1$s and %2$d more"
 msgstr[0] "%1$s en nog %2$d"
 msgstr[1] "%1$s en nog %2$d"
+
+msgid "They sign you in if you lose your passkey. Each one works once. They will not be shown again."
+msgstr "Hiermee log je in als je je passkey kwijtraakt. Elke code werkt één keer. Ze worden niet opnieuw getoond."
+
+msgid "The passkey could not be added. Try again."
+msgstr "De passkey kon niet worden toegevoegd. Probeer het opnieuw."
+
+msgid "The passkey could not be added. Type your password and try again."
+msgstr "De passkey kon niet worden toegevoegd. Typ je wachtwoord en probeer het opnieuw."
+
+msgid "Choose another method"
+msgstr "Een andere methode kiezen"

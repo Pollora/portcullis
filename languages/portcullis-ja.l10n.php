@@ -263,5 +263,9 @@ return [
         'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => 'パスキーをオフにできません。次のアカウントはパスキーだけでサインインしています: %s。各アカウントが先に認証アプリを設定するか、管理者が wp portcullis 2fa reset <login> を実行してください。',
         'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => '次のアカウントはパスキーだけでサインインしていますが、ここではパスキーを使用できません: %s。使用できるようになるまで、リカバリーコードが唯一のサインイン手段です。',
         '%1$s and %2$d more' => '%1$s ほか %2$d 件',
+        'They sign you in if you lose your passkey. Each one works once. They will not be shown again.' => 'パスキーを紛失した場合は、これらのコードでログインできます。各コードは1回だけ使えます。再表示はされません。',
+        'The passkey could not be added. Try again.' => 'パスキーを追加できませんでした。もう一度お試しください。',
+        'The passkey could not be added. Type your password and try again.' => 'パスキーを追加できませんでした。パスワードを入力して、もう一度お試しください。',
+        'Choose another method' => '別の方法を選ぶ',
     ],
 ];
