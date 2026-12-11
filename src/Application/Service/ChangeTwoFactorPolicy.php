@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Application\Service;
 
 use Closure;
+use Pollora\Portcullis\Domain\Exception\PasskeysStillNeededException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
 use Pollora\Portcullis\Domain\Model\PolicyRefusal;
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
@@ -48,6 +49,7 @@ final class ChangeTwoFactorPolicy
      * @param  list<string>  $knownMethods  Added methods registered on the installation.
      *
      * @throws RefusedPolicyChangeException
+     * @throws PasskeysStillNeededException When passkeys would be turned off while accounts sign in with them alone.
      */
     public function change(array $changes, array $ownRoles, bool $protected, array $knownRoles, Closure $confirm, array $knownMethods = []): void
     {
@@ -123,7 +125,7 @@ final class ChangeTwoFactorPolicy
     }
 
     /**
-     * @throws RefusedPolicyChangeException When an account signs in with passkeys alone.
+     * @throws PasskeysStillNeededException When an account signs in with passkeys alone.
      */
     private function keepPasskeysOfThoseWithNothingElse(): void
     {
@@ -134,12 +136,7 @@ final class ChangeTwoFactorPolicy
         $harmed = $this->passkeyOnly->countPasskeyOnly();
 
         if ($harmed > 0) {
-            throw new RefusedPolicyChangeException(
-                PolicyRefusal::WouldStrandPasskeyAccounts,
-                ResolveTwoFactorPolicy::METHODS,
-                $this->passkeyOnly->passkeyOnlyLogins(self::NAMED_ACCOUNTS),
-                $harmed,
-            );
+            throw new PasskeysStillNeededException($this->passkeyOnly->passkeyOnlyLogins(self::NAMED_ACCOUNTS), $harmed);
         }
     }
 

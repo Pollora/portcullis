@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Domain\Exception\PasskeysStillNeededException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
 use Pollora\Portcullis\Domain\Model\PolicyRefusal;
 use Pollora\Portcullis\Domain\Model\SettingSource;
@@ -313,12 +314,10 @@ describe('turning passkeys off', function (): void {
         try {
             $change->change($changes, [], true, KNOWN, fn (): never => throw new LogicException('No proof is asked for a refused change.'));
             $refusal = null;
-        } catch (RefusedPolicyChangeException $refusal) {
+        } catch (PasskeysStillNeededException $refusal) {
         }
 
-        expect($refusal?->reason)->toBe(PolicyRefusal::WouldStrandPasskeyAccounts)
-            ->and($refusal?->setting)->toBe('methods')
-            ->and($refusal?->accounts)->toBe(['ada', 'bob'])
+        expect($refusal?->accounts)->toBe(['ada', 'bob'])
             ->and($refusal?->harmed)->toBe(2)
             ->and($settings->saved)->toBe([]);
     })->with([
@@ -335,7 +334,7 @@ describe('turning passkeys off', function (): void {
         try {
             $change->change(['methods' => ['totp']], [], true, KNOWN, proven(...));
             $refusal = null;
-        } catch (RefusedPolicyChangeException $refusal) {
+        } catch (PasskeysStillNeededException $refusal) {
         }
 
         expect($refusal?->accounts)->toBe(['a', 'b', 'c', 'd', 'e'])

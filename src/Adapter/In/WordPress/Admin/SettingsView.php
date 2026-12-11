@@ -13,6 +13,7 @@ use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Domain\Exception\InvalidLoginSlugException;
+use Pollora\Portcullis\Domain\Exception\PasskeysStillNeededException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
 use Pollora\Portcullis\Domain\Model\IgnoredSetting;
 use Pollora\Portcullis\Domain\Model\LoginSlug;
@@ -232,9 +233,16 @@ final class SettingsView
             /* translators: %s: role slug. */
             PolicyRefusal::UnknownRole => sprintf(__('There is no role named %s.', 'portcullis'), $refusal->setting),
             PolicyRefusal::WouldRequireYouFirst => __('Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role.', 'portcullis'),
-            /* translators: %s: logins of accounts, separated by commas. */
-            PolicyRefusal::WouldStrandPasskeyAccounts => sprintf(__('Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.', 'portcullis'), $this->named($refusal->accounts, $refusal->harmed)),
         };
+    }
+
+    /**
+     * Why passkeys stay on, and how the accounts that need them can do without.
+     */
+    public function explainPasskeysStillNeeded(PasskeysStillNeededException $refusal): string
+    {
+        /* translators: %s: logins of accounts, separated by commas. */
+        return sprintf(__('Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.', 'portcullis'), $this->named($refusal->accounts, $refusal->harmed));
     }
 
     /**
