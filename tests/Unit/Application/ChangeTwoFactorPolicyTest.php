@@ -204,6 +204,15 @@ it('asks nothing for a change that lowers nothing', function (array $stored, arr
     'anything while off' => [['enabled' => false, 'require_roles' => ['editor'], 'grace_days' => 1], ['require_roles' => [], 'grace_days' => 9]],
 ]);
 
+it('saves a role or a method named twice once, as a list', function (): void {
+    $database = new RememberingSettings;
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database);
+
+    $change->change(['require_roles' => ['editor', 'editor', 'administrator'], 'methods' => ['passkey', 'passkey', 'totp']], ['author'], false, KNOWN, proven(...));
+
+    expect($database->saved)->toBe([['require_roles' => ['editor', 'administrator'], 'methods' => ['passkey', 'totp']]]);
+});
+
 it('asks who is saving before allowing codes by email, not before withdrawing them', function (array $stored, array $methods, bool $asks): void {
     $settings = new RememberingSettings($stored);
     $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$settings]), $settings);

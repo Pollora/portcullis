@@ -103,12 +103,18 @@ beforeEach(function (): void {
     $keepPasskeys = new KeepPasskeysOnly($this->factors, $standing, $this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new RenewRecoveryCodes($codes, $this->events));
     $firstPasskey = new EnrolFirstPasskey($passkeys, $codes, $this->factors);
 
-    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers, $passkeys, $signInWithPasskey, $standing, $keepPasskeys, $firstPasskey): SecondFactorScreen {
+    // Bare: built as a site would without the passkey services, which are optional.
+    $this->screenCountingIn = function (AttemptStorePort $attempts, bool $bare = false) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers, $passkeys, $signInWithPasskey, $standing, $keepPasskeys, $firstPasskey): SecondFactorScreen {
+        if ($bare) {
+            $passkeys = $signInWithPasskey = $standing = $keepPasskeys = $firstPasskey = null;
+        }
+
+        $relyingParty = $bare ? null : $this->relyingParty;
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
         $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
-        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $passkeys, $this->relyingParty, $signInWithPasskey, $standing, $keepPasskeys, $firstPasskey))->register();
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $passkeys, $relyingParty, $signInWithPasskey, $standing, $keepPasskeys, $firstPasskey))->register();
 
-        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $signInWithPasskey, $this->relyingParty, $standing, $firstPasskey);
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $signInWithPasskey, $relyingParty, $standing, $firstPasskey);
     };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
@@ -3082,4 +3088,163 @@ it('shows the security of the account when a second factor was set up meanwhile,
     expect($page)->toContain('Codes sent by email protect your account.')
         ->and($page)->not->toContain('data-ceremony="create"')
         ->and($this->factors->passkeyChallenge(7))->toBeNull();
+});
+
+/**
+ * Builds the screens again, as a site would without the optional passkey services.
+ */
+function withoutPasskeyServices(Closure $screenCountingIn): void
+{
+    unset(Wp::$hooks['login_form_portcullis_2fa'], Wp::$hooks['login_form_portcullis_security'], Wp::$hooks['show_user_profile']);
+    $screenCountingIn(new InMemoryAttemptStore, true)->register();
+}
+
+describe('screens of passkeys where they cannot be used', function (): void {
+    beforeEach(function (): void {
+        $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+        $this->factors->addPasskey(7, new Passkey('credential', 'cose', 0, 'example.test', 'Phone', 0));
+    });
+
+    it('takes no change to the passkeys of an account, nor turns anything off, once the site refuses them', function (string $asked): void {
+        signedIn($this->user);
+        $this->relyingParty->party = null;
+
+        $page = security(['portcullis_do' => $asked, 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        expect(shownErrors())->toBe([])
+            ->and($page)->not->toContain('portcullis_passkey_options')
+            ->and($this->factors->passkeys(7))->toHaveCount(1)
+            ->and($this->factors->hasSecondFactor(7))->toBeTrue()
+            ->and($this->factors->passkeyChallenge(7))->toBeNull()
+            ->and($this->events->heard)->toBe([]);
+    })->with([
+        'adding one' => ['passkey_add'],
+        'removing one' => ['passkey_remove:'.Passkey::encode('credential')],
+        'keeping only them' => ['passkeys_only'],
+        'confirming one' => ['passkey_confirm'],
+    ]);
+
+    it('offers nothing of passkeys on a site built without them', function (string $asked): void {
+        withoutPasskeyServices($this->screenCountingIn);
+        signedIn($this->user);
+
+        expect(security())->not->toContain('passkey_add');
+
+        $page = security(['portcullis_do' => $asked, 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        expect(shownErrors())->toBe([])
+            ->and($page)->not->toContain('portcullis_passkey_options')
+            ->and($this->factors->passkeys(7))->toHaveCount(1)
+            ->and($this->factors->hasSecondFactor(7))->toBeTrue()
+            ->and($this->events->heard)->toBe([]);
+    })->with([
+        'adding one' => ['passkey_add'],
+        'removing one' => ['passkey_remove:'.Passkey::encode('credential')],
+        'keeping only them' => ['passkeys_only'],
+        'confirming one' => ['passkey_confirm'],
+    ]);
+
+    it('signs nobody in with a passkey on a site built without them', function (): void {
+        withoutPasskeyServices($this->screenCountingIn);
+        signOn($this->user);
+
+        expect(codeScreen())->not->toContain('data-ceremony');
+
+        passkeySignIn($this->step, '{"rawId":"'.Passkey::encode('credential').'"}');
+
+        expect(Login::$currentUser)->toBe(0)
+            ->and($this->passkeyVerifier->answers)->toBe([]);
+    });
+
+    it('offers no first passkey on a site built without them', function (): void {
+        withoutPasskeyServices($this->screenCountingIn);
+        mustEnrol($this->user, $this->factors, '0');
+        signOn($this->user);
+
+        expect(wizard($this->step, ''))->not->toContain('passkey_start')
+            ->and(wizard($this->step, 'passkey_start'))->not->toContain('data-ceremony="create"');
+
+        firstPasskeyAnswer($this->step);
+
+        expect($this->passkeyVerifier->answers)->toBe([])
+            ->and($this->factors->passkeys(7))->toBe([]);
+
+        signedIn($this->user);
+
+        expect(security())->not->toContain('start_passkey')
+            ->and(security(['portcullis_do' => 'start_passkey', 'portcullis_password' => 's3cret']))->not->toContain('data-ceremony="create"');
+
+        security(['portcullis_do' => 'passkey_confirm', 'portcullis_passkey' => '{}']);
+
+        expect($this->passkeyVerifier->answers)->toBe([])
+            ->and($this->factors->passkeys(7))->toBe([]);
+    });
+});
+
+/**
+ * A page that creates a passkey, with what changes on every run pinned.
+ */
+function pinnedCeremony(string $page): string
+{
+    return (string) preg_replace(['/"challenge":"[A-Za-z0-9_-]+"/', '/"user":\{"id":"[A-Za-z0-9_-]+"/'], ['"challenge":"pinned"', '"user":{"id":"pinned"'], pinned($page));
+}
+
+describe('the first passkey on the security screen, step by step', function (): void {
+    beforeEach(function (): void {
+        signedIn($this->user);
+        $this->factors->forget(7);
+        $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+    });
+
+    it('draws the setup, the page that creates the passkey, and its recovery codes', function (): void {
+        $_ENV['PORTCULLIS_2FA_METHODS'] = 'totp,email,passkey';
+
+        expect(pinned(security()))->toMatchSnapshot()
+            ->and(shownErrors())->toBe([]);
+
+        $page = security(['portcullis_do' => 'start_passkey', 'portcullis_password' => 's3cret']);
+
+        expect(pinnedCeremony($page))->toMatchSnapshot();
+
+        $done = security(['portcullis_do' => 'passkey_confirm', 'portcullis_passkey' => wp_slash('{"id":"new"}'), 'portcullis_passkey_name' => 'Laptop']);
+
+        expect(pinned($done))->toMatchSnapshot();
+    });
+
+    it('sets codes by email up when they are chosen, even where a passkey could be', function (): void {
+        $_ENV['PORTCULLIS_2FA_METHODS'] = 'totp,email,passkey';
+
+        $page = security(['portcullis_do' => 'start_email', 'portcullis_password' => 's3cret']);
+
+        expect($page)->not->toContain('data-ceremony="create"')
+            ->and($this->factors->passkeyChallenge(7))->toBeNull()
+            ->and($this->mailbox->received)->toHaveCount(1);
+    });
+
+    it('draws the setup again where no passkey can be created, whatever the post asks', function (): void {
+        $this->relyingParty->party = null;
+
+        $page = security(['portcullis_do' => 'start_passkey', 'portcullis_password' => 's3cret']);
+
+        expect(shownErrors())->toBe([])
+            ->and($page)->toContain('>Add a second check at sign-in with an authenticator app on your phone. It takes about 2 minutes.</p>')
+            ->and($this->mailbox->received)->toBe([])
+            ->and($this->factors->hasSecondFactor(7))->toBeFalse();
+
+        $confirmed = security(['portcullis_do' => 'passkey_confirm', 'portcullis_passkey' => '{}']);
+
+        expect($confirmed)->toContain('name="portcullis_password"')
+            ->and($this->passkeyVerifier->answers)->toBe([]);
+    });
+});
+
+it('draws the setup of a first passkey at sign-on, with the way back to the other methods', function (): void {
+    $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+    mustEnrol($this->user, $this->factors, '0');
+    signOn($this->user);
+
+    $page = wizard($this->step, 'passkey_start');
+
+    expect($page)->toEndWith('<p id="nav"><a href="https://example.test/wp/wp-login.php?action=portcullis_2fa">Choose another method</a></p>')
+        ->and(pinnedCeremony($page))->toMatchSnapshot();
 });

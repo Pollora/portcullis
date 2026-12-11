@@ -40,6 +40,23 @@ it('names the passkey in the introduction only when one can be chosen', function
         ->toContain('value="passkey_start"');
 });
 
+it('draws the introduction of the setup with every way to choose', function (): void {
+    expect((new EnrolmentForms)->intro(MARKUP_ACTION, MARKUP_HIDDEN, 2, true, ['sms' => 'SMS', 'key' => 'A <key>'], true))->toMatchSnapshot();
+});
+
+it('hands the options of a passkey confirmation to the script, safe inside the page', function (): void {
+    $script = tempnam(sys_get_temp_dir(), 'portcullis-passkey');
+    file_put_contents($script, '/* passkey */');
+
+    $html = (new EnrolmentForms(passkeyScript: $script))->passkeyConfirmation(['rpId' => 'example.test', 'note' => '</script>&']);
+    unlink($script);
+
+    expect($html)->toBe('<input type="hidden" name="portcullis_passkey" value="">'
+        .'<p id="portcullis_passkey_status" role="status" hidden style="margin-bottom:8px" data-waiting="Follow the instructions of your browser." data-cancelled="No passkey was used. Try again, or type a code." data-unsupported="This browser cannot use passkeys. Type a code instead."></p>'
+        .'<script type="application/json" id="portcullis_passkey_options">{"rpId":"example.test","note":"\\u003C/script\\u003E\\u0026"}</script>'
+        .'<script>/* passkey */</script>');
+});
+
 it('draws the scan step, with the library inlined', function (): void {
     $script = tempnam(sys_get_temp_dir(), 'portcullis-qr');
     file_put_contents($script, '/* qr library */');

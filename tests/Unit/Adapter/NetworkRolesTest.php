@@ -238,3 +238,84 @@ it('counts the accounts of passkeys alone with a query that fetches one identifi
         // Without an OR, WordPress would count an account once per passkey.
         ->and(array_column(Admin::$userQueries, 'meta_query')[0][0] ?? null)->toBe(['relation' => 'OR', ['key' => UserMetaSecondFactorStore::PASSKEY, 'compare' => 'EXISTS']]);
 });
+
+/**
+ * The user queries made since the last reset, as WordPress was handed them.
+ *
+ * @return list<array<string, mixed>>
+ */
+function queriesMade(): array
+{
+    return Admin::$userQueries;
+}
+
+it('lists the accounts of passkeys alone across the network, by login, without counting them', function (): void {
+    Admin::reset();
+
+    (new WordPressAccountDirectory(false))->passkeyOnlyLogins(5);
+
+    expect(queriesMade())->toBe([[
+        'blog_id' => 0,
+        'meta_query' => [
+            'relation' => 'AND',
+            ['relation' => 'OR', ['key' => UserMetaSecondFactorStore::PASSKEY, 'compare' => 'EXISTS']],
+            ['key' => UserMetaSecondFactorStore::SECRET, 'compare' => 'NOT EXISTS'],
+            ['key' => UserMetaSecondFactorStore::EMAIL, 'compare' => 'NOT EXISTS'],
+            ['key' => UserMetaSecondFactorStore::METHOD, 'compare' => 'NOT EXISTS'],
+        ],
+        'number' => 5,
+        'orderby' => 'login',
+        'count_total' => false,
+    ]]);
+});
+
+it('counts the accounts of passkeys alone with the same meta query as it lists them', function (): void {
+    Admin::reset();
+    $directory = new WordPressAccountDirectory(false);
+
+    $directory->countPasskeyOnly();
+    $directory->passkeyOnlyLogins(5);
+
+    expect(queriesMade()[0])->toBe([
+        'blog_id' => 0,
+        'meta_query' => queriesMade()[1]['meta_query'] ?? null,
+        'fields' => 'ID',
+        'number' => 1,
+        'count_total' => true,
+    ]);
+});
+
+it('looks for super administrators across the network, by login, with the clauses of the list', function (): void {
+    network();
+    Admin::reset();
+
+    (new WordPressAccountDirectory(false))->unprotected(['administrator'], 25, 1000);
+    $named = queriesMade()[1] ?? [];
+
+    expect($named['blog_id'] ?? null)->toBe(0)
+        ->and($named['login__in'] ?? null)->toBe(['root', 'zoe'])
+        ->and($named['meta_query'] ?? null)->toBe([
+            'relation' => 'AND',
+            ['key' => UserMetaSecondFactorStore::SECRET, 'compare' => 'NOT EXISTS'],
+            ['key' => UserMetaSecondFactorStore::EMAIL, 'compare' => 'NOT EXISTS'],
+            ['key' => UserMetaSecondFactorStore::METHOD, 'compare' => 'NOT EXISTS'],
+            ['key' => UserMetaSecondFactorStore::PASSKEY, 'compare' => 'NOT EXISTS'],
+            [
+                'relation' => 'OR',
+                ['key' => UserMetaSecondFactorStore::REMINDED, 'compare' => 'NOT EXISTS'],
+                ['key' => UserMetaSecondFactorStore::REMINDED, 'value' => 1000, 'compare' => '<=', 'type' => 'NUMERIC'],
+            ],
+        ])
+        ->and(queriesMade()[0]['blog_id'] ?? null)->toBe(0)
+        ->and(queriesMade()[0]['meta_query']['relation'] ?? null)->toBe('AND');
+});
+
+it('counts the super administrators across the network', function (): void {
+    network();
+    Admin::reset();
+
+    (new WordPressAccountDirectory(false))->count(['administrator']);
+
+    expect(array_column(queriesMade(), 'blog_id'))->toBe([0, 0, 0])
+        ->and(array_column(queriesMade(), 'login__in'))->toBe([['root', 'zoe'], ['root', 'zoe']]);
+});
