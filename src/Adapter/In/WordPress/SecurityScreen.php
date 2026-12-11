@@ -8,6 +8,7 @@ use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
+use Pollora\Portcullis\Application\Service\EnrolFirstPasskey;
 use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\EnrolPasskey;
 use Pollora\Portcullis\Application\Service\KeepPasskeysOnly;
@@ -68,6 +69,7 @@ final class SecurityScreen
         private readonly ?SignInWithPasskey $confirmations = null,
         private readonly ?AccountFactors $standing = null,
         private readonly ?KeepPasskeysOnly $keepPasskeys = null,
+        private readonly ?EnrolFirstPasskey $firstPasskey = null,
     ) {}
 
     public function register(): void
@@ -125,6 +127,14 @@ final class SecurityScreen
         }
 
         if (! $protected) {
+            $firstParty = $this->firstPasskeyParty();
+
+            // No mark: what allows the key in is the challenge this session was
+            // given after the password, and which the answer spends.
+            if ($firstParty instanceof PasskeyRelyingParty && $asked === 'passkey_confirm') {
+                $this->confirmFirstPasskey($user, $firstParty);
+            }
+
             if ($marked && str_starts_with($asked, 'email_') && $this->requirement->offersEmail()) {
                 $this->setUpEmail($user, $asked);
             }
@@ -144,16 +154,15 @@ final class SecurityScreen
         return site_url('wp-login.php?action='.self::ACTION, 'login_post');
     }
 
-    private function setUp(WP_User $user, string $asked): never
+    private function setUp(WP_User $user, string $asked, WP_Error $errors = new WP_Error): never
     {
-        $errors = new WP_Error;
-
         $email = $this->requirement->offersEmail();
+        $firstParty = $this->firstPasskeyParty();
 
         $offered = $this->enrolMethod->offeredTo($user->ID);
         $chosen = str_starts_with($asked, 'start_method:') ? substr($asked, strlen('start_method:')) : null;
 
-        if ($asked === 'start' || ($asked === 'start_email' && $email) || ($chosen !== null && isset($offered[$chosen]))) {
+        if ($asked === 'start' || ($asked === 'start_email' && $email) || ($asked === 'start_passkey' && $firstParty instanceof PasskeyRelyingParty) || ($chosen !== null && isset($offered[$chosen]))) {
             // Not unslashed: WordPress compares passwords as they were posted.
             $password = $_POST['portcullis_password'] ?? null;
             $password = is_string($password) ? trim($password) : '';
@@ -162,6 +171,7 @@ final class SecurityScreen
             if ($outcome === SecondFactorOutcome::Passed) {
                 match (true) {
                     $asked === 'start' => $this->scan($user, $errors),
+                    $firstParty instanceof PasskeyRelyingParty && $asked === 'start_passkey' => $this->addFirstPasskey($user, $firstParty),
                     $chosen !== null => $this->setUpMethod($user, 'method:'.$chosen),
                     default => $this->setUpEmail($user, $asked),
                 };
@@ -182,6 +192,10 @@ final class SecurityScreen
             .'<p><label for="portcullis_password">'.esc_html__('Your password', 'portcullis').'</label>'
             .'<input type="password" name="portcullis_password" id="portcullis_password" class="input" required autocomplete="current-password"></p>'
             .$this->button('start', __('Set it up', 'portcullis'), true)
+            .($firstParty instanceof PasskeyRelyingParty
+                ? $this->button('start_passkey', __('Use a passkey', 'portcullis'), false)
+                    .'<p style="margin-top:4px;color:#646970">'.esc_html__('A passkey confirms your sign-in with your fingerprint, face or device PIN.', 'portcullis').'</p>'
+                : '')
             .($email
                 ? $this->button('start_email', __('Receive codes by email instead', 'portcullis'), false)
                     .'<p style="margin-top:4px;color:#646970">'.esc_html__('Weaker protection: whoever can read your mailbox can sign in.', 'portcullis').'</p>'
@@ -312,6 +326,71 @@ final class SecurityScreen
         }
 
         return $this->relyingParty?->relyingParty();
+    }
+
+    /**
+     * Where a first passkey can be set up: allowed, checkable, and a site
+     * browsers offer them to; `null` otherwise.
+     */
+    private function firstPasskeyParty(): ?PasskeyRelyingParty
+    {
+        if (! $this->firstPasskey instanceof EnrolFirstPasskey || ! $this->requirement->offersPasskeys() || ! $this->firstPasskey->isAvailable()) {
+            return null;
+        }
+
+        return $this->relyingParty?->relyingParty();
+    }
+
+    /**
+     * Hands the browser what to create the first passkey with. Only called
+     * once the password was checked in this request.
+     */
+    private function addFirstPasskey(WP_User $user, PasskeyRelyingParty $party): never
+    {
+        $options = $this->firstPasskey?->options(
+            $user->ID,
+            wp_get_session_token(),
+            $party,
+            wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES),
+            $user->user_login,
+            $user->display_name !== '' ? $user->display_name : $user->user_login,
+        );
+
+        // A second factor was set up meanwhile, from another session.
+        if ($options === null) {
+            $this->manage($user, '');
+        }
+
+        $this->draw($this->forms->passkey(self::url(), wp_nonce_field(self::ACTION, '_wpnonce', true, false), $options).$this->backLink($user));
+    }
+
+    /**
+     * Keeps the first passkey, then shows its recovery codes. A refused answer
+     * spent the challenge: the password is asked again.
+     */
+    private function confirmFirstPasskey(WP_User $user, PasskeyRelyingParty $party): never
+    {
+        // Slashed by WordPress, like every posted value.
+        $answer = $_POST['portcullis_passkey'] ?? null;
+        $name = $_POST['portcullis_passkey_name'] ?? null;
+
+        $codes = $this->firstPasskey?->confirm(
+            $user->ID,
+            is_string($answer) ? wp_unslash($answer) : '',
+            wp_get_session_token(),
+            $party,
+            is_string($name) ? wp_unslash($name) : '',
+            __('Passkey', 'portcullis'),
+        );
+
+        if ($codes !== null) {
+            wp_destroy_other_sessions();
+            $this->draw($this->forms->codes(self::url(), '', $codes, $this->back($user), false, null, true));
+        }
+
+        $errors = new WP_Error;
+        $errors->add('portcullis_rejected', __('The passkey could not be added. Type your password and try again.', 'portcullis'));
+        $this->setUp($user, '', $errors);
     }
 
     private function confirmPasskey(WP_User $user, EnrolPasskey $passkeys, PasskeyRelyingParty $party): never

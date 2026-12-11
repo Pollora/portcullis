@@ -263,5 +263,9 @@ return [
         'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => '无法关闭通行密钥：以下账户仅使用通行密钥登录：%s。它们可以先各自设置身份验证器应用，或由管理员运行 wp portcullis 2fa reset <login>。',
         'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => '以下账户仅使用通行密钥登录，但此处无法使用通行密钥：%s。在恢复可用之前，恢复码是它们唯一的登录方式。',
         '%1$s and %2$d more' => '%1$s 等另外 %2$d 个',
+        'They sign you in if you lose your passkey. Each one works once. They will not be shown again.' => '如果通行密钥丢失,可用它们登录。每个代码只能使用一次,且不会再次显示。',
+        'The passkey could not be added. Try again.' => '无法添加通行密钥。请重试。',
+        'The passkey could not be added. Type your password and try again.' => '无法添加通行密钥。请输入您的密码后重试。',
+        'Choose another method' => '选择其他方式',
     ],
 ];

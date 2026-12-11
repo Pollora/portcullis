@@ -783,3 +783,15 @@ msgstr "次のアカウントはパスキーだけでサインインしていま
 msgid "%1$s and %2$d more"
 msgid_plural "%1$s and %2$d more"
 msgstr[0] "%1$s ほか %2$d 件"
+
+msgid "They sign you in if you lose your passkey. Each one works once. They will not be shown again."
+msgstr "パスキーを紛失した場合は、これらのコードでログインできます。各コードは1回だけ使えます。再表示はされません。"
+
+msgid "The passkey could not be added. Try again."
+msgstr "パスキーを追加できませんでした。もう一度お試しください。"
+
+msgid "The passkey could not be added. Type your password and try again."
+msgstr "パスキーを追加できませんでした。パスワードを入力して、もう一度お試しください。"
+
+msgid "Choose another method"
+msgstr "別の方法を選ぶ"

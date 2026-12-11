@@ -36,8 +36,9 @@ final class EnrolmentForms
      * @param  int|null  $daysLeft  Days it can still be put off, `null` when it cannot.
      * @param  bool  $email  Whether codes by email can be chosen instead of an app.
      * @param  array<string, string>  $methods  Added methods that can be chosen, label by identifier.
+     * @param  bool  $passkey  Whether a passkey can be chosen instead of an app.
      */
-    public function intro(string $action, string $hidden, ?int $daysLeft, bool $email = false, array $methods = []): string
+    public function intro(string $action, string $hidden, ?int $daysLeft, bool $email = false, array $methods = [], bool $passkey = false): string
     {
         $text = __('Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…).', 'portcullis');
 
@@ -53,6 +54,11 @@ final class EnrolmentForms
                 .'<p style="margin:4px 0 8px;color:#646970">'.esc_html__('Weaker protection: whoever can read your mailbox can sign in.', 'portcullis').'</p>'
             : '';
 
+        $byPasskey = $passkey
+            ? '<button type="submit" name="portcullis_do" value="passkey_start" class="button button-large"'.self::WIDE.'>'.esc_html__('Use a passkey', 'portcullis').'</button>'
+                .'<p style="margin:4px 0 8px;color:#646970">'.esc_html__('A passkey confirms your sign-in with your fingerprint, face or device PIN.', 'portcullis').'</p>'
+            : '';
+
         $added = '';
 
         foreach ($methods as $id => $label) {
@@ -64,6 +70,7 @@ final class EnrolmentForms
             .self::HEADING.esc_html__('Protect your account', 'portcullis').'</h2>'
             .'<p style="margin-bottom:16px">'.esc_html($text).'</p>'
             .'<button type="submit" name="portcullis_do" value="start" class="button button-primary button-large"'.self::WIDE.'>'.esc_html__('Continue', 'portcullis').'</button>'
+            .$byPasskey
             .$byEmail
             .$added
             .$later);
@@ -132,8 +139,9 @@ final class EnrolmentForms
      * @param  string|null  $backUrl  Where "Done" leads; `null` to finish a sign-on instead.
      * @param  bool  $byEmail  Whether they stand in for emailed codes rather than for a phone.
      * @param  string|null  $method  Name of the added method they stand in for.
+     * @param  bool  $passkey  Whether they stand in for a passkey.
      */
-    public function codes(string $action, string $hidden, array $codes, ?string $backUrl = null, bool $byEmail = false, ?string $method = null): string
+    public function codes(string $action, string $hidden, array $codes, ?string $backUrl = null, bool $byEmail = false, ?string $method = null, bool $passkey = false): string
     {
         $list = '';
 
@@ -154,6 +162,7 @@ final class EnrolmentForms
                 /* translators: %s: name of a second factor method */
                 $method !== null => sprintf(__('They sign you in when %s is not at hand. Each one works once. They will not be shown again.', 'portcullis'), $method),
                 $byEmail => __('They sign you in when an email does not arrive. Each one works once. They will not be shown again.', 'portcullis'),
+                $passkey => __('They sign you in if you lose your passkey. Each one works once. They will not be shown again.', 'portcullis'),
                 default => __('They sign you in if you lose your phone. Each one works once. They will not be shown again.', 'portcullis'),
             }).'</p>'
             .'<ul id="portcullis_codes" data-codes="'.esc_attr($text).'" style="list-style:none;margin:12px 0;text-align:center;line-height:1.8">'.$list.'</ul>'
