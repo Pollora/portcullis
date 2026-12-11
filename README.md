@@ -147,7 +147,7 @@ Off by default. Needs `ext-sodium`.
 PORTCULLIS_2FA=true
 PORTCULLIS_2FA_REQUIRE_ROLES=administrator,editor   # roles that must have a second factor, none by default
 PORTCULLIS_2FA_GRACE_DAYS=14                        # days they can put it off, from their first sign-in
-PORTCULLIS_2FA_METHODS=totp,email                   # add `email` to allow codes by email, off by default
+PORTCULLIS_2FA_METHODS=totp,email,passkey           # add `email` to allow codes by email, off by default; leaving `passkey` out turns passkeys off
 PORTCULLIS_2FA_TRUSTED_DAYS=0                       # days a browser can be trusted, 90 at most, 0 for never
 PORTCULLIS_PASSKEY_DOMAIN=                          # parent domain passkeys belong to, the host of wp-login.php when unset
 PORTCULLIS_SECRET=                                  # 32 random characters or more; derived from the WordPress keys when unset
@@ -203,7 +203,7 @@ return [
         'enabled' => true,
         'require_roles' => ['administrator'],
         'grace_days' => 14,
-        'methods' => ['totp'], // add 'email' to allow codes by email
+        'methods' => ['totp', 'passkey'], // add 'email' to allow codes by email; leaving 'passkey' out turns passkeys off
         'trusted_devices_days' => 0,
     ],
 ];
@@ -528,7 +528,7 @@ Registering a method does not offer it. Name it in `methods`, as codes by email
 are named — from the settings screen, the configuration file or the environment:
 
 ```dotenv
-PORTCULLIS_2FA_METHODS=email,sms   # leave `email` out to keep codes by email off
+PORTCULLIS_2FA_METHODS=email,passkey,sms   # leave `email` out to keep codes by email off, `passkey` out to turn passkeys off
 ```
 
 Accounts that already use a method keep it when it is withdrawn from the list.
