@@ -2985,3 +2985,41 @@ it('gives a protected account no recovery codes through the setup of a first pas
         ->and($page)->not->toContain('portcullis_codes')
         ->and($this->factors->recoveryCodeHashes(7))->toBe(['kept']);
 });
+
+/**
+ * Turns codes by email on for Ada while the request runs, as another request
+ * setting a second factor up at the same time would.
+ */
+function protectedMeanwhile(InMemorySecondFactorStore $factors): void
+{
+    add_filter('pollora/portcullis/second_factor_methods', function (array $methods) use ($factors): array {
+        $factors->enableEmail(7);
+
+        return $methods;
+    });
+}
+
+it('starts the sign-on again when a second factor was set up meanwhile, rather than issue a challenge', function (): void {
+    $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+    mustEnrol($this->user, $this->factors, '0');
+    signOn($this->user);
+    protectedMeanwhile($this->factors);
+
+    wizard($this->step, 'passkey_start');
+
+    expect($this->step->sentTo)->toBe('https://example.test/wp/wp-login.php')
+        ->and($this->factors->passkeyChallenge(7))->toBeNull();
+});
+
+it('shows the security of the account when a second factor was set up meanwhile, rather than issue a challenge', function (): void {
+    signedIn($this->user);
+    $this->factors->forget(7);
+    $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+    protectedMeanwhile($this->factors);
+
+    $page = security(['portcullis_do' => 'start_passkey', 'portcullis_password' => 's3cret']);
+
+    expect($page)->toContain('Codes sent by email protect your account.')
+        ->and($page)->not->toContain('data-ceremony="create"')
+        ->and($this->factors->passkeyChallenge(7))->toBeNull();
+});
