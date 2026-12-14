@@ -50,6 +50,9 @@ it('fires an action and writes to the owner', function (Closure $happen, string 
     'codes renewed' => [fn (SecondFactorEventsPort $events) => $events->recoveryCodesRenewed(7), 'pollora/portcullis/second_factor_recovery_codes_renewed', [7], 'New recovery codes', 'New recovery codes were created for your account.'],
     'recovery code used' => [fn (SecondFactorEventsPort $events) => $events->recoveryCodeUsed(7, 4), 'pollora/portcullis/second_factor_recovery_code_used', [7, 4], 'A recovery code was used', "A recovery code of your account was used. 4 recovery codes left.\n"],
     'few codes left' => [fn (SecondFactorEventsPort $events) => $events->recoveryCodeUsed(7, 3), 'pollora/portcullis/second_factor_recovery_code_used', [7, 3], 'A recovery code was used', 'A recovery code of your account was used. 3 recovery codes left. Create new ones'],
+    'app removed' => [fn (WordPressSecondFactorEvents $events) => $events->codeMethodRemoved(7, 'totp'), 'pollora/portcullis/second_factor_method_removed', [7, 'totp'], 'Your account now signs in with passkeys', 'Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins.'],
+    'email removed' => [fn (WordPressSecondFactorEvents $events) => $events->codeMethodRemoved(7, 'email'), 'pollora/portcullis/second_factor_method_removed', [7, 'email'], 'Your account now signs in with passkeys', 'Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins.'],
+    'added method removed' => [fn (WordPressSecondFactorEvents $events) => $events->codeMethodRemoved(7, 'added'), 'pollora/portcullis/second_factor_method_removed', [7, 'added'], 'Your account now signs in with passkeys', 'Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins.'],
     'locked out' => [fn (SecondFactorEventsPort $events) => $events->lockedOut(7, 0, false), 'pollora/portcullis/second_factor_locked_out', [7, 0, false], 'Too many wrong codes', 'The second check of your account failed too many times. It is on hold until 1970-01-01 00:00 (UTC).'],
 ]);
 
@@ -142,3 +145,24 @@ it('says which kind of second factor was turned on', function (bool $byEmail, ?s
 
     expect($heard)->toBe($kind);
 })->with(['codes by email' => [true, null, 'email'], 'an added method' => [false, 'Text message', 'added'], 'a passkey' => [false, 'passkey', 'passkey']]);
+
+it('names the email of a removed method for the host', function (): void {
+    $seen = [];
+    add_filter('pollora/portcullis/second_factor_email', function (array $email, string $event, int $userId) use (&$seen): array {
+        $seen = [$event, $userId];
+
+        return $email;
+    }, 10, 3);
+
+    $this->events->codeMethodRemoved(7, 'email');
+
+    expect($seen)->toBe(['method_removed', 7]);
+});
+
+it('never lets a failing listener of a removed method reach the screen', function (): void {
+    add_action('pollora/portcullis/second_factor_method_removed', fn () => throw new RuntimeException('mail server down'));
+
+    $this->events->codeMethodRemoved(7, 'totp');
+
+    expect(file_get_contents($this->log))->toContain('mail server down');
+});

@@ -750,3 +750,39 @@ msgstr "Les clés d’accès sont autorisées, mais les navigateurs ne les propo
 
 msgid "Leave it empty to confirm with a passkey."
 msgstr "Laissez-le vide pour confirmer avec une clé d’accès."
+
+msgid "Your account now signs in with passkeys"
+msgstr "Votre compte se connecte désormais avec des clés d’accès"
+
+msgid "Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Les codes ne sont plus envoyés par e-mail : vos clés d’accès, ou un code de secours, confirment désormais vos connexions."
+
+msgid "Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Votre second facteur a été retiré : vos clés d’accès, ou un code de secours, confirment désormais vos connexions."
+
+msgid "Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Votre application d’authentification a été retirée : vos clés d’accès, ou un code de secours, confirment désormais vos connexions."
+
+msgid "Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey."
+msgstr "Votre rôle exige l’authentification à deux facteurs : configurez une application d’authentification avant de retirer votre dernière clé d’accès."
+
+msgid "Your passkeys now confirm your sign-ins, or a recovery code."
+msgstr "Vos clés d’accès confirment désormais vos connexions, ou un code de secours."
+
+msgid "Your passkeys protect your account."
+msgstr "Vos clés d’accès protègent votre compte."
+
+msgid "To change something, type a recovery code."
+msgstr "Pour modifier quelque chose, saisissez un code de secours."
+
+msgid "Set up an authenticator app"
+msgstr "Configurer une application d’authentification"
+
+msgid "Keep only my passkeys"
+msgstr "Ne garder que mes clés d’accès"
+
+msgid "Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Vos clés d’accès ne peuvent pas être utilisées sur ce site pour le moment. Utilisez un code de secours, ou demandez à un administrateur de réinitialiser votre second facteur."
+
+msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
+msgstr "Confirmez avec une clé d’accès de votre compte, ou saisissez l’un des codes de secours que vous avez conservés. Chaque code ne fonctionne qu’une fois."

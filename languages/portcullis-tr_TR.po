@@ -750,3 +750,39 @@ msgstr "Geçiş anahtarlarına izin verildi, ancak tarayıcılar bunları yalnı
 
 msgid "Leave it empty to confirm with a passkey."
 msgstr "Geçiş anahtarıyla onaylamak için boş bırakın."
+
+msgid "Your account now signs in with passkeys"
+msgstr "Hesabınız artık geçiş anahtarlarıyla giriş yapıyor"
+
+msgid "Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Kodlar artık e-postayla gönderilmiyor: girişlerinizi artık geçiş anahtarlarınız veya bir kurtarma kodu onaylıyor."
+
+msgid "Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "İkinci faktörünüz kaldırıldı: girişlerinizi artık geçiş anahtarlarınız veya bir kurtarma kodu onaylıyor."
+
+msgid "Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Kimlik doğrulama uygulamanız kaldırıldı: girişlerinizi artık geçiş anahtarlarınız veya bir kurtarma kodu onaylıyor."
+
+msgid "Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey."
+msgstr "Rolünüz iki faktörlü kimlik doğrulama gerektiriyor: son geçiş anahtarınızı kaldırmadan önce bir kimlik doğrulama uygulaması kurun."
+
+msgid "Your passkeys now confirm your sign-ins, or a recovery code."
+msgstr "Girişlerinizi artık geçiş anahtarlarınız veya bir kurtarma kodu onaylıyor."
+
+msgid "Your passkeys protect your account."
+msgstr "Geçiş anahtarlarınız hesabınızı koruyor."
+
+msgid "To change something, type a recovery code."
+msgstr "Bir şeyi değiştirmek için bir kurtarma kodu yazın."
+
+msgid "Set up an authenticator app"
+msgstr "Kimlik doğrulama uygulaması kur"
+
+msgid "Keep only my passkeys"
+msgstr "Yalnızca geçiş anahtarlarımı tut"
+
+msgid "Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Geçiş anahtarlarınız şu anda bu sitede kullanılamıyor. Bir kurtarma kodu kullanın veya bir yöneticiden ikinci faktörünüzü sıfırlamasını isteyin."
+
+msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
+msgstr "Hesabınızın bir geçiş anahtarıyla onaylayın veya kaydettiğiniz kurtarma kodlarından birini yazın. Her kod bir kez çalışır."

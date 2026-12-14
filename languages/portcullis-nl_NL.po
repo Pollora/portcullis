@@ -750,3 +750,39 @@ msgstr "Passkeys zijn toegestaan, maar browsers bieden ze alleen aan voor een si
 
 msgid "Leave it empty to confirm with a passkey."
 msgstr "Laat het leeg om met een passkey te bevestigen."
+
+msgid "Your account now signs in with passkeys"
+msgstr "Je account meldt zich nu aan met passkeys"
+
+msgid "Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Codes worden niet meer per e-mail verstuurd: je passkeys, of een herstelcode, bevestigen nu je aanmeldingen."
+
+msgid "Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Je tweede factor is verwijderd: je passkeys, of een herstelcode, bevestigen nu je aanmeldingen."
+
+msgid "Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr "Je authenticator-app is verwijderd: je passkeys, of een herstelcode, bevestigen nu je aanmeldingen."
+
+msgid "Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey."
+msgstr "Je rol vereist tweestapsverificatie: stel een authenticator-app in voordat je je laatste passkey verwijdert."
+
+msgid "Your passkeys now confirm your sign-ins, or a recovery code."
+msgstr "Je passkeys bevestigen nu je aanmeldingen, of een herstelcode."
+
+msgid "Your passkeys protect your account."
+msgstr "Je passkeys beschermen je account."
+
+msgid "To change something, type a recovery code."
+msgstr "Typ een herstelcode om iets te wijzigen."
+
+msgid "Set up an authenticator app"
+msgstr "Een authenticator-app instellen"
+
+msgid "Keep only my passkeys"
+msgstr "Alleen mijn passkeys behouden"
+
+msgid "Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
+msgstr "Je passkeys kunnen op deze site momenteel niet worden gebruikt. Gebruik een herstelcode of vraag een beheerder je tweede factor opnieuw in te stellen."
+
+msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
+msgstr "Bevestig met een passkey van je account, of typ een van de herstelcodes die je hebt bewaard. Elke code werkt één keer."

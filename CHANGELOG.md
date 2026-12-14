@@ -4,6 +4,12 @@
 
 ### Added
 
+- Accounts protected by passkeys alone: **Keep only my passkeys** on the
+  account security screen removes the method that gives codes, keeps the
+  passkeys and makes recovery codes when none is left. Such an account is
+  offered its passkeys at sign-in and in the overlay of an expired session;
+  removing its last passkey turns two-factor authentication off. New action
+  `pollora/portcullis/second_factor_method_removed`.
 - A passkey can confirm a change on the account security screen, in place of
   a code: with the code field left empty, the browser asks for one. The answer
   only counts for that session and that screen, and as an attempt.

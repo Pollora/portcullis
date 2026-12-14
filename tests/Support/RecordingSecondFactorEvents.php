@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Tests\Support;
 
 use Pollora\Portcullis\Domain\Model\EnrolmentStanding;
+use Pollora\Portcullis\Port\Out\CodeMethodEventsPort;
 use Pollora\Portcullis\Port\Out\SecondFactorEventsPort;
 
-final class RecordingSecondFactorEvents implements SecondFactorEventsPort
+final class RecordingSecondFactorEvents implements CodeMethodEventsPort, SecondFactorEventsPort
 {
     /** @var list<array<int, int|string|bool>> */
     public array $heard = [];
@@ -29,6 +30,11 @@ final class RecordingSecondFactorEvents implements SecondFactorEventsPort
     public function disabled(int $userId, bool $byOperator): void
     {
         $this->heard[] = ['disabled', $userId, $byOperator];
+    }
+
+    public function codeMethodRemoved(int $userId, string $method): void
+    {
+        $this->heard[] = ['codeMethodRemoved', $userId, $method];
     }
 
     public function recoveryCodesRenewed(int $userId): void

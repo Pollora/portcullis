@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\In\WordPress;
 
+use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\EnrolPasskey;
+use Pollora\Portcullis\Application\Service\KeepPasskeysOnly;
 use Pollora\Portcullis\Application\Service\PasskeyChallenges;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
@@ -64,6 +66,8 @@ final class SecurityScreen
         private readonly ?EnrolPasskey $passkeys = null,
         private readonly ?PasskeyRelyingPartyPort $relyingParty = null,
         private readonly ?SignInWithPasskey $confirmations = null,
+        private readonly ?AccountFactors $standing = null,
+        private readonly ?KeepPasskeysOnly $keepPasskeys = null,
     ) {}
 
     public function register(): void
@@ -412,8 +416,18 @@ final class SecurityScreen
         $passkeys = $party instanceof PasskeyRelyingParty ? $passkeys : null;
         $removing = $passkeys instanceof EnrolPasskey && str_starts_with($asked, 'passkey_remove:') ? substr($asked, strlen('passkey_remove:')) : null;
         $adding = $passkeys instanceof EnrolPasskey && $asked === 'passkey_add';
+        $passkeyOnly = $this->standing?->isPasskeyOnly($user->ID) === true;
+        $canKeepPasskeys = $this->keepPasskeys instanceof KeepPasskeysOnly && $party instanceof PasskeyRelyingParty && $this->keepPasskeys->allows($user->ID, $party);
+        // In an account protected by passkeys alone, the last one is its second factor: removing it turns it off.
+        $last = $removing !== null && $passkeyOnly && $passkeys instanceof EnrolPasskey && count($passkeys->keys($user->ID)) === 1;
 
-        if ($asked === 'codes' || $adding || $removing !== null || ($asked === 'disable' && ! $required) || ($asked === 'app' && ($byEmail || $added !== null))) {
+        if ($last && $required) {
+            $errors->add('portcullis_passkey_last', __('Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey.', 'portcullis'));
+            $removing = null;
+        }
+
+        if ($asked === 'codes' || $adding || $removing !== null || ($asked === 'disable' && ! $required) || ($asked === 'app' && ($byEmail || $added !== null || $passkeyOnly))
+            || ($asked === 'passkeys_only' && $canKeepPasskeys)) {
             $outcome = $this->confirmed($user, $party);
 
             if ($outcome === SecondFactorOutcome::Passed) {
@@ -429,7 +443,22 @@ final class SecurityScreen
                     $this->addPasskey($user, $passkeys, $party);
                 }
 
-                if ($removing !== null && $passkeys instanceof EnrolPasskey) {
+                if ($asked === 'passkeys_only' && $this->keepPasskeys instanceof KeepPasskeysOnly && $party instanceof PasskeyRelyingParty) {
+                    $codes = $this->keepPasskeys->apply($user->ID, $party);
+
+                    if ($codes !== null && $codes !== []) {
+                        // None was left: without them, a lost passkey would lock the account out.
+                        $this->draw($this->forms->codes(self::url(), '', $codes, $this->back($user), false));
+                    }
+
+                    if ($codes !== null) {
+                        $errors->add('portcullis_passkeys_only', __('Your passkeys now confirm your sign-ins, or a recovery code.', 'portcullis'), 'message');
+                    }
+
+                    $this->manage($user, '', $errors);
+                }
+
+                if ($removing !== null && $passkeys instanceof EnrolPasskey && ! $last) {
                     $passkeys->remove($user->ID, $removing)
                         ? $errors->add('portcullis_passkey_removed', __('The passkey was removed.', 'portcullis'), 'message')
                         : $errors->add('portcullis_passkey_missing', __('That passkey was already removed.', 'portcullis'));
@@ -448,6 +477,7 @@ final class SecurityScreen
 
         $left = count($this->factors->recoveryCodeHashes($user->ID));
         $status = match (true) {
+            $passkeyOnly => __('Your passkeys protect your account.', 'portcullis'),
             /* translators: %s: name of a second factor method */
             $label !== null => sprintf(__('%s protects your account.', 'portcullis'), $label),
             $added !== null => __('Your second factor is not available on this site at the moment.', 'portcullis'),
@@ -477,6 +507,7 @@ final class SecurityScreen
         $this->draw($this->form(
             '<p style="margin-bottom:16px">'.esc_html($status).'</p>'
             .'<p><label for="portcullis_code">'.esc_html(match (true) {
+                $passkeyOnly => __('To change something, type a recovery code.', 'portcullis'),
                 $added !== null => __('To change something, confirm with your second factor or a recovery code.', 'portcullis'),
                 $byEmail => __('To change something, type a code received by email or a recovery code.', 'portcullis'),
                 default => __('To change something, type a code from your app or a recovery code.', 'portcullis'),
@@ -493,6 +524,8 @@ final class SecurityScreen
             .($byEmail || $added !== null
                 ? $this->button('app', __('Use an authenticator app instead', 'portcullis'), false)
                 : '')
+            .($passkeyOnly ? $this->button('app', __('Set up an authenticator app', 'portcullis'), false) : '')
+            .($canKeepPasskeys ? $this->button('passkeys_only', __('Keep only my passkeys', 'portcullis'), false) : '')
             .($required
                 ? '<p style="margin-top:12px">'.esc_html__('Your role requires two-factor authentication: it cannot be turned off.', 'portcullis').'</p>'
                 : $this->button('disable', __('Turn off', 'portcullis'), false))

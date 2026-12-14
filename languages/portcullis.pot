@@ -472,6 +472,12 @@ msgstr ""
 msgid "Open your authenticator app and copy the code shown for “%s”."
 msgstr ""
 
+msgid "Use a passkey"
+msgstr ""
+
+msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
+msgstr ""
+
 msgid "Enter the code sent by email"
 msgstr ""
 
@@ -498,10 +504,10 @@ msgstr ""
 msgid "Sign in with another account"
 msgstr ""
 
-msgid "Use a passkey"
+msgid "<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password."
 msgstr ""
 
-msgid "<strong>Error:</strong> This account is protected by two-factor authentication. Sign in from the login screen, or use an application password."
+msgid "Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor."
 msgstr ""
 
 msgid "The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor."
@@ -585,6 +591,12 @@ msgstr ""
 msgid "Every browser will be asked for a code again."
 msgstr ""
 
+msgid "Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey."
+msgstr ""
+
+msgid "Your passkeys now confirm your sign-ins, or a recovery code."
+msgstr ""
+
 msgid "The passkey was removed."
 msgstr ""
 
@@ -592,6 +604,9 @@ msgid "That passkey was already removed."
 msgstr ""
 
 msgid "Two-factor authentication is now off for your account."
+msgstr ""
+
+msgid "Your passkeys protect your account."
 msgstr ""
 
 msgid "%s protects your account."
@@ -622,6 +637,9 @@ msgstr[1] ""
 msgid "Ask for a code everywhere again"
 msgstr ""
 
+msgid "To change something, type a recovery code."
+msgstr ""
+
 msgid "To change something, confirm with your second factor or a recovery code."
 msgstr ""
 
@@ -641,6 +659,12 @@ msgid "New recovery codes"
 msgstr ""
 
 msgid "Use an authenticator app instead"
+msgstr ""
+
+msgid "Set up an authenticator app"
+msgstr ""
+
+msgid "Keep only my passkeys"
 msgstr ""
 
 msgid "Your role requires two-factor authentication: it cannot be turned off."
@@ -703,6 +727,18 @@ msgid "An administrator removed two-factor authentication from your account."
 msgstr ""
 
 msgid "Two-factor authentication was turned off for your account."
+msgstr ""
+
+msgid "Your account now signs in with passkeys"
+msgstr ""
+
+msgid "Codes are no longer sent by email: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr ""
+
+msgid "Your second factor was removed: your passkeys, or a recovery code, now confirm your sign-ins."
+msgstr ""
+
+msgid "Your authenticator app was removed: your passkeys, or a recovery code, now confirm your sign-ins."
 msgstr ""
 
 msgid "New recovery codes were created for your account. The old ones no longer work."

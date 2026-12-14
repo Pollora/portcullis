@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\In\WordPress;
 
+use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
@@ -60,6 +61,7 @@ final class SecondFactorScreen
         private readonly EnrolMethod $enrolMethod,
         private readonly ?SignInWithPasskey $passkeys = null,
         private readonly ?PasskeyRelyingPartyPort $relyingParty = null,
+        private readonly ?AccountFactors $standing = null,
     ) {}
 
     public function register(): void
@@ -122,20 +124,26 @@ final class SecondFactorScreen
         $byEmail = $this->factors->usesEmail($user->ID);
         $added = $this->factors->method($user->ID);
         $method = $added === null ? null : $this->methods->find($added);
+        // Passkeys alone: the field takes recovery codes only, and the passkeys are offered all the same.
+        $passkeyOnly = $this->standing?->isPasskeyOnly($user->ID) === true;
         $readable = $added === null ? $byEmail || $this->verify->canReadAuthenticator($user->ID) : $method instanceof SecondFactorMethod;
         $recovery = ! $readable || (is_string($_GET['mode'] ?? null) && $_GET['mode'] === 'recovery');
 
-        if (! $readable) {
+        $passkeys = $this->passkeys;
+        $party = $passkeys instanceof SignInWithPasskey ? $this->passkeyParty($passkeys) : null;
+
+        if ($passkeyOnly) {
+            if (! $party instanceof PasskeyRelyingParty || $this->standing?->hasUsablePasskey($user->ID, $party) !== true) {
+                $errors->add('portcullis_unreadable', __('Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor.', 'portcullis'));
+            }
+        } elseif (! $readable) {
             $errors->add('portcullis_unreadable', $added === null
                 ? __('The codes of your authenticator app cannot be checked on this site. Use a recovery code, or ask an administrator to reset your second factor.', 'portcullis')
                 : __('Your second factor is not available on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor.', 'portcullis'));
         }
 
-        // Not after a recovery code, a sign of a lost phone, nor in the overlay.
-        $trustDays = $recovery || $login->interim ? 0 : $this->browsers->days();
-
-        $passkeys = $this->passkeys;
-        $party = $passkeys instanceof SignInWithPasskey ? $this->passkeyParty($passkeys) : null;
+        // Not after a recovery code, a sign of a lost phone, nor in the overlay. A passkey alone may trust the browser.
+        $trustDays = ($recovery && ! $passkeyOnly) || $login->interim ? 0 : $this->browsers->days();
 
         if ($sent && $asked === 'passkey') {
             // Never read as a code: one answer, one attempt counted.
@@ -143,7 +151,8 @@ final class SecondFactorScreen
                 $this->checkPasskey($user, $login, $token, $errors, $passkeys, $party, $trustDays > 0);
             }
         } elseif ($sent && $asked !== 'resend') {
-            $this->check($user, $login, $token, $errors, $byEmail, $added !== null, $trustDays > 0);
+            // In an account of passkeys alone, what is typed is a recovery code: never a reason to trust the browser.
+            $this->check($user, $login, $token, $errors, $byEmail, $added !== null, $trustDays > 0 && ! $passkeyOnly);
         }
 
         // After the check: a code that just expired is replaced on the same screen.
@@ -161,8 +170,9 @@ final class SecondFactorScreen
 
         $passkey = '';
 
-        // Not in the overlay of an expired session, nor once wrong answers put the account on hold.
-        if ($passkeys instanceof SignInWithPasskey && $party instanceof PasskeyRelyingParty && ! $recovery && ! $login->interim && ! $this->onHold($user->ID)) {
+        // Not in the overlay of an expired session, nor once wrong answers put the account on hold. An account of passkeys
+        // alone is offered them everywhere: otherwise each expired session would spend a recovery code.
+        if ($passkeys instanceof SignInWithPasskey && $party instanceof PasskeyRelyingParty && ($passkeyOnly || (! $recovery && ! $login->interim)) && ! $this->onHold($user->ID)) {
             $options = $passkeys->options($user->ID, $token, $party);
             $passkey = $options === null ? '' : $this->form->passkey($url, $proof, $options);
         }
@@ -181,6 +191,7 @@ final class SecondFactorScreen
             $prompt ?? '',
             $method?->canResend() === true,
             $passkey,
+            $passkeyOnly,
         ), $errors, $login);
     }
 

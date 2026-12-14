@@ -15,6 +15,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
+use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Application\Service\ActivateTotp;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\EmailCodes;
@@ -23,6 +24,7 @@ use Pollora\Portcullis\Application\Service\EnrolEmail;
 use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\EnrolPasskey;
 use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
+use Pollora\Portcullis\Application\Service\KeepPasskeysOnly;
 use Pollora\Portcullis\Application\Service\PasskeyChallenges;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
@@ -96,13 +98,15 @@ beforeEach(function (): void {
     $challenges = new PasskeyChallenges($this->factors, $this->clock);
     $passkeys = new EnrolPasskey($this->factors, $this->passkeyVerifier, $challenges, $this->clock, $browsers, $this->events);
     $signInWithPasskey = new SignInWithPasskey($this->factors, $this->passkeyVerifier, $challenges, $this->clock);
+    $standing = new AccountFactors($this->factors, $this->factors);
+    $keepPasskeys = new KeepPasskeysOnly($this->factors, $standing, $this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new RenewRecoveryCodes($codes, $this->events));
 
-    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers, $passkeys, $signInWithPasskey): SecondFactorScreen {
+    $this->screenCountingIn = function (AttemptStorePort $attempts) use ($requirement, $cipher, $enrol, $codes, $page, $hooks, $browsers, $passkeys, $signInWithPasskey, $standing, $keepPasskeys): SecondFactorScreen {
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
         $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
-        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $passkeys, $this->relyingParty, $signInWithPasskey))->register();
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $passkeys, $this->relyingParty, $signInWithPasskey, $standing, $keepPasskeys))->register();
 
-        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $signInWithPasskey, $this->relyingParty);
+        return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $signInWithPasskey, $this->relyingParty, $standing);
     };
     ($this->screenCountingIn)(new InMemoryAttemptStore)->register();
 
@@ -2429,5 +2433,204 @@ it('checks an open session after the validators of core', function (): void {
     expect($registered)->toEqualCanonicalizing([
         ['auth_cookie_valid', 'noteCookie', 10, 2],
         ['determine_current_user', 'endOverdueSession', 30, 1],
+    ]);
+});
+
+/**
+ * Ada keeps her passkey `credential` of this site and the recovery code `ABCD-EFGH-JKLM-NPQR`, nothing else.
+ */
+function passkeysAlone(InMemorySecondFactorStore $factors, string $rpId = 'example.test'): void
+{
+    $factors->forget(7);
+    $factors->addPasskey(7, new Passkey('credential', 'cose', 2, $rpId, 'Phone', 0));
+    $factors->replaceRecoveryCodes(7, [(new WordPressRecoveryCodeHasher)->hash('ABCDEFGHJKLMNPQR')]);
+}
+
+describe('keeping only the passkeys', function (): void {
+    beforeEach(function (): void {
+        signedIn($this->user);
+        $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+    });
+
+    it('offers to keep only the passkeys to an account with a passkey of this site', function (Closure $arrange, bool $offered): void {
+        $arrange->call($this);
+
+        expect(str_contains(security(), 'value="passkeys_only"'))->toBe($offered);
+    })->with([
+        'without a passkey' => [function (): void {}, false],
+        'with a passkey of another site' => [function (): void {
+            $this->factors->addPasskey(7, new Passkey('elsewhere', 'cose', 0, 'other.example', 'Laptop', 0));
+        }, false],
+        'with a passkey of this site' => [function (): void {
+            $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Laptop', 0));
+        }, true],
+        'with passkeys alone' => [function (): void {
+            passkeysAlone($this->factors);
+        }, false],
+    ]);
+
+    it('asks for a code, then takes the app away and keeps the recovery codes', function (): void {
+        $this->factors->addPasskey(7, $key = new Passkey('one', 'cose', 0, 'example.test', 'Laptop', 0));
+        $this->factors->replaceRecoveryCodes(7, ['hash']);
+
+        security(['portcullis_do' => 'passkeys_only', 'portcullis_code' => '000000']);
+        expect($this->factors->totpSecret(7))->not->toBeNull()
+            ->and($this->events->heard)->toBe([]);
+
+        $page = security(['portcullis_do' => 'passkeys_only', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        expect(shownErrors())->toBe(['portcullis_passkeys_only'])
+            ->and(Login::$shown?->get_error_message('portcullis_passkeys_only'))->toBe('Your passkeys now confirm your sign-ins, or a recovery code.')
+            ->and($page)->toContain('Your passkeys protect your account.')
+            ->and($page)->not->toContain('portcullis_codes')
+            ->and($this->factors->totpSecret(7))->toBeNull()
+            ->and($this->factors->passkeys(7))->toBe([$key])
+            ->and($this->factors->recoveryCodeHashes(7))->toBe(['hash'])
+            ->and($this->events->heard)->toBe([['codeMethodRemoved', 7, 'totp']]);
+    });
+
+    it('shows the new recovery codes when none was left', function (): void {
+        $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Laptop', 0));
+
+        $page = security(['portcullis_do' => 'passkeys_only', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        expect($page)->toContain('portcullis_codes')
+            ->and($this->factors->recoveryCodeHashes(7))->toHaveCount(10)
+            ->and($this->events->heard)->toBe([['codeMethodRemoved', 7, 'totp'], ['recoveryCodesRenewed', 7]]);
+    });
+
+    it('does nothing for an account that may not keep only its passkeys', function (): void {
+        $page = security(['portcullis_do' => 'passkeys_only', 'portcullis_code' => nextCode($this->clock, $this->secret)]);
+
+        expect($this->factors->totpSecret(7))->not->toBeNull()
+            ->and($this->events->heard)->toBe([])
+            ->and($page)->not->toContain('Your passkeys now confirm your sign-ins');
+    });
+
+    it('tells an account of passkeys alone how to change something, and offers an app', function (): void {
+        passkeysAlone($this->factors);
+
+        $page = security();
+
+        expect($page)->toContain('Your passkeys protect your account.')
+            ->toContain('To change something, type a recovery code.')
+            ->toContain('<button type="submit" name="portcullis_do" value="app" class="button button-large" style="width:100%;margin-top:8px">Set up an authenticator app</button>')
+            ->and($page)->not->toContain('Use an authenticator app instead')
+            ->and($page)->not->toContain('value="passkeys_only"');
+    });
+
+    it('sets an app up for an account of passkeys alone, behind a recovery code', function (): void {
+        passkeysAlone($this->factors);
+
+        $page = security(['portcullis_do' => 'app', 'portcullis_code' => 'ABCD-EFGH-JKLM-NPQR']);
+
+        expect($page)->toContain('Scan, then confirm')
+            ->and($this->factors->recoveryCodeHashes(7))->toBe([]);
+    });
+
+    it('turns two-factor authentication off with the last passkey of an account of passkeys alone', function (): void {
+        passkeysAlone($this->factors);
+
+        $page = security(['portcullis_do' => 'passkey_remove:'.Passkey::encode('credential'), 'portcullis_code' => 'ABCD-EFGH-JKLM-NPQR']);
+
+        expect($page)->toContain('Two-factor authentication is now off for your account.')
+            ->and($this->factors->hasSecondFactor(7))->toBeFalse()
+            ->and($this->factors->passkeys(7))->toBe([])
+            ->and($this->events->heard)->toContain(['disabled', 7, false]);
+    });
+
+    it('removes a passkey of an account of passkeys alone that keeps another', function (): void {
+        passkeysAlone($this->factors);
+        $this->factors->addPasskey(7, new Passkey('other', 'cose', 0, 'example.test', 'Laptop', 0));
+
+        security(['portcullis_do' => 'passkey_remove:'.Passkey::encode('other'), 'portcullis_code' => 'ABCD-EFGH-JKLM-NPQR']);
+
+        expect(shownErrors())->toBe(['portcullis_passkey_removed'])
+            ->and(array_map(static fn (Passkey $key): string => $key->id, $this->factors->passkeys(7)))->toBe(['credential'])
+            ->and($this->events->heard)->not->toContain(['disabled', 7, false]);
+    });
+
+    it('refuses to remove the last passkey a required role relies on, without spending the code', function (): void {
+        $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'] = 'administrator';
+        $this->user->roles = ['administrator'];
+        passkeysAlone($this->factors);
+
+        $page = security(['portcullis_do' => 'passkey_remove:'.Passkey::encode('credential'), 'portcullis_code' => 'ABCD-EFGH-JKLM-NPQR']);
+
+        expect(shownErrors())->toBe(['portcullis_passkey_last'])
+            ->and(Login::$shown?->get_error_message('portcullis_passkey_last'))->toBe('Your role requires two-factor authentication: set up an authenticator app before you remove your last passkey.')
+            ->and($page)->toContain('Your passkeys protect your account.')
+            ->and($this->factors->passkeys(7))->toHaveCount(1)
+            ->and($this->factors->recoveryCodeHashes(7))->toHaveCount(1)
+            ->and($this->events->heard)->toBe([]);
+    });
+});
+
+describe('signing in with passkeys alone', function (): void {
+    beforeEach(function (): void {
+        $this->relyingParty->party = PasskeyRelyingParty::at('https://example.test/wp/wp-login.php');
+        passkeysAlone($this->factors);
+        $this->passkeyVerifier->counter = 3;
+        $this->answer = (string) json_encode(['rawId' => Passkey::encode('credential')]);
+    });
+
+    it('offers the passkey next to the field of recovery codes', function (): void {
+        signOn($this->user);
+
+        $screen = codeScreen();
+
+        expect($screen)->toContain('data-ceremony="get"')
+            ->toContain('Use a passkey')
+            ->toContain('Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.')
+            ->toContain('<label class="screen-reader-text" for="portcullis_code">Enter a recovery code</label>')
+            ->and(shownErrors())->toBe([]);
+    });
+
+    it('offers the passkey in the overlay of an expired session', function (): void {
+        $_REQUEST = ['interim-login' => '1'];
+        signOn($this->user);
+
+        expect(codeScreen())->toContain('data-ceremony="get"');
+    });
+
+    it('trusts the browser after a passkey', function (): void {
+        $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+        signOn($this->user);
+
+        expect(codeScreen())->toContain('portcullis_trust');
+
+        passkeySignIn($this->step, $this->answer, ['portcullis_trust' => '1']);
+
+        expect(Login::$currentUser)->toBe(7)
+            ->and($this->step->trusted[7][1] ?? null)->toBe($this->clock->now() + 30 * 86400);
+    });
+
+    it('never trusts the browser after a recovery code', function (): void {
+        $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+
+        signOnAndTrust($this->user, $this->step, 'ABCD-EFGH-JKLM-NPQR');
+
+        expect($this->step->trusted)->toBe([])
+            ->and(Login::$cookies)->toBe([])
+            ->and($this->factors->recoveryCodeHashes(7))->toBe([]);
+    });
+
+    it('says the passkeys cannot be used where none answers', function (Closure $spoil): void {
+        $spoil->call($this);
+        signOn($this->user);
+
+        $screen = codeScreen();
+
+        expect(shownErrors())->toBe(['portcullis_unreadable'])
+            ->and(Login::$shown?->get_error_message('portcullis_unreadable'))->toBe('Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor.')
+            ->and($screen)->toContain('Use a passkey')
+            ->and($screen)->not->toContain('data-ceremony="get"');
+    })->with([
+        'on a site browsers refuse passkeys to' => [function (): void {
+            $this->relyingParty->party = null;
+        }],
+        'with a passkey of another site' => [function (): void {
+            passkeysAlone($this->factors, 'other.example');
+        }],
     ]);
 });
