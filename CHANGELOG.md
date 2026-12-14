@@ -10,6 +10,17 @@
   offered its passkeys at sign-in and in the overlay of an expired session;
   removing its last passkey turns two-factor authentication off. New action
   `pollora/portcullis/second_factor_method_removed`.
+- A passkey can confirm a change on the account security screen, in place of
+  a code: with the code field left empty, the browser asks for one. The answer
+  only counts for that session and that screen, and as an attempt.
+
+## [2.5.0] - 2026-12-14
+
+### Added
+
+- `Pollora\Portcullis\AccountEnumeration::isProtected()` tells other code
+  whether visitors are kept from listing the accounts, so that a package which
+  closes the same doors, such as pollora/hornet, can step aside.
 
 - Passkeys, as an addition to the second factor of an account. From the
   account security screen, an account that already has a second factor can add
@@ -29,9 +40,6 @@
 - Settings > Secure login has a switch for passkeys, and says when they are
   allowed but cannot work: the WebAuthn library missing, or a site not served
   over HTTPS under a domain name.
-- A passkey can confirm a change on the account security screen, in place of
-  a code: with the code field left empty, the browser asks for one. The answer
-  only counts for that session and that screen, and as an attempt.
 
 ## [2.4.0] - 2026-12-10
 
