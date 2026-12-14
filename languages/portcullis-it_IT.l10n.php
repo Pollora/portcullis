@@ -260,5 +260,8 @@ return [
         'Keep only my passkeys' => 'Tieni solo le mie passkey',
         'Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor.' => 'Le tue passkey non possono essere usate su questo sito al momento. Usa un codice di recupero o chiedi a un amministratore di reimpostare il tuo secondo fattore.',
         'Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.' => 'Conferma con una passkey del tuo account o digita uno dei codici di recupero che hai salvato. Ogni codice funziona una volta.',
+        'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => 'Le passkey non possono essere disattivate: questi account accedono solo con le passkey: %s. Ciascuno può prima configurare un’app di autenticazione, oppure un amministratore può eseguire wp portcullis 2fa reset <login>.',
+        'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => 'Questi account accedono solo con le passkey, e qui le passkey non possono essere usate: %s. Finché non potranno, un codice di recupero è il loro unico modo per entrare.',
+        '%1$s and %2$d more' => '%1$s e %2$d altro'."\0".'%1$s e altri %2$d',
     ],
 ];

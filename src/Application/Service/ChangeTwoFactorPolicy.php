@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Application\Service;
 
 use Closure;
+use Pollora\Portcullis\Domain\Exception\PasskeysStillNeededException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
 use Pollora\Portcullis\Domain\Model\PolicyRefusal;
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
+use Pollora\Portcullis\Port\Out\PasskeyOnlyAccountsPort;
 use Pollora\Portcullis\Port\Out\TwoFactorSettingsWriterPort;
 
 /**
@@ -17,14 +19,24 @@ use Pollora\Portcullis\Port\Out\TwoFactorSettingsWriterPort;
  * A session alone does not lower the protection: turning it off, sparing a role
  * lengthening the grace, allowing codes by email or an added method, or trusting
  * browsers longer asks for a proof of who is saving.
+ *
+ * Passkeys are not turned off while accounts sign in with passkeys alone: a
+ * recovery code would then be all they have left.
  */
 final class ChangeTwoFactorPolicy
 {
     public const int MAX_GRACE_DAYS = 365;
 
+    /** How many of the accounts of passkeys alone a refusal names. */
+    private const int NAMED_ACCOUNTS = 5;
+
+    /**
+     * @param  PasskeyOnlyAccountsPort|null  $passkeyOnly  `null` lets passkeys be turned off whoever relies on them.
+     */
     public function __construct(
         private readonly ResolveTwoFactorPolicy $policy,
         private readonly TwoFactorSettingsWriterPort $writer,
+        private readonly ?PasskeyOnlyAccountsPort $passkeyOnly = null,
     ) {}
 
     /**
@@ -37,6 +49,7 @@ final class ChangeTwoFactorPolicy
      * @param  list<string>  $knownMethods  Added methods registered on the installation.
      *
      * @throws RefusedPolicyChangeException
+     * @throws PasskeysStillNeededException When passkeys would be turned off while accounts sign in with them alone.
      */
     public function change(array $changes, array $ownRoles, bool $protected, array $knownRoles, Closure $confirm, array $knownMethods = []): void
     {
@@ -50,6 +63,7 @@ final class ChangeTwoFactorPolicy
         $email = $current->policy->emailCode;
         $trusted = $current->policy->trustedDays;
         $added = $current->policy->addedMethods;
+        $passkeys = $current->policy->passkeys;
         $save = [];
 
         foreach ($changes as $key => $value) {
@@ -73,6 +87,7 @@ final class ChangeTwoFactorPolicy
             } elseif ($key === ResolveTwoFactorPolicy::METHODS) {
                 $save[$key] = $this->methods($value, [...$current->policy->addedMethods, ...$knownMethods]);
                 $email = in_array(TwoFactorPolicy::EMAIL, $save[$key], true);
+                $passkeys = in_array(TwoFactorPolicy::PASSKEY, $save[$key], true);
                 $added = array_diff($save[$key], TwoFactorPolicy::BUILT_IN);
             } elseif ($key === ResolveTwoFactorPolicy::TRUSTED_DAYS) {
                 $trusted = $save[$key] = $this->days($value, TwoFactorPolicy::MAX_TRUSTED_DAYS, $key);
@@ -95,6 +110,11 @@ final class ChangeTwoFactorPolicy
             throw new RefusedPolicyChangeException(PolicyRefusal::WouldRequireYouFirst, ResolveTwoFactorPolicy::REQUIRED_ROLES);
         }
 
+        // Before any proof is asked: a proof given for nothing would be spent.
+        if ($current->policy->passkeys && ! $passkeys) {
+            $this->keepPasskeysOfThoseWithNothingElse();
+        }
+
         $refusal = $lowers ? $confirm() : null;
 
         if ($refusal instanceof PolicyRefusal) {
@@ -102,6 +122,22 @@ final class ChangeTwoFactorPolicy
         }
 
         $this->writer->save($save);
+    }
+
+    /**
+     * @throws PasskeysStillNeededException When an account signs in with passkeys alone.
+     */
+    private function keepPasskeysOfThoseWithNothingElse(): void
+    {
+        if (! $this->passkeyOnly instanceof PasskeyOnlyAccountsPort) {
+            return;
+        }
+
+        $harmed = $this->passkeyOnly->countPasskeyOnly();
+
+        if ($harmed > 0) {
+            throw new PasskeysStillNeededException($this->passkeyOnly->passkeyOnlyLogins(self::NAMED_ACCOUNTS), $harmed);
+        }
     }
 
     /**

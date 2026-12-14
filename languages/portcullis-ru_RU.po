@@ -799,3 +799,15 @@ msgstr "Ваши ключи доступа сейчас нельзя испол�
 
 msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
 msgstr "Подтвердите ключом доступа своей учётной записи или введите один из сохранённых кодов восстановления. Каждый код работает один раз."
+
+msgid "Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>."
+msgstr "Ключи доступа нельзя отключить: эти учётные записи входят только с ключами доступа: %s. Каждая из них может сначала настроить приложение-аутентификатор, или администратор может выполнить wp portcullis 2fa reset <login>."
+
+msgid "These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them."
+msgstr "Эти учётные записи входят только с ключами доступа, а ключи доступа здесь использовать нельзя: %s. Пока это так, войти они могут только с кодом восстановления."
+
+msgid "%1$s and %2$d more"
+msgid_plural "%1$s and %2$d more"
+msgstr[0] "%1$s и ещё %2$d"
+msgstr[1] "%1$s и ещё %2$d"
+msgstr[2] "%1$s и ещё %2$d"

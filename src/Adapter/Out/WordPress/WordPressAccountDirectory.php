@@ -6,6 +6,7 @@ namespace Pollora\Portcullis\Adapter\Out\WordPress;
 
 use Pollora\Portcullis\Domain\Model\PendingAccount;
 use Pollora\Portcullis\Port\Out\AccountDirectoryPort;
+use Pollora\Portcullis\Port\Out\PasskeyOnlyAccountsPort;
 use WP_User;
 use WP_User_Query;
 
@@ -14,7 +15,7 @@ use WP_User_Query;
  *
  * An account protected by the Two Factor plugin counts as protected.
  */
-final class WordPressAccountDirectory implements AccountDirectoryPort
+final class WordPressAccountDirectory implements AccountDirectoryPort, PasskeyOnlyAccountsPort
 {
     private const string ELSEWHERE = '_two_factor_enabled_providers';
 
@@ -72,6 +73,28 @@ final class WordPressAccountDirectory implements AccountDirectoryPort
         }
 
         return array_slice(array_values($accounts), 0, $limit);
+    }
+
+    /**
+     * Every account of the installation, whatever its role: any of them may sign in.
+     */
+    public function passkeyOnlyLogins(int $limit): array
+    {
+        $query = ['blog_id' => 0, 'meta_query' => $this->passkeysAlone(), 'number' => $limit, 'orderby' => 'login', 'count_total' => false];
+        $logins = [];
+
+        foreach ((new WP_User_Query($query))->get_results() as $user) {
+            if ($user instanceof WP_User) {
+                $logins[] = $user->user_login;
+            }
+        }
+
+        return $logins;
+    }
+
+    public function countPasskeyOnly(): int
+    {
+        return (new WP_User_Query(['blog_id' => 0, 'meta_query' => $this->passkeysAlone(), 'fields' => 'ID', 'number' => 1, 'count_total' => true]))->get_total();
     }
 
     /**
@@ -147,5 +170,23 @@ final class WordPressAccountDirectory implements AccountDirectoryPort
         }
 
         return $clauses;
+    }
+
+    /**
+     * Passkeys, and none of the methods that give codes: what the screens
+     * call passkeys alone, read from the same meta keys as the store.
+     *
+     * @return array<int|string, mixed>
+     */
+    private function passkeysAlone(): array
+    {
+        return [
+            'relation' => 'AND',
+            // One row per passkey: an OR makes WordPress ask for distinct accounts, each listed and counted once.
+            ['relation' => 'OR', ['key' => UserMetaSecondFactorStore::PASSKEY, 'compare' => 'EXISTS']],
+            ['key' => UserMetaSecondFactorStore::SECRET, 'compare' => 'NOT EXISTS'],
+            ['key' => UserMetaSecondFactorStore::EMAIL, 'compare' => 'NOT EXISTS'],
+            ['key' => UserMetaSecondFactorStore::METHOD, 'compare' => 'NOT EXISTS'],
+        ];
     }
 }

@@ -8,6 +8,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\Account;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
+use Pollora\Portcullis\Domain\Exception\PasskeysStillNeededException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
 use Pollora\Portcullis\Domain\Model\PolicyRefusal;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
@@ -110,6 +111,8 @@ final class SettingsRoutes
             };
 
             return new WP_Error($code, $this->view->explain($refusedPolicyChangeException), ['status' => 422]);
+        } catch (PasskeysStillNeededException $passkeysStillNeededException) {
+            return new WP_Error('portcullis_refused', $this->view->explainPasskeysStillNeeded($passkeysStillNeededException), ['status' => 422]);
         }
 
         return $this->view->data($user);

@@ -25,6 +25,7 @@ use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\InvalidThrottlePolicyException;
+use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
 use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
 use Pollora\Portcullis\Domain\Model\ThrottleSettings;
@@ -752,4 +753,63 @@ it('saves a registered method once who allows it proved who they are', function 
     expect($routes->save(posting(['methods' => ['sms']])))->toBeInstanceOf(WP_Error::class)
         ->and($routes->save(posting(['methods' => ['sms'], 'confirmation' => 'open sesame'])))->toBeArray()
         ->and(get_site_option('portcullis_two_factor'))->toBe(['enabled' => true, 'methods' => ['sms']]);
+});
+
+/**
+ * Accounts of passkeys alone, named user2, user3 and so on.
+ */
+function passkeyAccounts(int $count): void
+{
+    $store = new UserMetaSecondFactorStore;
+
+    for ($id = 2; $id <= $count + 1; $id++) {
+        account($id, 'subscriber');
+        $store->addPasskey($id, new Passkey('key'.$id, 'cose', 0, 'example.test', 'Phone', 0));
+    }
+}
+
+describe('accounts of passkeys alone', function (): void {
+    it('refuses to turn passkeys off while they rely on them, naming five and counting the rest', function (int $count, string $named): void {
+        update_option('portcullis_two_factor', ['enabled' => true]);
+        Login::$currentUser = account(1)->ID;
+        passkeyAccounts($count);
+        $directory = new WordPressAccountDirectory(false);
+        $routes = new SettingsRoutes(settingsView(), new ChangeTwoFactorPolicy(resolver(), new StoredTwoFactorSettings, $directory), new WordPressHookRegistrar, pendingView(), confirming());
+
+        $answer = $routes->save(posting(['methods' => ['totp', 'recovery_codes']]));
+
+        assert($answer instanceof WP_Error);
+
+        expect($answer->errors['portcullis_refused'][0])->toBe('Passkeys cannot be turned off: these accounts sign in with passkeys alone: '.$named.'. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.')
+            ->and($answer->error_data['portcullis_refused'])->toBe(['status' => 422])
+            ->and(get_option('portcullis_two_factor'))->toBe(['enabled' => true]);
+    })->with([
+        'one' => [1, 'user2'],
+        'five' => [5, 'user2, user3, user4, user5, user6'],
+        'six' => [6, 'user2, user3, user4, user5, user6 and 1 more'],
+        'eight' => [8, 'user2, user3, user4, user5, user6 and 3 more'],
+    ]);
+
+    it('warns while passkeys cannot be used, whatever decided it', function (array $file, bool $library, ?string $loginUrl, int $count, array $notices): void {
+        passkeyAccounts($count);
+        $party = $loginUrl === null ? null : PasskeyRelyingParty::at($loginUrl);
+        $view = new SettingsView(resolver($file), new WordPressAccountDirectory(false), new UserMetaSecondFactorStore, throttleShown(), new InMemorySlugProvider(null), new FilteredSecondFactorMethods(new WordPressHookRegistrar), new ScriptedPasskeyVerifier(available: $library), new FixedPasskeyRelyingParty($party), new WordPressAccountDirectory(false));
+
+        expect($view->data(account(1))['notices'])->toBe($notices);
+    })->with([
+        'passkeys not allowed' => [['enabled' => true, 'methods' => ['totp']], true, 'https://example.test/wp-login.php', 1, [
+            'These accounts sign in with passkeys alone, and passkeys cannot be used here: user2. Until they can, a recovery code is the only way in for them.',
+        ]],
+        'library missing' => [['enabled' => true], false, 'https://example.test/wp-login.php', 6, [
+            'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.',
+            'These accounts sign in with passkeys alone, and passkeys cannot be used here: user2, user3, user4, user5, user6 and 1 more. Until they can, a recovery code is the only way in for them.',
+        ]],
+        'not over HTTPS' => [['enabled' => true], true, null, 1, [
+            'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.',
+            'These accounts sign in with passkeys alone, and passkeys cannot be used here: user2. Until they can, a recovery code is the only way in for them.',
+        ]],
+        'passkeys usable' => [['enabled' => true], true, 'https://example.test/wp-login.php', 1, []],
+        'nobody relies on them' => [['enabled' => true, 'methods' => ['totp']], true, null, 0, []],
+        'second step off' => [['enabled' => false], false, null, 1, []],
+    ]);
 });

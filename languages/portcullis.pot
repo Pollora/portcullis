@@ -225,6 +225,14 @@ msgstr ""
 msgid "Set up your own second factor before requiring it for your role. Turn it on without your role, set yours up, then add the role."
 msgstr ""
 
+msgid "Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>."
+msgstr ""
+
+msgid "%1$s and %2$d more"
+msgid_plural "%1$s and %2$d more"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Also allow %s"
 msgstr ""
 
@@ -271,6 +279,9 @@ msgid "Passkeys are allowed, but cannot work until the WebAuthn library is insta
 msgstr ""
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
+msgstr ""
+
+msgid "These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them."
 msgstr ""
 
 msgid "Administrators protected: %1$d of %2$d"

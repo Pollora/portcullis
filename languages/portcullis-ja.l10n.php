@@ -260,5 +260,8 @@ return [
         'Keep only my passkeys' => 'パスキーのみを残す',
         'Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor.' => '現在このサイトではパスキーを使用できません。リカバリーコードを使うか、管理者に 2 つ目の要素のリセットを依頼してください。',
         'Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.' => 'アカウントのパスキーで確認するか、保存したリカバリーコードのいずれかを入力してください。各コードは 1 回だけ使えます。',
+        'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => 'パスキーをオフにできません。次のアカウントはパスキーだけでサインインしています: %s。各アカウントが先に認証アプリを設定するか、管理者が wp portcullis 2fa reset <login> を実行してください。',
+        'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => '次のアカウントはパスキーだけでサインインしていますが、ここではパスキーを使用できません: %s。使用できるようになるまで、リカバリーコードが唯一のサインイン手段です。',
+        '%1$s and %2$d more' => '%1$s ほか %2$d 件',
     ],
 ];

@@ -260,5 +260,8 @@ return [
         'Keep only my passkeys' => 'Yalnızca geçiş anahtarlarımı tut',
         'Your passkeys cannot be used on this site at the moment. Use a recovery code, or ask an administrator to reset your second factor.' => 'Geçiş anahtarlarınız şu anda bu sitede kullanılamıyor. Bir kurtarma kodu kullanın veya bir yöneticiden ikinci faktörünüzü sıfırlamasını isteyin.',
         'Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once.' => 'Hesabınızın bir geçiş anahtarıyla onaylayın veya kaydettiğiniz kurtarma kodlarından birini yazın. Her kod bir kez çalışır.',
+        'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => 'Geçiş anahtarları kapatılamaz: bu hesaplar yalnızca geçiş anahtarlarıyla giriş yapıyor: %s. Her biri önce bir kimlik doğrulama uygulaması kurabilir veya bir yönetici wp portcullis 2fa reset <login> komutunu çalıştırabilir.',
+        'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => 'Bu hesaplar yalnızca geçiş anahtarlarıyla giriş yapıyor ve geçiş anahtarları burada kullanılamıyor: %s. Kullanılabilene kadar tek giriş yolları bir kurtarma kodu.',
+        '%1$s and %2$d more' => '%1$s ve %2$d hesap daha'."\0".'%1$s ve %2$d hesap daha',
     ],
 ];
