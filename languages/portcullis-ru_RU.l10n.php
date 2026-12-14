@@ -247,5 +247,6 @@ return [
         'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => 'Пользователи со вторым фактором могут добавить ключи доступа и подтверждать вход отпечатком пальца, лицом или PIN-кодом устройства.',
         'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => 'Ключи доступа разрешены, но не заработают, пока не установлена библиотека WebAuthn: composer require web-auth/webauthn-lib.',
         'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.' => 'Ключи доступа разрешены, но браузеры предлагают их только сайту, работающему по HTTPS на доменном имени.',
+        'Leave it empty to confirm with a passkey.' => 'Оставьте поле пустым, чтобы подтвердить ключом доступа.',
     ],
 ];

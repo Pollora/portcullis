@@ -760,3 +760,6 @@ msgstr "Ключи доступа разрешены, но не заработа
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr "Ключи доступа разрешены, но браузеры предлагают их только сайту, работающему по HTTPS на доменном имени."
+
+msgid "Leave it empty to confirm with a passkey."
+msgstr "Оставьте поле пустым, чтобы подтвердить ключом доступа."

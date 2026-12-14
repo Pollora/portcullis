@@ -734,3 +734,6 @@ msgstr "패스키가 허용되어 있지만 WebAuthn 라이브러리를 설치�
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr "패스키가 허용되어 있지만 브라우저는 도메인 이름으로 HTTPS를 통해 제공되는 사이트에만 패스키를 제공합니다."
+
+msgid "Leave it empty to confirm with a passkey."
+msgstr "패스키로 확인하려면 비워 두세요."

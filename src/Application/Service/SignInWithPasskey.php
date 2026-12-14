@@ -13,8 +13,8 @@ use Pollora\Portcullis\Port\Out\PasskeyVerifierPort;
 use SensitiveParameter;
 
 /**
- * Lets a passkey stand for the code at sign-on: hands the browser what to sign,
- * then checks what it signed.
+ * Lets a passkey stand for the code, at sign-on or to confirm a change: hands
+ * the browser what to sign, then checks what it signed.
  *
  * Only the keys of the account made for this domain are asked for. The caller
  * counts each answer under the limit of wrong second factors
@@ -40,11 +40,13 @@ final class SignInWithPasskey
     /**
      * What `navigator.credentials.get()` is given, with a new challenge.
      *
-     * @param  string  $flow  Secret token of the sign-on under way.
+     * @param  string  $flow  Secret token of the sign-on, or of the session for a change.
+     * @param  string  $purpose  {@see PasskeyChallenges::SIGN_IN} or {@see PasskeyChallenges::CONFIRM}:
+     *                           an answer only counts for what it was asked for.
      * @return array<string, mixed>|null `null` when the account has no key for
      *                                   this domain: no challenge is issued then.
      */
-    public function options(int $userId, #[SensitiveParameter] string $flow, PasskeyRelyingParty $party): ?array
+    public function options(int $userId, #[SensitiveParameter] string $flow, PasskeyRelyingParty $party, string $purpose = PasskeyChallenges::SIGN_IN): ?array
     {
         $keys = $this->keysFor($userId, $party);
 
@@ -52,7 +54,7 @@ final class SignInWithPasskey
             return null;
         }
 
-        return $party->ceremony($this->challenges->issue($userId, PasskeyChallenges::SIGN_IN, $flow))->requestOptions($keys);
+        return $party->ceremony($this->challenges->issue($userId, $purpose, $flow))->requestOptions($keys);
     }
 
     /**
@@ -64,11 +66,12 @@ final class SignInWithPasskey
      * meanwhile.
      *
      * @param  string  $answer  The assertion the browser returned, in JSON.
-     * @param  string  $flow  Secret token of the sign-on under way.
+     * @param  string  $flow  Secret token of the sign-on, or of the session for a change.
+     * @param  string  $purpose  What the answer was asked for, as given to {@see self::options()}.
      */
-    public function confirm(int $userId, string $answer, #[SensitiveParameter] string $flow, PasskeyRelyingParty $party): bool
+    public function confirm(int $userId, string $answer, #[SensitiveParameter] string $flow, PasskeyRelyingParty $party, string $purpose = PasskeyChallenges::SIGN_IN): bool
     {
-        $challenge = $this->challenges->take($userId, PasskeyChallenges::SIGN_IN, $flow);
+        $challenge = $this->challenges->take($userId, $purpose, $flow);
         $id = PasskeyCeremony::credentialOf($answer);
         $key = $challenge === null || $id === null ? null : $this->find($userId, $party, $id);
 

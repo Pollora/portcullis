@@ -194,6 +194,27 @@ final class EnrolmentForms
     }
 
     /**
+     * Lets a passkey confirm a change in the form it is put in, in place of a code.
+     *
+     * The form carries `data-ceremony="confirm"`: an action sent with the code
+     * field empty asks the browser for a passkey first, then posts the same
+     * action with the answer. Without JavaScript or passkeys, the code is
+     * asked for as before.
+     *
+     * @param  array<string, mixed>  $options  What `navigator.credentials.get()` is given.
+     */
+    public function passkeyConfirmation(array $options): string
+    {
+        return '<input type="hidden" name="portcullis_passkey" value="">'
+            .'<p id="portcullis_passkey_status" role="status" hidden style="margin-bottom:8px"'
+            .' data-waiting="'.esc_attr__('Follow the instructions of your browser.', 'portcullis').'"'
+            .' data-cancelled="'.esc_attr__('No passkey was used. Try again, or type a code.', 'portcullis').'"'
+            .' data-unsupported="'.esc_attr__('This browser cannot use passkeys. Type a code instead.', 'portcullis').'"></p>'
+            .'<script type="application/json" id="portcullis_passkey_options">'.wp_json_encode($options, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES).'</script>'
+            .'<script>'.file_get_contents($this->passkeyScript).'</script>';
+    }
+
+    /**
      * The codes cannot be shown twice: only the way on remains.
      */
     public function done(string $action, string $hidden): string

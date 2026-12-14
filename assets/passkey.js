@@ -5,11 +5,14 @@
  * base64url values into bytes, and posts the answer as JSON in the field
  * portcullis_passkey. A cancelled or failed prompt only says so: the button asks
  * again with the same options, whose challenge is still waiting on the server.
+ *
+ * A form marked data-ceremony="confirm" has no button of its own: an action sent
+ * with its code field empty asks for the passkey first, then posts that action.
  */
 (function () {
     'use strict';
 
-    var form = document.getElementById('portcullis_passkey_form');
+    var form = document.getElementById('portcullis_passkey_form') || document.querySelector('form[data-ceremony="confirm"]');
 
     if (!form) {
         return;
@@ -19,6 +22,9 @@
     var status = document.getElementById('portcullis_passkey_status');
     var field = form.querySelector('input[name="portcullis_passkey"]');
     var creating = form.getAttribute('data-ceremony') === 'create';
+    var confirming = form.getAttribute('data-ceremony') === 'confirm';
+    var code = form.querySelector('input[name="portcullis_code"]');
+    var action = null;
 
     function say(key) {
         status.textContent = status.getAttribute('data-' + key) || '';
@@ -27,6 +33,10 @@
 
     if (!window.PublicKeyCredential || !navigator.credentials) {
         say('unsupported');
+
+        if (confirming && code) {
+            code.required = true;
+        }
 
         return;
     }
@@ -122,7 +132,10 @@
             publicKey.allowCredentials = withBytes(options.allowCredentials);
         }
 
-        button.disabled = true;
+        if (button) {
+            button.disabled = true;
+        }
+
         say('waiting');
 
         var asked = creating ? navigator.credentials.create({ publicKey: publicKey }) : navigator.credentials.get({ publicKey: publicKey });
@@ -130,11 +143,42 @@
         asked.then(function (credential) {
             field.value = JSON.stringify(answer(credential));
             keepTrust();
+
+            // submit() sends no button: the action rides in a field of its own.
+            if (action !== null) {
+                var chosen = document.createElement('input');
+
+                chosen.type = 'hidden';
+                chosen.name = 'portcullis_do';
+                chosen.value = action;
+                form.appendChild(chosen);
+            }
+
             form.submit();
         }, function (error) {
-            button.disabled = false;
+            if (button) {
+                button.disabled = false;
+            }
+
             say(creating && error && error.name === 'InvalidStateError' ? 'known' : 'cancelled');
         });
+    }
+
+    if (confirming) {
+        form.addEventListener('submit', function (event) {
+            var submitter = event.submitter;
+
+            // A typed code, or an action that needs no confirmation, goes as it is.
+            if (!submitter || submitter.hasAttribute('formnovalidate') || (code && code.value.trim() !== '')) {
+                return;
+            }
+
+            event.preventDefault();
+            action = submitter.value;
+            ask();
+        });
+
+        return;
     }
 
     button.hidden = false;

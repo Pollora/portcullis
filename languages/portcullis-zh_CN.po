@@ -734,3 +734,6 @@ msgstr "已允许通行密钥，但在安装 WebAuthn 库之前无法使用：co
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr "已允许通行密钥，但浏览器只会向以域名通过 HTTPS 提供的网站提供通行密钥。"
+
+msgid "Leave it empty to confirm with a passkey."
+msgstr "留空即可使用通行密钥确认。"

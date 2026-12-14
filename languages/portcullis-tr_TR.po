@@ -747,3 +747,6 @@ msgstr "Geçiş anahtarlarına izin verildi, ancak WebAuthn kütüphanesi kurula
 
 msgid "Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name."
 msgstr "Geçiş anahtarlarına izin verildi, ancak tarayıcılar bunları yalnızca bir alan adı altında HTTPS ile sunulan sitelere önerir."
+
+msgid "Leave it empty to confirm with a passkey."
+msgstr "Geçiş anahtarıyla onaylamak için boş bırakın."

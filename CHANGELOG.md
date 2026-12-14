@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- A passkey can confirm a change on the account security screen, in place of
+  a code: with the code field left empty, the browser asks for one. The answer
+  only counts for that session and that screen, and as an attempt.
+
 ## [2.5.0] - 2026-12-14
 
 ### Added
