@@ -783,3 +783,15 @@ msgstr "以下账户仅使用通行密钥登录，但此处无法使用通行密
 msgid "%1$s and %2$d more"
 msgid_plural "%1$s and %2$d more"
 msgstr[0] "%1$s 等另外 %2$d 个"
+
+msgid "They sign you in if you lose your passkey. Each one works once. They will not be shown again."
+msgstr "如果通行密钥丢失,可用它们登录。每个代码只能使用一次,且不会再次显示。"
+
+msgid "The passkey could not be added. Try again."
+msgstr "无法添加通行密钥。请重试。"
+
+msgid "The passkey could not be added. Type your password and try again."
+msgstr "无法添加通行密钥。请输入您的密码后重试。"
+
+msgid "Choose another method"
+msgstr "选择其他方式"

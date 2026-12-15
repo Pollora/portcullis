@@ -797,3 +797,15 @@ msgid "%1$s and %2$d more"
 msgid_plural "%1$s and %2$d more"
 msgstr[0] "%1$s ve %2$d hesap daha"
 msgstr[1] "%1$s ve %2$d hesap daha"
+
+msgid "They sign you in if you lose your passkey. Each one works once. They will not be shown again."
+msgstr "Geçiş anahtarınızı kaybederseniz giriş yapmanızı sağlarlar. Her biri bir kez çalışır. Bir daha gösterilmeyecekler."
+
+msgid "The passkey could not be added. Try again."
+msgstr "Geçiş anahtarı eklenemedi. Tekrar deneyin."
+
+msgid "The passkey could not be added. Type your password and try again."
+msgstr "Geçiş anahtarı eklenemedi. Parolanızı yazıp tekrar deneyin."
+
+msgid "Choose another method"
+msgstr "Başka bir yöntem seçin"

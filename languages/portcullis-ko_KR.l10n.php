@@ -263,5 +263,9 @@ return [
         'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => '패스키를 끌 수 없습니다. 다음 계정은 패스키만으로 로그인합니다: %s. 각 계정이 먼저 인증 앱을 설정하거나, 관리자가 wp portcullis 2fa reset <login>을 실행할 수 있습니다.',
         'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => '다음 계정은 패스키만으로 로그인하지만, 여기서는 패스키를 사용할 수 없습니다: %s. 사용할 수 있을 때까지 복구 코드가 유일한 로그인 수단입니다.',
         '%1$s and %2$d more' => '%1$s 외 %2$d개',
+        'They sign you in if you lose your passkey. Each one works once. They will not be shown again.' => '패스키를 분실한 경우 이 코드로 로그인할 수 있습니다. 각 코드는 한 번만 사용할 수 있으며, 다시 표시되지 않습니다.',
+        'The passkey could not be added. Try again.' => '패스키를 추가하지 못했습니다. 다시 시도하세요.',
+        'The passkey could not be added. Type your password and try again.' => '패스키를 추가하지 못했습니다. 비밀번호를 입력한 뒤 다시 시도하세요.',
+        'Choose another method' => '다른 방법 선택',
     ],
 ];

@@ -354,6 +354,12 @@ msgstr ""
 msgid "Weaker protection: whoever can read your mailbox can sign in."
 msgstr ""
 
+msgid "Use a passkey"
+msgstr ""
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
+msgstr ""
+
 msgid "Use %s instead"
 msgstr ""
 
@@ -406,6 +412,9 @@ msgid "They sign you in when %s is not at hand. Each one works once. They will n
 msgstr ""
 
 msgid "They sign you in when an email does not arrive. Each one works once. They will not be shown again."
+msgstr ""
+
+msgid "They sign you in if you lose your passkey. Each one works once. They will not be shown again."
 msgstr ""
 
 msgid "They sign you in if you lose your phone. Each one works once. They will not be shown again."
@@ -483,9 +492,6 @@ msgstr ""
 msgid "Open your authenticator app and copy the code shown for “%s”."
 msgstr ""
 
-msgid "Use a passkey"
-msgstr ""
-
 msgid "Confirm with a passkey of your account, or type one of the recovery codes you saved. Each code works once."
 msgstr ""
 
@@ -551,6 +557,15 @@ msgstr ""
 msgid "Two-factor authentication cannot be set up on this site: its encryption key is missing. Contact an administrator."
 msgstr ""
 
+msgid "Passkey"
+msgstr ""
+
+msgid "The passkey could not be added. Try again."
+msgstr ""
+
+msgid "Choose another method"
+msgstr ""
+
 msgid "Manage my second factor"
 msgstr ""
 
@@ -566,7 +581,7 @@ msgstr ""
 msgid "Set it up"
 msgstr ""
 
-msgid "Passkey"
+msgid "The passkey could not be added. Type your password and try again."
 msgstr ""
 
 msgid "The passkey was added. You can use it at your next sign-in."
@@ -594,9 +609,6 @@ msgid "Remove %s"
 msgstr ""
 
 msgid "Passkeys"
-msgstr ""
-
-msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
 msgstr ""
 
 msgid "Every browser will be asked for a code again."

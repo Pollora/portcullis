@@ -411,6 +411,13 @@ forgets the trusted browsers and emails the owner. The person is always
 verified by the authenticator, each challenge is kept on the server and answers
 once, and the origin and domain of every answer are checked.
 
+A passkey can also be the first second factor of an account: **Use a passkey**
+is offered next to the authenticator app in the setup at sign-in, and on the
+account security screen after the password. Ten recovery codes come with it,
+for when the passkey is lost: as with an app, they are shown before the sign-on
+opens a session, and the other sessions end. The account then signs in with its
+passkeys alone (see below).
+
 At sign-in, the code screen then offers a button to use one of them, next to the
 code field. A passkey answer counts against the same limit as wrong codes, and
 a key whose signature counter goes back (a sign that it was copied) is refused.

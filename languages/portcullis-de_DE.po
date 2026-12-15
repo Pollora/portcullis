@@ -797,3 +797,15 @@ msgid "%1$s and %2$d more"
 msgid_plural "%1$s and %2$d more"
 msgstr[0] "%1$s und %2$d weiteres"
 msgstr[1] "%1$s und %2$d weitere"
+
+msgid "They sign you in if you lose your passkey. Each one works once. They will not be shown again."
+msgstr "Damit melden Sie sich an, wenn Sie Ihren Passkey verlieren. Jeder Code funktioniert nur einmal. Sie werden nicht erneut angezeigt."
+
+msgid "The passkey could not be added. Try again."
+msgstr "Der Passkey konnte nicht hinzugefügt werden. Versuchen Sie es erneut."
+
+msgid "The passkey could not be added. Type your password and try again."
+msgstr "Der Passkey konnte nicht hinzugefügt werden. Geben Sie Ihr Passwort ein und versuchen Sie es erneut."
+
+msgid "Choose another method"
+msgstr "Andere Methode wählen"

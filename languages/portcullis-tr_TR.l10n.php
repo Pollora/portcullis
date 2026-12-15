@@ -263,5 +263,9 @@ return [
         'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => 'Geçiş anahtarları kapatılamaz: bu hesaplar yalnızca geçiş anahtarlarıyla giriş yapıyor: %s. Her biri önce bir kimlik doğrulama uygulaması kurabilir veya bir yönetici wp portcullis 2fa reset <login> komutunu çalıştırabilir.',
         'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => 'Bu hesaplar yalnızca geçiş anahtarlarıyla giriş yapıyor ve geçiş anahtarları burada kullanılamıyor: %s. Kullanılabilene kadar tek giriş yolları bir kurtarma kodu.',
         '%1$s and %2$d more' => '%1$s ve %2$d hesap daha'."\0".'%1$s ve %2$d hesap daha',
+        'They sign you in if you lose your passkey. Each one works once. They will not be shown again.' => 'Geçiş anahtarınızı kaybederseniz giriş yapmanızı sağlarlar. Her biri bir kez çalışır. Bir daha gösterilmeyecekler.',
+        'The passkey could not be added. Try again.' => 'Geçiş anahtarı eklenemedi. Tekrar deneyin.',
+        'The passkey could not be added. Type your password and try again.' => 'Geçiş anahtarı eklenemedi. Parolanızı yazıp tekrar deneyin.',
+        'Choose another method' => 'Başka bir yöntem seçin',
     ],
 ];

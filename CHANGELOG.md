@@ -4,6 +4,11 @@
 
 ### Added
 
+- A passkey as the first second factor: the setup at sign-in and the account
+  security screen offer **Use a passkey** next to the authenticator app. The
+  challenge is issued after the password on the security screen, and to the
+  pending sign-on at sign-in. Ten recovery codes come with it, shown before the
+  sign-on opens a session, and the other sessions end.
 - Accounts protected by passkeys alone: **Keep only my passkeys** on the
   account security screen removes the method that gives codes, keeps the
   passkeys and makes recovery codes when none is left. Such an account is

@@ -8,6 +8,7 @@ use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
 use Pollora\Portcullis\Application\Service\EnrolEmail;
+use Pollora\Portcullis\Application\Service\EnrolFirstPasskey;
 use Pollora\Portcullis\Application\Service\EnrolMethod;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
@@ -62,6 +63,7 @@ final class SecondFactorScreen
         private readonly ?SignInWithPasskey $passkeys = null,
         private readonly ?PasskeyRelyingPartyPort $relyingParty = null,
         private readonly ?AccountFactors $standing = null,
+        private readonly ?EnrolFirstPasskey $firstPasskey = null,
     ) {}
 
     public function register(): void
@@ -351,6 +353,12 @@ final class SecondFactorScreen
             $this->enrolWithMethod($user, $login, $token, $hidden, $step, $offered[$id]);
         }
 
+        $party = $this->firstPasskeyParty();
+
+        if ($party instanceof PasskeyRelyingParty && in_array($asked, ['passkey_start', 'passkey_confirm'], true)) {
+            $this->enrolWithPasskey($user, $login, $token, $hidden, $asked, $party);
+        }
+
         if ($asked === 'confirm') {
             $code = $_POST['portcullis_code'] ?? null;
             $codes = $this->enrol->confirm($user->ID, is_string($code) ? trim(wp_unslash($code)) : '', $token);
@@ -374,7 +382,69 @@ final class SecondFactorScreen
             }
         }
 
-        $this->draw($this->enrolment->intro($this->url(), $hidden, $postponable ? $this->requirement->daysLeft($user->ID) : null, $this->requirement->offersEmail(), array_map(static fn (SecondFactorMethod $method): string => $method->label(), $offered)), $errors, $login);
+        $this->draw($this->enrolment->intro($this->url(), $hidden, $postponable ? $this->requirement->daysLeft($user->ID) : null, $this->requirement->offersEmail(), array_map(static fn (SecondFactorMethod $method): string => $method->label(), $offered), $party instanceof PasskeyRelyingParty), $errors, $login);
+    }
+
+    /**
+     * Where a first passkey can be set up: the site allows passkeys, the
+     * library is there, and browsers accept this address.
+     */
+    private function firstPasskeyParty(): ?PasskeyRelyingParty
+    {
+        if (! $this->firstPasskey instanceof EnrolFirstPasskey || ! $this->requirement->offersPasskeys() || ! $this->firstPasskey->isAvailable()) {
+            return null;
+        }
+
+        return $this->relyingParty?->relyingParty();
+    }
+
+    /**
+     * Sets a passkey up as the second factor: the challenge belongs to this
+     * sign-on and answers once. Its recovery codes are shown before any session.
+     */
+    private function enrolWithPasskey(WP_User $user, PendingLogin $login, string $token, string $hidden, string $asked, PasskeyRelyingParty $party): never
+    {
+        $errors = new WP_Error;
+
+        if ($asked === 'passkey_confirm') {
+            // Slashed by WordPress, like every posted value.
+            $answer = $_POST['portcullis_passkey'] ?? null;
+            $name = $_POST['portcullis_passkey_name'] ?? null;
+            $codes = $this->firstPasskey?->confirm(
+                $user->ID,
+                is_string($answer) ? wp_unslash($answer) : '',
+                $token,
+                $party,
+                is_string($name) ? wp_unslash($name) : '',
+                __('Passkey', 'portcullis'),
+            );
+
+            if ($codes !== null) {
+                // Sessions opened with the password alone end here.
+                WP_Session_Tokens::get_instance($user->ID)->destroy_all();
+                $this->pending->markEnrolled($token, $login);
+                $this->draw($this->enrolment->codes($this->url(), $hidden, $codes, null, false, null, true), $errors, $login);
+            }
+
+            $errors->add('portcullis_rejected', __('The passkey could not be added. Try again.', 'portcullis'));
+        }
+
+        $options = $this->firstPasskey?->options(
+            $user->ID,
+            $token,
+            $party,
+            $this->siteName(),
+            $user->user_login,
+            $user->display_name !== '' ? $user->display_name : $user->user_login,
+        );
+
+        // A second factor was set up meanwhile: the sign-on starts again, and asks for it.
+        if ($options === null) {
+            $this->session->restart();
+        }
+
+        $this->draw($this->enrolment->passkey($this->url(), $hidden, $options)
+            .'<p id="nav"><a href="'.esc_url($this->url()).'">'.esc_html__('Choose another method', 'portcullis').'</a></p>', $errors, $login);
     }
 
     private function enrolWithMethod(WP_User $user, PendingLogin $login, string $token, string $hidden, string $step, SecondFactorMethod $method): never

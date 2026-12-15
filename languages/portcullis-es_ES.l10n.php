@@ -263,5 +263,9 @@ return [
         'Passkeys cannot be turned off: these accounts sign in with passkeys alone: %s. Each of them can set up an authenticator app first, or an administrator can run wp portcullis 2fa reset <login>.' => 'No se pueden desactivar las llaves de acceso: estas cuentas inician sesión solo con llaves de acceso: %s. Cada una puede configurar antes una aplicación de autenticación, o un administrador puede ejecutar wp portcullis 2fa reset <login>.',
         'These accounts sign in with passkeys alone, and passkeys cannot be used here: %s. Until they can, a recovery code is the only way in for them.' => 'Estas cuentas inician sesión solo con llaves de acceso, y las llaves de acceso no se pueden usar aquí: %s. Mientras tanto, un código de recuperación es su única forma de entrar.',
         '%1$s and %2$d more' => '%1$s y %2$d más'."\0".'%1$s y %2$d más',
+        'They sign you in if you lose your passkey. Each one works once. They will not be shown again.' => 'Te permiten iniciar sesión si pierdes tu llave de acceso. Cada uno sirve una sola vez. No se volverán a mostrar.',
+        'The passkey could not be added. Try again.' => 'No se ha podido añadir la llave de acceso. Inténtalo de nuevo.',
+        'The passkey could not be added. Type your password and try again.' => 'No se ha podido añadir la llave de acceso. Escribe tu contraseña e inténtalo de nuevo.',
+        'Choose another method' => 'Elegir otro método',
     ],
 ];
