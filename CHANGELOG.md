@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-15
+
 ### Fixed
 
 - A visitor asking for `/wp-admin/` (or `/wp-admin`) with pretty permalinks on is
