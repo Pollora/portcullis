@@ -103,8 +103,31 @@ final class StockAliasRouter
             return;
         }
 
-        wp_safe_redirect(admin_url());
+        $target = admin_url();
+
+        if ($this->isRequestedPath($target)) {
+            // The admin screen itself, refused to a visitor and answered with the
+            // theme's 404: redirecting to it would only ask for it again, forever.
+            return;
+        }
+
+        wp_safe_redirect($target);
         exit;
+    }
+
+    /**
+     * Whether the request already is at the path of a URL, trailing slash aside.
+     *
+     * `/wp-admin` and `/wp-admin/` are one and the same place to a visitor, and the
+     * same refusal answers both.
+     */
+    private function isRequestedPath(string $url): bool
+    {
+        $wanted = parse_url($url, PHP_URL_PATH);
+        $asked = parse_url($this->context->requestUri(), PHP_URL_PATH);
+
+        return is_string($wanted) && is_string($asked)
+            && rtrim($wanted, '/') === rtrim($asked, '/');
     }
 
     /**

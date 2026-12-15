@@ -39,6 +39,17 @@ describe('StockAliasRouter', function (): void {
         expect(fn () => $router->route())->toThrow(ResponseSent::class, 'redirect:https://example.test/wp/wp-admin');
     })->with(['/wp-admin', '/dashboard', '/admin', '/wp/dashboard', '/wp/admin']);
 
+    it('does not send the admin screen back to itself when it is the one refused', function (string $path): void {
+        Wp::$is404 = true;
+        Wp::$site = 'https://example.test';
+        $GLOBALS['wp_rewrite'] = new WP_Rewrite(true);
+
+        (new StockAliasRouter(new ClassifyStockAlias, new FakeRequestContext(uri: $path), new WordPressHookRegistrar))->route();
+
+        // Returning is the point: the redirect would have thrown, and, in a real request, looped.
+        expect(Wp::$statuses)->toBe([]);
+    })->with(['/wp-admin', '/wp-admin/', '/wp-admin?x=1']);
+
     it('leaves a 404 alone unless core would have redirected it', function (?WP_Rewrite $rewrite, bool $is404): void {
         Wp::$is404 = $is404;
 
