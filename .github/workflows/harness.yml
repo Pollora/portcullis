@@ -15,5 +15,8 @@ permissions: {}
 jobs:
   harness:
     uses: Pollora/harness/.github/workflows/php-package.yml@v0.1.53
+    with:
+      # The whole mutation pass of a push to main takes about half an hour, the default limit.
+      quality-timeout-minutes: 60
     permissions:
       contents: read
