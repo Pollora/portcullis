@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- A visitor asking for `/wp-admin/` (or `/wp-admin`) with pretty permalinks on is
+  answered with the 404 again, where the request looped on itself: the redirect
+  that turns the `wp-admin` alias into the admin address sent it to the very
+  path being refused.
+
 ## [2.6.0] - 2026-12-15
 
 ### Added
