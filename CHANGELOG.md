@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-15
+
 ### Added
 
 - A passkey as the first second factor: the setup at sign-in and the account
