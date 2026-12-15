@@ -41,3 +41,17 @@ it('writes binary values in base64url and reads them back', function (): void {
 it('reads nothing from what is not base64url', function (string $encoded): void {
     expect(Passkey::decode($encoded))->toBeNull();
 })->with(['padding' => ['YQ=='], 'standard alphabet' => ['+/8A'], 'one character too many' => ['YWJjZ'], 'a line break' => ["YQ\n"]]);
+
+it('keeps what it was told about being discoverable when it proves the account', function (?bool $discoverable): void {
+    $key = new Passkey('id', 'key', 1, 'example.com', 'Key', 10, null, [], '', $discoverable);
+
+    expect($key->usedAt(2, 99)->discoverable)->toBe($discoverable);
+})->with([[true], [false], [null]]);
+
+it('may open an account alone unless its authenticator said it cannot', function (?bool $discoverable, bool $alone): void {
+    expect((new Passkey('id', 'key', 0, 'example.com', 'Key', 1, null, [], '', $discoverable))->mayOpenAlone())->toBe($alone);
+})->with([
+    'kept by the authenticator' => [true, true],
+    'never told' => [null, true],
+    'not kept' => [false, false],
+]);

@@ -138,3 +138,13 @@ it('removes one key of the account, given as the screen shows it', function (): 
         ->and($enrol->remove(7, ''))->toBeFalse()
         ->and(array_map(static fn (Passkey $key): string => $key->name, $enrol->keys(7)))->toBe(['Two']);
 });
+
+it('keeps what the authenticator said about holding the key itself', function (?bool $discoverable): void {
+    $created = new Passkey('credential', 'cose', 3, 'ignored.example', 'ignored', 5, 9, [], '', $discoverable);
+    $enrol = ($this->enrolWith)(new ScriptedPasskeyVerifier($created));
+    $enrol->options(7, 'session', $this->party, 'Site', 'ada', 'Ada');
+
+    $enrol->confirm(7, '{}', 'session', $this->party, 'Key', 'Passkey');
+
+    expect($enrol->keys(7)[0]->discoverable)->toBe($discoverable);
+})->with([[true], [false], [null]]);

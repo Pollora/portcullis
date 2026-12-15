@@ -123,6 +123,41 @@ function passkeyStoreContract(string $dataset): void
             ->and($store->passkeyChallenge($user))->toBeNull();
     })->with($dataset);
 
+    it('finds the account a handle belongs to, and none other', function (Closure $make): void {
+        [$store, $user, $other] = $make();
+        $handle = $store->passkeyUserHandle($user);
+        $otherHandle = $store->passkeyUserHandle($other);
+
+        expect($store->userIdForHandle($handle))->toBe($user)
+            ->and($store->userIdForHandle($otherHandle))->toBe($other)
+            ->and($store->userIdForHandle(random_bytes(32)))->toBeNull()
+            ->and($store->userIdForHandle(''))->toBeNull()
+            ->and($store->userIdForHandle(substr($handle, 0, 31)))->toBeNull()
+            ->and($store->userIdForHandle($handle.'x'))->toBeNull();
+    })->with($dataset);
+
+    it('forgets the handle with the rest', function (Closure $make): void {
+        [$store, $user] = $make();
+        $handle = $store->passkeyUserHandle($user);
+
+        $store->forget($user);
+
+        expect($store->userIdForHandle($handle))->toBeNull();
+    })->with($dataset);
+
+    it('remembers whether a key can be offered alone, and what it was never told', function (Closure $make): void {
+        [$store, $user] = $make();
+        $with = static fn (string $id, ?bool $discoverable): Passkey => new Passkey($id, 'cose', 0, 'example.com', 'Key', 1, null, [], '', $discoverable);
+
+        $store->addPasskey($user, $with('yes', true));
+        $store->addPasskey($user, $with('no', false));
+        $store->addPasskey($user, $with('unknown', null));
+
+        expect(array_map(static fn (Passkey $stored): ?bool => $stored->discoverable, $store->passkeys($user)))->toBe([true, false, null])
+            ->and($store->replacePasskey($user, $with('no', false), $with('no', false)->usedAt(1, 5)))->toBeTrue()
+            ->and($store->passkeys($user)[1]->discoverable)->toBeFalse();
+    })->with($dataset);
+
     it('forgets the challenge with the rest', function (Closure $make): void {
         [$store, $user] = $make();
         $store->savePasskeyChallenge($user, 'pending');

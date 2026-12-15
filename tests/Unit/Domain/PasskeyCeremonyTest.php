@@ -24,6 +24,7 @@ it('asks to create a verified, discoverable key, unlike those of the account her
         'excludeCredentials' => [['type' => 'public-key', 'id' => 'AQ', 'transports' => ['usb']], ['type' => 'public-key', 'id' => 'Aw']],
         'authenticatorSelection' => ['residentKey' => 'preferred', 'userVerification' => 'required'],
         'attestation' => 'none',
+        'extensions' => ['credProps' => true],
     ]);
 });
 
@@ -45,5 +46,20 @@ it('reads which key an answer comes from', function (string $answer, ?string $id
     'empty' => ['{"rawId":""}', null],
     'not base64url' => ['{"rawId":"A+"}', null],
     'not text' => ['{"rawId":1}', null],
+    'not JSON' => ['nope', null],
+]);
+
+it('reads whether the authenticator keeps the key itself', function (string $answer, ?bool $discoverable): void {
+    expect(PasskeyCeremony::discoverableOf($answer))->toBe($discoverable);
+})->with([
+    'kept' => ['{"clientExtensionResults":{"credProps":{"rk":true}}}', true],
+    'not kept' => ['{"clientExtensionResults":{"credProps":{"rk":false}}}', false],
+    'no property' => ['{"clientExtensionResults":{"credProps":{}}}', null],
+    'no extension' => ['{"clientExtensionResults":{}}', null],
+    'no results' => ['{"id":"a"}', null],
+    'not a boolean' => ['{"clientExtensionResults":{"credProps":{"rk":"true"}}}', null],
+    'results of another shape' => ['{"clientExtensionResults":"x"}', null],
+    'properties of another shape' => ['{"clientExtensionResults":{"credProps":"x"}}', null],
+    'not an answer' => ['[]', null],
     'not JSON' => ['nope', null],
 ]);

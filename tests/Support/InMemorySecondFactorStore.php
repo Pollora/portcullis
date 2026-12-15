@@ -7,13 +7,14 @@ namespace Pollora\Portcullis\Tests\Support;
 use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Port\Out\CodeMethodStorePort;
 use Pollora\Portcullis\Port\Out\EmailSendLockPort;
+use Pollora\Portcullis\Port\Out\PasskeyDirectoryPort;
 use Pollora\Portcullis\Port\Out\PasskeyStorePort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 
 /**
  * Reference implementation of the second factor store.
  */
-final class InMemorySecondFactorStore implements CodeMethodStorePort, EmailSendLockPort, PasskeyStorePort, SecondFactorStorePort
+final class InMemorySecondFactorStore implements CodeMethodStorePort, EmailSendLockPort, PasskeyDirectoryPort, PasskeyStorePort, SecondFactorStorePort
 {
     /** @var array<int, array{string, int}> */
     private array $totp = [];
@@ -249,6 +250,13 @@ final class InMemorySecondFactorStore implements CodeMethodStorePort, EmailSendL
     public function passkeyUserHandle(int $userId): string
     {
         return $this->handles[$userId] ??= random_bytes(32);
+    }
+
+    public function userIdForHandle(string $handle): ?int
+    {
+        $owners = array_keys(array_filter($this->handles, static fn (string $known): bool => hash_equals($known, $handle)));
+
+        return count($owners) === 1 ? $owners[0] : null;
     }
 
     public function addPasskey(int $userId, Passkey $passkey): bool

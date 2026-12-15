@@ -76,6 +76,7 @@ final class LibraryPasskeyVerifier implements PasskeyVerifierPort
             null,
             array_values(array_filter($record->transports, is_string(...))),
             $record->aaguid->toRfc4122(),
+            PasskeyCeremony::discoverableOf($answer),
         );
     }
 

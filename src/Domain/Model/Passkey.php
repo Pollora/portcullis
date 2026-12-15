@@ -28,6 +28,9 @@ final readonly class Passkey
      * @param  int|null  $usedAt  When it last proved the account, `null` if never.
      * @param  list<string>  $transports  How the browser reaches it (usb, nfc, ble, internal, hybrid).
      * @param  string  $aaguid  Model of the authenticator, as it declared it.
+     * @param  bool|null  $discoverable  Whether the authenticator keeps the key itself, so that it can be offered
+     *                                   without the account being named; `null` when it was never told (keys made
+     *                                   before this was recorded).
      */
     public function __construct(
         public string $id,
@@ -39,6 +42,7 @@ final readonly class Passkey
         public ?int $usedAt = null,
         public array $transports = [],
         public string $aaguid = '',
+        public ?bool $discoverable = null,
     ) {}
 
     /**
@@ -64,11 +68,21 @@ final readonly class Passkey
     }
 
     /**
+     * Whether the key may be offered without naming the account: not when its
+     * authenticator said it does not keep it. A key whose authenticator never
+     * said is given the benefit of the doubt, and the sign-in tells.
+     */
+    public function mayOpenAlone(): bool
+    {
+        return $this->discoverable !== false;
+    }
+
+    /**
      * The same key after it proved the account.
      */
     public function usedAt(int $counter, int $now): self
     {
-        return new self($this->id, $this->publicKey, $counter, $this->rpId, $this->name, $this->createdAt, $now, $this->transports, $this->aaguid);
+        return new self($this->id, $this->publicKey, $counter, $this->rpId, $this->name, $this->createdAt, $now, $this->transports, $this->aaguid, $this->discoverable);
     }
 
     /**
