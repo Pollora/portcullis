@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- A passkey now remembers whether its authenticator keeps it itself (asked with
+  the `credProps` extension when the passkey is created). Passkeys made before
+  this are left as they are: nothing was recorded, and nothing changes for them.
+  This prepares signing in with a passkey alone.
+
 ## [2.6.1] - 2026-12-15
 
 ### Fixed

@@ -85,6 +85,31 @@ if (! function_exists('update_user_meta')) {
     }
 }
 
+if (! function_exists('get_users')) {
+    /**
+     * The accounts with a row of `meta_key` holding `meta_value`, by ID, as core
+     * answers for `fields => 'ID'`: IDs as strings.
+     *
+     * @param  array<string, mixed>  $args
+     * @return list<string>
+     */
+    function get_users(array $args = []): array
+    {
+        $found = [];
+        $metaKey = is_string($args['meta_key'] ?? null) ? $args['meta_key'] : '';
+
+        foreach (UserMeta::$rows as $userId => $keys) {
+            if (in_array($args['meta_value'] ?? null, $keys[$metaKey] ?? [], true)) {
+                $found[] = (string) $userId;
+            }
+        }
+
+        sort($found, SORT_NUMERIC);
+
+        return array_slice($found, 0, is_int($args['number'] ?? null) ? $args['number'] : null);
+    }
+}
+
 if (! function_exists('delete_user_meta')) {
     function delete_user_meta(int $user_id, string $meta_key, string $meta_value = ''): bool
     {

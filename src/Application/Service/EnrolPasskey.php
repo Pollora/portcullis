@@ -90,6 +90,7 @@ final class EnrolPasskey
             null,
             $created->transports,
             $created->aaguid,
+            $created->discoverable,
         );
 
         if (! $this->passkeys->addPasskey($userId, $kept)) {

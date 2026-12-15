@@ -56,6 +56,7 @@ final readonly class PasskeyCeremony
             'excludeCredentials' => $this->descriptors($existing),
             'authenticatorSelection' => ['residentKey' => 'preferred', 'userVerification' => 'required'],
             'attestation' => 'none',
+            'extensions' => ['credProps' => true],
         ];
     }
 
@@ -87,6 +88,23 @@ final readonly class PasskeyCeremony
         $bytes = is_string($id) ? Passkey::decode($id) : null;
 
         return $bytes === '' ? null : $bytes;
+    }
+
+    /**
+     * Whether the authenticator said it keeps the key itself (`credProps.rk`),
+     * `null` when it said nothing.
+     *
+     * Only what the browser reports: it tells how the key may be offered, never
+     * whether the key may be trusted.
+     */
+    public static function discoverableOf(string $answer): ?bool
+    {
+        $decoded = json_decode($answer, true);
+        $results = is_array($decoded) ? ($decoded['clientExtensionResults'] ?? null) : null;
+        $properties = is_array($results) ? ($results['credProps'] ?? null) : null;
+        $resident = is_array($properties) ? ($properties['rk'] ?? null) : null;
+
+        return is_bool($resident) ? $resident : null;
     }
 
     /**

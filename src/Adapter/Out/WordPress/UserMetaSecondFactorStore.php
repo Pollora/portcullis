@@ -7,6 +7,7 @@ namespace Pollora\Portcullis\Adapter\Out\WordPress;
 use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Port\Out\CodeMethodStorePort;
 use Pollora\Portcullis\Port\Out\EmailSendLockPort;
+use Pollora\Portcullis\Port\Out\PasskeyDirectoryPort;
 use Pollora\Portcullis\Port\Out\PasskeyStorePort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use wpdb;
@@ -19,7 +20,7 @@ use wpdb;
  * holds the expected value: the update carries the previous value in its WHERE
  * clause, and a deletion reports whether it removed anything.
  */
-final class UserMetaSecondFactorStore implements CodeMethodStorePort, EmailSendLockPort, PasskeyStorePort, SecondFactorStorePort
+final class UserMetaSecondFactorStore implements CodeMethodStorePort, EmailSendLockPort, PasskeyDirectoryPort, PasskeyStorePort, SecondFactorStorePort
 {
     public const string SECRET = '_portcullis_totp_secret';
 
@@ -354,6 +355,24 @@ final class UserMetaSecondFactorStore implements CodeMethodStorePort, EmailSendL
         return $this->firstPasskeyUserHandle($userId) ?? throw StorageException::query('The passkey handle of the account could not be saved.');
     }
 
+    public function userIdForHandle(string $handle): ?int
+    {
+        if (strlen($handle) !== 32) {
+            return null;
+        }
+
+        // Two rows for one handle would be a collision of 256 random bits: refused, not chosen between.
+        $found = get_users([
+            'meta_key' => self::PASSKEY_USER,
+            'meta_value' => Passkey::encode($handle),
+            'number' => 2,
+            'fields' => 'ID',
+            'blog_id' => 0,
+        ]);
+
+        return count($found) === 1 && is_numeric($found[0]) ? (int) $found[0] : null;
+    }
+
     public function addPasskey(int $userId, Passkey $passkey): bool
     {
         if (array_key_exists(Passkey::encode($passkey->id), $this->passkeyRows($userId))) {
@@ -416,7 +435,7 @@ final class UserMetaSecondFactorStore implements CodeMethodStorePort, EmailSendL
             'used' => $passkey->usedAt,
             'transports' => $passkey->transports,
             'aaguid' => $passkey->aaguid,
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        ] + ($passkey->discoverable === null ? [] : ['discoverable' => $passkey->discoverable]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -450,6 +469,7 @@ final class UserMetaSecondFactorStore implements CodeMethodStorePort, EmailSendL
             is_int($row['used'] ?? null) ? $row['used'] : null,
             array_values(array_filter($transports, is_string(...))),
             is_string($row['aaguid'] ?? null) ? $row['aaguid'] : '',
+            is_bool($row['discoverable'] ?? null) ? $row['discoverable'] : null,
         );
     }
 
