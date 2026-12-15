@@ -13,6 +13,7 @@ if (is_string(getenv('PORTCULLIS_WP_LOAD')) && getenv('PORTCULLIS_WP_LOAD') !== 
 require_once __DIR__.'/../../Support/cookie-fakes.php';
 
 beforeEach(function (): void {
+    Login::$ssl = false;
     Cookies::$sent = [];
     $this->cookie = new CookiePasskeyLoginToken;
 });
@@ -26,7 +27,7 @@ it('keeps the token where no script and no other site can use it', function (boo
 
     $this->cookie->give('token', 1234);
 
-    expect(Cookies::$sent)->toBe([['portcullis_passkey_login', 'token', [
+    expect(Cookies::$sent)->toBe([[($secure ? '__Host-' : '').'portcullis_passkey_login', 'token', [
         'expires' => 1234, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Strict',
     ]]]);
 })->with(['https' => [true], 'http' => [false]]);
@@ -41,6 +42,7 @@ it('forgets the token with an empty cookie that already expired', function (): v
 
 it('reads the token the browser sends back, if it is one', function (mixed $sent, ?string $token): void {
     $_COOKIE['portcullis_passkey_login'] = $sent;
+    Login::$ssl = false;
 
     expect($this->cookie->token())->toBe($token);
 })->with([
@@ -51,6 +53,19 @@ it('reads the token the browser sends back, if it is one', function (mixed $sent
     'with a line break' => [str_repeat('a', 64)."\n", null],
     'not text' => [['a'], null],
 ]);
+
+it('over HTTPS, reads and gives only the cookie only this host can set', function (): void {
+    Login::$ssl = true;
+    $_COOKIE['portcullis_passkey_login'] = str_repeat('a', 64);
+
+    expect($this->cookie->token())->toBeNull();
+
+    $_COOKIE['__Host-portcullis_passkey_login'] = str_repeat('b', 64);
+
+    expect($this->cookie->token())->toBe(str_repeat('b', 64));
+
+    Login::$ssl = false;
+});
 
 it('reads nothing when the browser sends nothing', function (): void {
     unset($_COOKIE['portcullis_passkey_login']);

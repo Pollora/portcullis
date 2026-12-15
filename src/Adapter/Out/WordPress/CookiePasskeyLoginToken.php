@@ -15,7 +15,7 @@ final class CookiePasskeyLoginToken implements PasskeyLoginTokenPort
 
     public function token(): ?string
     {
-        $token = $_COOKIE[self::NAME] ?? null;
+        $token = $_COOKIE[$this->name()] ?? null;
 
         return is_string($token) && preg_match('/^[0-9a-f]{64}$/D', $token) === 1 ? $token : null;
     }
@@ -30,9 +30,19 @@ final class CookiePasskeyLoginToken implements PasskeyLoginTokenPort
         $this->send('', 1);
     }
 
+    /**
+     * Over HTTPS the name carries `__Host-`, with which a browser takes the
+     * cookie only when this very host set it: a page of a sibling subdomain
+     * cannot plant a token of its own.
+     */
+    private function name(): string
+    {
+        return (is_ssl() ? '__Host-' : '').self::NAME;
+    }
+
     private function send(string $value, int $expiresAt): void
     {
-        setcookie(self::NAME, $value, [
+        setcookie($this->name(), $value, [
             'expires' => $expiresAt,
             'path' => '/',
             'secure' => is_ssl(),

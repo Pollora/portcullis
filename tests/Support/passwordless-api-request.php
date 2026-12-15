@@ -33,6 +33,8 @@ require __DIR__.'/login-fakes.php';
 
 $_ENV['PORTCULLIS_2FA'] = 'true';
 $_POST[PasswordlessLogin::FIELD] = '{}';
+$_SERVER['REQUEST_METHOD'] = 'POST';
+$GLOBALS['pagenow'] = 'wp-login.php';
 $secret = str_repeat('s', 40);
 $clock = new FrozenClock(1_000_000);
 $factors = new InMemorySecondFactorStore;

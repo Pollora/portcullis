@@ -82,6 +82,8 @@ beforeEach(function (): void {
     $this->post = function (string $answer): void {
         $_POST[PasswordlessLogin::FIELD] = addslashes($answer);
     };
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $GLOBALS['pagenow'] = 'wp-login.php';
     $this->attempt = fn (): mixed => apply_filters('authenticate', null, '', '');
 });
 
@@ -89,6 +91,7 @@ afterEach(function (): void {
     unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_METHODS']);
     $_REQUEST = $_POST = $_GET = [];
     Login::$ajax = false;
+    unset($_SERVER['REQUEST_METHOD'], $GLOBALS['pagenow']);
 });
 
 it('signs the account in, with no login and no password, and marks the session as opened after a second factor', function (): void {
@@ -133,6 +136,28 @@ it('does not read an answer the site did not allow, or one that cannot be answer
     expect(($this->attempt)())->toBeNull()
         ->and($this->token->cookie)->not->toBeNull();
 })->with(['switched off', 'ajax']);
+
+it('does not read an answer posted to a page that is not the login form, or fetched', function (string $page, string $method): void {
+    ($this->ask)();
+    ($this->post)('{}');
+    $GLOBALS['pagenow'] = $page;
+    $_SERVER['REQUEST_METHOD'] = $method;
+
+    expect(($this->attempt)())->toBeNull()
+        ->and($this->token->cookie)->not->toBeNull();
+})->with([['index.php', 'POST'], ['wp-login.php', 'GET'], ['', 'POST']]);
+
+it('lets a plugin refuse an account a passkey proved, as it does for a password', function (): void {
+    $challenge = ($this->ask)();
+    ($this->post)($this->authenticator->get($challenge, 'example.com', $this->factors->passkeyUserHandle(7)));
+    add_filter('wp_authenticate_user', static fn (mixed $user, mixed $password): WP_Error => new WP_Error('pending', 'Your account is waiting for approval.'), 10, 2);
+
+    $result = ($this->attempt)();
+
+    expect($result)->toBeInstanceOf(WP_Error::class)
+        ->and($result->get_error_codes())->toBe(['pending'])
+        ->and(Wp::$hooks['attach_session_information'] ?? [])->toBe([]);
+});
 
 it('does not read an answer sent to the XML-RPC or REST API', function (string $constant): void {
     $run = runInSubprocess("define('{$constant}', true); require \$root.'/tests/Support/passwordless-api-request.php';");

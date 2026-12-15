@@ -99,18 +99,29 @@ final class PasswordlessLogin
             return $this->refused();
         }
 
-        SecondFactorSession::vouchFor($account->ID, $this->hooks);
+        // Core runs this filter inside its password checks only, which a passkey never reaches: what
+        // plugins use it for (pending, banned, unverified accounts) must still be able to refuse.
+        $allowed = $this->hooks->applyFilters('wp_authenticate_user', $account, '');
 
-        return $account;
+        if (! $allowed instanceof WP_User) {
+            return $allowed instanceof WP_Error ? $allowed : $this->refused();
+        }
+
+        SecondFactorSession::vouchFor($allowed->ID, $this->hooks);
+
+        return $allowed;
     }
 
     /**
-     * Only the login form, and only where it can be answered: not by a script
-     * of the XML-RPC or REST API.
+     * Only the login form (`wp-login.php`, posted to), and only where it can be
+     * answered: not by a script of the XML-RPC or REST API, nor by another form
+     * that happens to call `wp_authenticate()`.
      */
     private function mayRead(): bool
     {
         return $this->setting->enabled()
+            && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+            && ($GLOBALS['pagenow'] ?? '') === 'wp-login.php'
             && ! (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)
             && ! (defined('REST_REQUEST') && REST_REQUEST)
             && ! wp_doing_ajax();

@@ -12,7 +12,9 @@
   password, when `PORTCULLIS_PASSWORDLESS` is on (off by default, and the
   passkeys of the site on). The account is found by the handle the passkey
   brings, wrong answers are counted like wrong codes and by address, and no
-  second factor is asked after it. There is no button on the login screen yet.
+  second factor is asked after it. Plugins that refuse accounts on
+  `wp_authenticate_user` still can. Only `wp-login.php`, posted to, reads the
+  answer. There is no button on the login screen yet.
 
 ## [2.6.1] - 2026-12-15
 
