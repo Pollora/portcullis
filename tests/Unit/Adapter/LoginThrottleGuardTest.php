@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Pollora\Portcullis\Adapter\In\WordPress\AccountIdentifier;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginThrottleGuard;
+use Pollora\Portcullis\Adapter\In\WordPress\PasswordlessLogin;
 use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalClientAddress;
 use Pollora\Portcullis\Application\Service\CheckLockout;
 use Pollora\Portcullis\Application\Service\ClearAttempts;
@@ -213,6 +214,41 @@ it('does not count or look up an empty form', function (): void {
 
     expect(apply_filters('authenticate', $error, '', ''))->toBe($error)
         ->and($store->calls)->toBe(0);
+});
+
+it('counts and refuses the answers of a passkey, which have neither a login nor a password', function (): void {
+    $store = new ExplodingAttemptStore;
+    throttleGuard(failing: $store);
+    $_POST[PasswordlessLogin::FIELD] = '{}';
+
+    try {
+        apply_filters('authenticate', null, '', '');
+
+        expect($store->calls)->toBeGreaterThan(0);
+    } finally {
+        unset($_POST[PasswordlessLogin::FIELD]);
+    }
+});
+
+it('locks an address out of passkey answers as it does of passwords', function (): void {
+    throttleGuard();
+    $_SERVER['REMOTE_ADDR'] = '198.51.100.10';
+    $_POST[PasswordlessLogin::FIELD] = '{}';
+
+    try {
+        for ($i = 0; $i < 3; $i++) {
+            newRequest();
+            apply_filters('authenticate', new WP_Error('authentication_failed', 'refused'), '', '');
+        }
+
+        newRequest();
+        $refused = apply_filters('authenticate', null, '', '');
+    } finally {
+        unset($_POST[PasswordlessLogin::FIELD]);
+    }
+
+    expect($refused)->toBeInstanceOf(WP_Error::class)
+        ->and(errorOf($refused)->get_error_codes())->toBe([LoginThrottleGuard::ERROR_CODE]);
 });
 
 it('counts a failure with an empty login but a password', function (): void {

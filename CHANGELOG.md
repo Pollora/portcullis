@@ -8,6 +8,11 @@
   the `credProps` extension when the passkey is created). Passkeys made before
   this are left as they are: nothing was recorded, and nothing changes for them.
   This prepares signing in with a passkey alone.
+- The login form accepts the answer of a passkey in place of a login and a
+  password, when `PORTCULLIS_PASSWORDLESS` is on (off by default, and the
+  passkeys of the site on). The account is found by the handle the passkey
+  brings, wrong answers are counted like wrong codes and by address, and no
+  second factor is asked after it. There is no button on the login screen yet.
 
 ## [2.6.1] - 2026-12-15
 

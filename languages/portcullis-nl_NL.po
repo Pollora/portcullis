@@ -736,6 +736,9 @@ msgstr "De passkey kon niet worden gecontroleerd. Probeer het opnieuw."
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "Die passkey kon niet worden geverifieerd. Probeer het opnieuw of typ een code."
 
+msgid "<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password."
+msgstr "<strong>Fout:</strong> die passkey kon niet worden geverifieerd. Probeer het opnieuw of log in met je wachtwoord."
+
 msgid "Allow passkeys"
 msgstr "Passkeys toestaan"
 

@@ -91,6 +91,21 @@ final readonly class PasskeyCeremony
     }
 
     /**
+     * The handle of the account an answer names (`response.userHandle`), `null`
+     * when it names none: authenticators give it back for a key they hold
+     * themselves.
+     */
+    public static function userHandleOf(string $answer): ?string
+    {
+        $decoded = json_decode($answer, true);
+        $response = is_array($decoded) ? ($decoded['response'] ?? null) : null;
+        $handle = is_array($response) ? ($response['userHandle'] ?? null) : null;
+        $bytes = is_string($handle) ? Passkey::decode($handle) : null;
+
+        return $bytes === '' ? null : $bytes;
+    }
+
+    /**
      * Whether the authenticator said it keeps the key itself (`credProps.rk`),
      * `null` when it said nothing.
      *

@@ -736,6 +736,9 @@ msgstr "Der Passkey konnte nicht geprüft werden. Bitte versuchen Sie es erneut.
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "Dieser Passkey konnte nicht bestätigt werden. Versuchen Sie es erneut oder geben Sie einen Code ein."
 
+msgid "<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password."
+msgstr "<strong>Fehler:</strong> Dieser Passkey konnte nicht bestätigt werden. Versuchen Sie es erneut oder melden Sie sich mit Ihrem Passwort an."
+
 msgid "Allow passkeys"
 msgstr "Passkeys erlauben"
 

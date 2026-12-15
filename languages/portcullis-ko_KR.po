@@ -723,6 +723,9 @@ msgstr "패스키를 확인할 수 없습니다. 다시 시도하세요."
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "해당 패스키를 검증할 수 없습니다. 다시 시도하거나 코드를 입력하세요."
 
+msgid "<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password."
+msgstr "<strong>오류:</strong> 해당 패스키를 검증할 수 없습니다. 다시 시도하거나 비밀번호로 로그인하세요."
+
 msgid "Allow passkeys"
 msgstr "패스키 허용"
 

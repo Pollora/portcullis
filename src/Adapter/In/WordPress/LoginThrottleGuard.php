@@ -160,9 +160,10 @@ final class LoginThrottleGuard
     {
         $login = is_string($username) ? $username : '';
 
-        if ($login === '' && (! is_string($password) || $password === '')) {
+        if ($login === '' && (! is_string($password) || $password === '') && ! isset($_POST[PasswordlessLogin::FIELD])) {
             // An empty form: WordPress answers it with its own "empty field"
-            // errors, which are neither counted nor worth a lookup.
+            // errors, which are neither counted nor worth a lookup. A passkey
+            // answer has neither a login nor a password and is not one.
             return $user;
         }
 

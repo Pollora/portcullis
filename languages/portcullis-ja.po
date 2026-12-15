@@ -723,6 +723,9 @@ msgstr "パスキーを確認できませんでした。もう一度お試しく
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "そのパスキーを検証できませんでした。もう一度試すか、コードを入力してください。"
 
+msgid "<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password."
+msgstr "<strong>エラー:</strong> そのパスキーを検証できませんでした。もう一度試すか、パスワードでログインしてください。"
+
 msgid "Allow passkeys"
 msgstr "パスキーを許可"
 

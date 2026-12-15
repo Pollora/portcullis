@@ -483,6 +483,9 @@ msgstr ""
 msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in %s."
 msgstr ""
 
+msgid "<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password."
+msgstr ""
+
 msgid "Enter a recovery code"
 msgstr ""
 
