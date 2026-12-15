@@ -267,5 +267,10 @@ return [
         'The passkey could not be added. Try again.' => 'No se ha podido añadir la llave de acceso. Inténtalo de nuevo.',
         'The passkey could not be added. Type your password and try again.' => 'No se ha podido añadir la llave de acceso. Escribe tu contraseña e inténtalo de nuevo.',
         'Choose another method' => 'Elegir otro método',
+        'Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey.' => 'Su cuenta necesita una segunda comprobación al iniciar sesión. Se tarda unos 2 minutos, con una aplicación de autenticación en su teléfono (Google Authenticator, 1Password, Bitwarden…) o con una llave de acceso.',
+        'Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes.' => 'Añada una segunda comprobación al iniciar sesión con una aplicación de autenticación en su teléfono o con una llave de acceso. Se tarda unos 2 minutos.',
+        'Or type a recovery code' => 'O escriba un código de recuperación',
+        'No passkey was used. Try again, or type a recovery code.' => 'No se usó ninguna llave de acceso. Inténtalo de nuevo o escribe un código de recuperación.',
+        'This browser cannot use passkeys. Type a recovery code instead.' => 'Este navegador no puede usar llaves de acceso. Escribe un código de recuperación en su lugar.',
     ],
 ];

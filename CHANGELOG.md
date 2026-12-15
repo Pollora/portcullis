@@ -12,7 +12,8 @@
 - Accounts protected by passkeys alone: **Keep only my passkeys** on the
   account security screen removes the method that gives codes, keeps the
   passkeys and makes recovery codes when none is left. Such an account is
-  offered its passkeys at sign-in and in the overlay of an expired session;
+  offered its passkeys at sign-in and in the overlay of an expired session,
+  as the main button, with a recovery code as the way out under it;
   removing its last passkey turns two-factor authentication off. New action
   `pollora/portcullis/second_factor_method_removed`.
 - Settings > Secure login refuses to turn passkeys off while accounts sign in

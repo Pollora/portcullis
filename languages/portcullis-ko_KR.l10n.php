@@ -267,5 +267,10 @@ return [
         'The passkey could not be added. Try again.' => '패스키를 추가하지 못했습니다. 다시 시도하세요.',
         'The passkey could not be added. Type your password and try again.' => '패스키를 추가하지 못했습니다. 비밀번호를 입력한 뒤 다시 시도하세요.',
         'Choose another method' => '다른 방법 선택',
+        'Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey.' => '이 계정은 로그인할 때 2차 확인이 필요합니다. 휴대전화의 인증 앱(Google Authenticator, 1Password, Bitwarden 등) 또는 패스키로 약 2분이면 설정할 수 있습니다.',
+        'Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes.' => '휴대전화의 인증 앱 또는 패스키로 로그인 시 2차 확인을 추가하세요. 약 2분이 걸립니다.',
+        'Or type a recovery code' => '또는 복구 코드 입력',
+        'No passkey was used. Try again, or type a recovery code.' => '사용된 패스키가 없습니다. 다시 시도하거나 복구 코드를 입력하세요.',
+        'This browser cannot use passkeys. Type a recovery code instead.' => '이 브라우저는 패스키를 사용할 수 없습니다. 대신 복구 코드를 입력하세요.',
     ],
 ];

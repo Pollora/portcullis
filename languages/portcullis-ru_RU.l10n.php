@@ -267,5 +267,10 @@ return [
         'The passkey could not be added. Try again.' => 'Не удалось добавить ключ доступа. Попробуйте снова.',
         'The passkey could not be added. Type your password and try again.' => 'Не удалось добавить ключ доступа. Введите пароль и попробуйте снова.',
         'Choose another method' => 'Выбрать другой способ',
+        'Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey.' => 'Для вашей учётной записи нужна вторая проверка при входе. Это займёт около 2 минут, понадобится приложение-аутентификатор на телефоне (Google Authenticator, 1Password, Bitwarden…) или ключ доступа.',
+        'Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes.' => 'Добавьте вторую проверку при входе с помощью приложения-аутентификатора на телефоне или ключа доступа. Это займёт около 2 минут.',
+        'Or type a recovery code' => 'Или введите код восстановления',
+        'No passkey was used. Try again, or type a recovery code.' => 'Ключ доступа не был использован. Попробуйте ещё раз или введите код восстановления.',
+        'This browser cannot use passkeys. Type a recovery code instead.' => 'Этот браузер не умеет использовать ключи доступа. Введите код восстановления.',
     ],
 ];

@@ -40,7 +40,10 @@ final class EnrolmentForms
      */
     public function intro(string $action, string $hidden, ?int $daysLeft, bool $email = false, array $methods = [], bool $passkey = false): string
     {
-        $text = __('Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…).', 'portcullis');
+        // Read right above the choice of a passkey, when there is one: it names both ways.
+        $text = $passkey
+            ? __('Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey.', 'portcullis')
+            : __('Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…).', 'portcullis');
 
         if ($daysLeft !== null) {
             /* translators: %d: number of days */

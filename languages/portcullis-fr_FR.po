@@ -809,3 +809,18 @@ msgstr "La clé d’accès n’a pas pu être ajoutée. Saisissez votre mot de p
 
 msgid "Choose another method"
 msgstr "Choisir une autre méthode"
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey."
+msgstr "Votre compte demande une seconde vérification à la connexion. Comptez 2 minutes, avec une application d'authentification sur votre téléphone (Google Authenticator, 1Password, Bitwarden…), ou avec une clé d’accès."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes."
+msgstr "Ajoutez une seconde vérification à la connexion avec une application d'authentification sur votre téléphone, ou avec une clé d’accès. Comptez 2 minutes."
+
+msgid "Or type a recovery code"
+msgstr "Ou saisissez un code de secours"
+
+msgid "No passkey was used. Try again, or type a recovery code."
+msgstr "Aucune clé d’accès n’a été utilisée. Réessayez, ou saisissez un code de secours."
+
+msgid "This browser cannot use passkeys. Type a recovery code instead."
+msgstr "Ce navigateur ne sait pas utiliser les clés d’accès. Saisissez plutôt un code de secours."

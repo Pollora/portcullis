@@ -823,3 +823,18 @@ msgstr "Nie udało się dodać klucza dostępu. Wpisz hasło i spróbuj ponownie
 
 msgid "Choose another method"
 msgstr "Wybierz inną metodę"
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey."
+msgstr "Twoje konto wymaga drugiej weryfikacji przy logowaniu. Zajmie to około 2 minut i wymaga aplikacji uwierzytelniającej w telefonie (Google Authenticator, 1Password, Bitwarden…) albo klucza dostępu."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes."
+msgstr "Dodaj drugą weryfikację przy logowaniu za pomocą aplikacji uwierzytelniającej w telefonie albo klucza dostępu. Zajmie to około 2 minut."
+
+msgid "Or type a recovery code"
+msgstr "Lub wpisz kod odzyskiwania"
+
+msgid "No passkey was used. Try again, or type a recovery code."
+msgstr "Nie użyto żadnego klucza dostępu. Spróbuj ponownie lub wpisz kod odzyskiwania."
+
+msgid "This browser cannot use passkeys. Type a recovery code instead."
+msgstr "Ta przeglądarka nie potrafi używać kluczy dostępu. Wpisz kod odzyskiwania."

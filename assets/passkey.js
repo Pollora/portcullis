@@ -8,6 +8,9 @@
  *
  * A form marked data-ceremony="confirm" has no button of its own: an action sent
  * with its code field empty asks for the passkey first, then posts that action.
+ *
+ * A form marked data-first offers the main way on: its button takes the focus,
+ * or the code field does when the browser cannot use passkeys.
  */
 (function () {
     'use strict';
@@ -24,6 +27,7 @@
     var creating = form.getAttribute('data-ceremony') === 'create';
     var confirming = form.getAttribute('data-ceremony') === 'confirm';
     var code = form.querySelector('input[name="portcullis_code"]');
+    var first = form.hasAttribute('data-first');
     var action = null;
 
     function say(key) {
@@ -36,6 +40,12 @@
 
         if (confirming && code) {
             code.required = true;
+        }
+
+        var typed = document.getElementById('portcullis_code');
+
+        if (first && typed) {
+            typed.focus();
         }
 
         return;
@@ -183,4 +193,8 @@
 
     button.hidden = false;
     button.addEventListener('click', ask);
+
+    if (first) {
+        button.focus();
+    }
 })();

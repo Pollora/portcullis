@@ -267,5 +267,10 @@ return [
         'The passkey could not be added. Try again.' => '无法添加通行密钥。请重试。',
         'The passkey could not be added. Type your password and try again.' => '无法添加通行密钥。请输入您的密码后重试。',
         'Choose another method' => '选择其他方式',
+        'Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey.' => '您的账户在登录时需要进行第二次验证。使用手机上的身份验证器应用(Google Authenticator、1Password、Bitwarden 等)或通行密钥,大约 2 分钟即可完成。',
+        'Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes.' => '使用手机上的身份验证器应用或通行密钥,为登录添加第二次验证。大约需要 2 分钟。',
+        'Or type a recovery code' => '或输入恢复代码',
+        'No passkey was used. Try again, or type a recovery code.' => '未使用任何通行密钥。请重试，或输入恢复代码。',
+        'This browser cannot use passkeys. Type a recovery code instead.' => '此浏览器无法使用通行密钥。请改为输入恢复代码。',
     ],
 ];

@@ -809,3 +809,18 @@ msgstr "Geçiş anahtarı eklenemedi. Parolanızı yazıp tekrar deneyin."
 
 msgid "Choose another method"
 msgstr "Başka bir yöntem seçin"
+
+msgid "Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey."
+msgstr "Hesabınız girişte ikinci bir doğrulama gerektiriyor. Telefonunuzdaki bir kimlik doğrulama uygulamasıyla (Google Authenticator, 1Password, Bitwarden…) ya da bir geçiş anahtarıyla yaklaşık 2 dakika sürer."
+
+msgid "Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes."
+msgstr "Telefonunuzdaki bir kimlik doğrulama uygulamasıyla ya da bir geçiş anahtarıyla girişe ikinci bir doğrulama ekleyin. Yaklaşık 2 dakika sürer."
+
+msgid "Or type a recovery code"
+msgstr "Ya da bir kurtarma kodu yazın"
+
+msgid "No passkey was used. Try again, or type a recovery code."
+msgstr "Hiçbir geçiş anahtarı kullanılmadı. Yeniden deneyin veya bir kurtarma kodu yazın."
+
+msgid "This browser cannot use passkeys. Type a recovery code instead."
+msgstr "Bu tarayıcı geçiş anahtarlarını kullanamıyor. Bunun yerine bir kurtarma kodu yazın."

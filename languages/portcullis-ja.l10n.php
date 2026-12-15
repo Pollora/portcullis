@@ -267,5 +267,10 @@ return [
         'The passkey could not be added. Try again.' => 'パスキーを追加できませんでした。もう一度お試しください。',
         'The passkey could not be added. Type your password and try again.' => 'パスキーを追加できませんでした。パスワードを入力して、もう一度お試しください。',
         'Choose another method' => '別の方法を選ぶ',
+        'Your account needs a second check at sign-in. It takes about 2 minutes, with an authenticator app on your phone (Google Authenticator, 1Password, Bitwarden…), or with a passkey.' => 'このアカウントは、ログイン時に2つ目の確認が必要です。スマートフォンの認証アプリ(Google Authenticator、1Password、Bitwarden など)またはパスキーを使って、約2分で設定できます。',
+        'Add a second check at sign-in with an authenticator app on your phone, or with a passkey. It takes about 2 minutes.' => 'スマートフォンの認証アプリまたはパスキーで、ログイン時の確認をもう一段階追加しましょう。約2分で完了します。',
+        'Or type a recovery code' => 'またはリカバリーコードを入力',
+        'No passkey was used. Try again, or type a recovery code.' => 'パスキーは使用されませんでした。もう一度試すか、リカバリーコードを入力してください。',
+        'This browser cannot use passkeys. Type a recovery code instead.' => 'このブラウザーではパスキーを使用できません。代わりにリカバリーコードを入力してください。',
     ],
 ];
