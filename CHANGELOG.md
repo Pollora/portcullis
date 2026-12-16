@@ -21,6 +21,11 @@
   it, and an address is given 30 of them per 10 minutes at most (allowlisted
   addresses excepted).
 
+### Fixed
+
+- The counters of second factor codes are purged daily even when the
+  brute-force protection is off.
+
 ## [2.6.1] - 2026-12-15
 
 ### Fixed

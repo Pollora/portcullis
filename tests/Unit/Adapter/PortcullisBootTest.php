@@ -405,6 +405,19 @@ it('offers the passkey sign-in on the login form with the second factor, and not
     expect(hasHooks('login_form', 'login_form_portcullis_passkey_options'))->toBeTrue();
 });
 
+it('purges the counters of codes and challenges when the brute-force protection is off', function (): void {
+    $_ENV['PORTCULLIS_2FA'] = 'true';
+
+    try {
+        bootWith(['throttleSettings' => bootThrottle(false)]);
+    } finally {
+        unset($_ENV['PORTCULLIS_2FA']);
+    }
+
+    expect(hasHooks('portcullis_purge_attempts', 'init'))->toBeTrue()
+        ->and(Wp::callbacks('portcullis_purge_attempts'))->toHaveCount(1);
+});
+
 it('still offers the passkey sign-in when the throttle settings cannot be read', function (): void {
     $_ENV['PORTCULLIS_2FA'] = 'true';
 

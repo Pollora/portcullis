@@ -319,6 +319,13 @@ final class Portcullis
         }
 
         $clock = new SystemClock;
+
+        // Codes and passkey challenges are counted in the same table as failed
+        // passwords, which only the brute-force protection purges.
+        if (! $throttleSettings->isEnabled()) {
+            (new AttemptPurgeScheduler($store, $clock, $registrar))->register();
+        }
+
         $factors = new UserMetaSecondFactorStore;
         $cipher = SodiumSecretCipher::fromEnvironment();
         $hasher = new WordPressRecoveryCodeHasher;
@@ -337,7 +344,8 @@ final class Portcullis
         $enrolEmail = new EnrolEmail($factors, $emails, $codes, $events);
         $browsers = new TrustedBrowsers($factors, $policy, $clock);
 
-        (new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers))->register();
+        $gate = new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers);
+        $gate->register();
         (new OpenSessionGuard($requirement, $registrar))->register();
         // Cheap to build: the library behind the verifier loads on first use only.
         $passkeyVerifier = new LibraryPasskeyVerifier;
@@ -353,6 +361,7 @@ final class Portcullis
             new CookiePasskeyLoginToken,
             new EnvironmentPasswordlessSetting,
             $registrar,
+            $gate->notePasskey(...),
         );
         $passwordless->register();
         (new PasskeyLoginButton(
