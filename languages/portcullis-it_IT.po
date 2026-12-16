@@ -827,3 +827,12 @@ msgstr "Non è stata usata nessuna passkey. Riprova o digita un codice di recupe
 
 msgid "This browser cannot use passkeys. Type a recovery code instead."
 msgstr "Questo browser non può usare le passkey. Digita invece un codice di recupero."
+
+msgid "Sign in with a passkey"
+msgstr "Accedi con una passkey"
+
+msgid "No passkey was used. Try again, or sign in with your password."
+msgstr "Nessuna passkey utilizzata. Riprova o accedi con la password."
+
+msgid "A passkey cannot be used right now. Sign in with your password."
+msgstr "Al momento non è possibile usare una passkey. Accedi con la password."

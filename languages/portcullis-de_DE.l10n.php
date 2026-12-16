@@ -273,5 +273,8 @@ return [
         'Or type a recovery code' => 'Oder einen Wiederherstellungscode eingeben',
         'No passkey was used. Try again, or type a recovery code.' => 'Es wurde kein Passkey verwendet. Versuchen Sie es erneut oder geben Sie einen Wiederherstellungscode ein.',
         'This browser cannot use passkeys. Type a recovery code instead.' => 'Dieser Browser kann keine Passkeys verwenden. Geben Sie stattdessen einen Wiederherstellungscode ein.',
+        'Sign in with a passkey' => 'Mit einem Passkey anmelden',
+        'No passkey was used. Try again, or sign in with your password.' => 'Kein Passkey verwendet. Versuchen Sie es erneut oder melden Sie sich mit Ihrem Passwort an.',
+        'A passkey cannot be used right now. Sign in with your password.' => 'Ein Passkey kann gerade nicht verwendet werden. Melden Sie sich mit Ihrem Passwort an.',
     ],
 ];

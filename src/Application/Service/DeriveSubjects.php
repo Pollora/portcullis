@@ -96,6 +96,15 @@ final class DeriveSubjects
     }
 
     /**
+     * The counter of the passkey challenges given to an address in one window.
+     */
+    public function forPasskeyChallenges(ClientIp $ip, int $window): Subject
+    {
+        // A prefix of its own, so that it never shares a counter with failures.
+        return new Subject(SubjectScope::Ip, $this->hash('passkey_challenge', $ip->bucket().'|'.$window));
+    }
+
+    /**
      * Computes the keyed digest.
      *
      * The scope is part of the message so that an address and a login spelling

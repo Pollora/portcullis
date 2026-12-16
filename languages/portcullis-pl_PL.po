@@ -841,3 +841,12 @@ msgstr "Nie użyto żadnego klucza dostępu. Spróbuj ponownie lub wpisz kod odz
 
 msgid "This browser cannot use passkeys. Type a recovery code instead."
 msgstr "Ta przeglądarka nie potrafi używać kluczy dostępu. Wpisz kod odzyskiwania."
+
+msgid "Sign in with a passkey"
+msgstr "Zaloguj się kluczem dostępu"
+
+msgid "No passkey was used. Try again, or sign in with your password."
+msgstr "Nie użyto klucza dostępu. Spróbuj ponownie lub zaloguj się hasłem."
+
+msgid "A passkey cannot be used right now. Sign in with your password."
+msgstr "Nie można teraz użyć klucza dostępu. Zaloguj się hasłem."

@@ -813,3 +813,12 @@ msgstr "未使用任何通行密钥。请重试，或输入恢复代码。"
 
 msgid "This browser cannot use passkeys. Type a recovery code instead."
 msgstr "此浏览器无法使用通行密钥。请改为输入恢复代码。"
+
+msgid "Sign in with a passkey"
+msgstr "使用通行密钥登录"
+
+msgid "No passkey was used. Try again, or sign in with your password."
+msgstr "未使用任何通行密钥。请重试，或使用密码登录。"
+
+msgid "A passkey cannot be used right now. Sign in with your password."
+msgstr "目前无法使用通行密钥。请使用密码登录。"

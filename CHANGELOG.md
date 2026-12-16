@@ -14,7 +14,12 @@
   brings, wrong answers are counted like wrong codes and by address, and no
   second factor is asked after it. Plugins that refuse accounts on
   `wp_authenticate_user` still can. Only `wp-login.php`, posted to, reads the
-  answer. There is no button on the login screen yet.
+  answer.
+- The login screen offers **Sign in with a passkey** under the form when the
+  switch is on, and browsers that can suggest passkeys do so from the login
+  field. The challenge is asked for by the script of the page, not written into
+  it, and an address is given 30 of them per 10 minutes at most (allowlisted
+  addresses excepted).
 
 ## [2.6.1] - 2026-12-15
 

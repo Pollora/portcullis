@@ -273,5 +273,8 @@ return [
         'Or type a recovery code' => '或输入恢复代码',
         'No passkey was used. Try again, or type a recovery code.' => '未使用任何通行密钥。请重试，或输入恢复代码。',
         'This browser cannot use passkeys. Type a recovery code instead.' => '此浏览器无法使用通行密钥。请改为输入恢复代码。',
+        'Sign in with a passkey' => '使用通行密钥登录',
+        'No passkey was used. Try again, or sign in with your password.' => '未使用任何通行密钥。请重试，或使用密码登录。',
+        'A passkey cannot be used right now. Sign in with your password.' => '目前无法使用通行密钥。请使用密码登录。',
     ],
 ];

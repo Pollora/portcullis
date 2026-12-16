@@ -827,3 +827,12 @@ msgstr "Hiçbir geçiş anahtarı kullanılmadı. Yeniden deneyin veya bir kurta
 
 msgid "This browser cannot use passkeys. Type a recovery code instead."
 msgstr "Bu tarayıcı geçiş anahtarlarını kullanamıyor. Bunun yerine bir kurtarma kodu yazın."
+
+msgid "Sign in with a passkey"
+msgstr "Geçiş anahtarıyla giriş yap"
+
+msgid "No passkey was used. Try again, or sign in with your password."
+msgstr "Hiçbir geçiş anahtarı kullanılmadı. Yeniden deneyin veya parolanızla giriş yapın."
+
+msgid "A passkey cannot be used right now. Sign in with your password."
+msgstr "Şu anda geçiş anahtarı kullanılamıyor. Parolanızla giriş yapın."

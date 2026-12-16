@@ -827,3 +827,12 @@ msgstr "Er is geen passkey gebruikt. Probeer het opnieuw of typ een herstelcode.
 
 msgid "This browser cannot use passkeys. Type a recovery code instead."
 msgstr "Deze browser kan geen passkeys gebruiken. Typ in plaats daarvan een herstelcode."
+
+msgid "Sign in with a passkey"
+msgstr "Inloggen met een passkey"
+
+msgid "No passkey was used. Try again, or sign in with your password."
+msgstr "Er is geen passkey gebruikt. Probeer het opnieuw of log in met je wachtwoord."
+
+msgid "A passkey cannot be used right now. Sign in with your password."
+msgstr "Een passkey kan nu niet worden gebruikt. Log in met je wachtwoord."

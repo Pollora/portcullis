@@ -387,3 +387,32 @@ it('lets other code read the second factor policy it booted with', function (boo
     unset($_ENV['PORTCULLIS_2FA']);
     (new ReflectionProperty(TwoFactor::class, 'policy'))->setValue(null, null);
 })->with(['on' => [true], 'off' => [false]]);
+
+it('offers the passkey sign-in on the login form with the second factor, and not without it', function (): void {
+    bootWith();
+
+    expect(Wp::callbacks('login_form_portcullis_passkey_options'))->toBe([]);
+
+    resetBoot();
+    $_ENV['PORTCULLIS_2FA'] = 'true';
+
+    try {
+        bootWith();
+    } finally {
+        unset($_ENV['PORTCULLIS_2FA']);
+    }
+
+    expect(hasHooks('login_form', 'login_form_portcullis_passkey_options'))->toBeTrue();
+});
+
+it('still offers the passkey sign-in when the throttle settings cannot be read', function (): void {
+    $_ENV['PORTCULLIS_2FA'] = 'true';
+
+    try {
+        bootWith(['throttleSettings' => bootThrottle(true, static fn (): ThrottleSettings => throw InvalidThrottlePolicyException::notAnInteger('PORTCULLIS_MAX_RETRIES', 'many'))]);
+    } finally {
+        unset($_ENV['PORTCULLIS_2FA']);
+    }
+
+    expect(hasHooks('login_form_portcullis_passkey_options'))->toBeTrue();
+});

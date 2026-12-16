@@ -273,5 +273,8 @@ return [
         'Or type a recovery code' => 'O escriba un código de recuperación',
         'No passkey was used. Try again, or type a recovery code.' => 'No se usó ninguna llave de acceso. Inténtalo de nuevo o escribe un código de recuperación.',
         'This browser cannot use passkeys. Type a recovery code instead.' => 'Este navegador no puede usar llaves de acceso. Escribe un código de recuperación en su lugar.',
+        'Sign in with a passkey' => 'Acceder con una llave de acceso',
+        'No passkey was used. Try again, or sign in with your password.' => 'No se ha usado ninguna llave de acceso. Inténtalo de nuevo o accede con tu contraseña.',
+        'A passkey cannot be used right now. Sign in with your password.' => 'Ahora mismo no se puede usar una llave de acceso. Accede con tu contraseña.',
     ],
 ];
