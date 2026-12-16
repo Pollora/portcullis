@@ -723,6 +723,9 @@ msgstr "无法检查通行密钥。请重试。"
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "无法验证该通行密钥。请重试，或输入验证码。"
 
+msgid "<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password."
+msgstr "<strong>错误:</strong>无法验证该通行密钥。请重试，或使用密码登录。"
+
 msgid "Allow passkeys"
 msgstr "允许通行密钥"
 

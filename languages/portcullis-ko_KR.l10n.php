@@ -243,6 +243,7 @@ return [
         'Use a passkey' => '패스키 사용',
         'The passkey could not be checked. Please try again.' => '패스키를 확인할 수 없습니다. 다시 시도하세요.',
         'That passkey could not be verified. Try again, or type a code.' => '해당 패스키를 검증할 수 없습니다. 다시 시도하거나 코드를 입력하세요.',
+        '<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password.' => '<strong>오류:</strong> 해당 패스키를 검증할 수 없습니다. 다시 시도하거나 비밀번호로 로그인하세요.',
         'Allow passkeys' => '패스키 허용',
         'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => '2단계 인증 수단이 있는 사용자는 패스키를 추가한 뒤 지문, 얼굴 또는 기기 PIN으로 로그인을 확인할 수 있습니다.',
         'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => '패스키가 허용되어 있지만 WebAuthn 라이브러리를 설치하기 전에는 작동하지 않습니다: composer require web-auth/webauthn-lib.',

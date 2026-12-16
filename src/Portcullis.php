@@ -26,6 +26,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\LoginPage;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginThrottleGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginUrlRewriter;
 use Pollora\Portcullis\Adapter\In\WordPress\OpenSessionGuard;
+use Pollora\Portcullis\Adapter\In\WordPress\PasswordlessLogin;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorForm;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
@@ -38,8 +39,10 @@ use Pollora\Portcullis\Adapter\In\WordPress\TranslationLoader;
 use Pollora\Portcullis\Adapter\Out\Pollora\PolloraHookRegistrar;
 use Pollora\Portcullis\Adapter\Out\WebAuthn\LibraryPasskeyVerifier;
 use Pollora\Portcullis\Adapter\Out\WordPress\CookieLoginStep;
+use Pollora\Portcullis\Adapter\Out\WordPress\CookiePasskeyLoginToken;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentAccountEnumerationSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentFeatureToggle;
+use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentPasswordlessSetting;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentReader;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentSlugProvider;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentThrottleSettings;
@@ -54,6 +57,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalClientAddress;
 use Pollora\Portcullis\Adapter\Out\WordPress\SuperglobalRequestContext;
 use Pollora\Portcullis\Adapter\Out\WordPress\SystemClock;
 use Pollora\Portcullis\Adapter\Out\WordPress\ThemeNotFoundResponder;
+use Pollora\Portcullis\Adapter\Out\WordPress\TransientAnonymousChallengeStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\TransientPendingLoginStore;
 use Pollora\Portcullis\Adapter\Out\WordPress\TwoFactorPluginFactors;
 use Pollora\Portcullis\Adapter\Out\WordPress\UserMetaSecondFactorStore;
@@ -67,6 +71,7 @@ use Pollora\Portcullis\Adapter\Out\WordPress\WpdbSchema;
 use Pollora\Portcullis\Adapter\Out\WordPress\WpLoginScreenRenderer;
 use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Application\Service\ActivateTotp;
+use Pollora\Portcullis\Application\Service\AnonymousPasskeyChallenges;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\CheckLockout;
 use Pollora\Portcullis\Application\Service\ClassifyStockAlias;
@@ -98,6 +103,7 @@ use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\RewriteLoginUrl;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
+use Pollora\Portcullis\Application\Service\SignInWithoutPassword;
 use Pollora\Portcullis\Application\Service\SignInWithPasskey;
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
@@ -322,6 +328,15 @@ final class Portcullis
         $challenges = new PasskeyChallenges($factors, $clock);
         $relyingParty = new WordPressPasskeyRelyingParty;
         $signInWithPasskey = new SignInWithPasskey($factors, $passkeyVerifier, $challenges, $clock);
+        (new PasswordlessLogin(
+            new SignInWithoutPassword($factors, $factors, $passkeyVerifier, new AnonymousPasskeyChallenges(new TransientAnonymousChallengeStore, $clock), $clock),
+            $verify,
+            $relyingParty,
+            $requirement,
+            new CookiePasskeyLoginToken,
+            new EnvironmentPasswordlessSetting,
+            $registrar,
+        ))->register();
         $standing = new AccountFactors($factors, $factors);
         $passkeys = new EnrolPasskey($factors, $passkeyVerifier, $challenges, $clock, $browsers, $events);
         $firstPasskey = new EnrolFirstPasskey($passkeys, $codes, $factors);

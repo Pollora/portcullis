@@ -736,6 +736,9 @@ msgstr "Geçiş anahtarı kontrol edilemedi. Lütfen yeniden deneyin."
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "Bu geçiş anahtarı doğrulanamadı. Yeniden deneyin veya bir kod yazın."
 
+msgid "<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password."
+msgstr "<strong>Hata:</strong> bu geçiş anahtarı doğrulanamadı. Yeniden deneyin veya parolanızla giriş yapın."
+
 msgid "Allow passkeys"
 msgstr "Geçiş anahtarlarına izin ver"
 

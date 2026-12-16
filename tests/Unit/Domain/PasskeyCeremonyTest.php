@@ -63,3 +63,16 @@ it('reads whether the authenticator keeps the key itself', function (string $ans
     'not an answer' => ['[]', null],
     'not JSON' => ['nope', null],
 ]);
+
+it('reads which account an answer names', function (string $answer, ?string $handle): void {
+    expect(PasskeyCeremony::userHandleOf($answer))->toBe($handle);
+})->with([
+    'a handle' => ['{"response":{"userHandle":"-_8AYQ"}}', "\xfb\xff\x00a"],
+    'an empty one' => ['{"response":{"userHandle":""}}', null],
+    'none' => ['{"response":{}}', null],
+    'not base64url' => ['{"response":{"userHandle":"***"}}', null],
+    'not text' => ['{"response":{"userHandle":7}}', null],
+    'a response of another shape' => ['{"response":"x"}', null],
+    'no response' => ['{"id":"a"}', null],
+    'not JSON' => ['nope', null],
+]);

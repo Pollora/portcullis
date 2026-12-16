@@ -736,6 +736,9 @@ msgstr "La clé d’accès n’a pas pu être vérifiée. Veuillez réessayer."
 msgid "That passkey could not be verified. Try again, or type a code."
 msgstr "Cette clé d’accès n’a pas pu être vérifiée. Réessayez, ou saisissez un code."
 
+msgid "<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password."
+msgstr "<strong>Erreur :</strong> cette clé d’accès n’a pas pu être vérifiée. Réessayez, ou connectez-vous avec votre mot de passe."
+
 msgid "Allow passkeys"
 msgstr "Autoriser les clés d’accès"
 

@@ -243,6 +243,7 @@ return [
         'Use a passkey' => 'Użyj klucza dostępu',
         'The passkey could not be checked. Please try again.' => 'Nie udało się sprawdzić klucza dostępu. Spróbuj ponownie.',
         'That passkey could not be verified. Try again, or type a code.' => 'Nie udało się zweryfikować tego klucza dostępu. Spróbuj ponownie lub wpisz kod.',
+        '<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password.' => '<strong>Błąd:</strong> nie udało się zweryfikować tego klucza dostępu. Spróbuj ponownie lub zaloguj się hasłem.',
         'Allow passkeys' => 'Zezwalaj na klucze dostępu',
         'People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.' => 'Osoby z drugim składnikiem mogą dodać klucze dostępu, a potem potwierdzać logowanie odciskiem palca, twarzą lub kodem PIN urządzenia.',
         'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.' => 'Klucze dostępu są dozwolone, ale nie zadziałają, dopóki nie zostanie zainstalowana biblioteka WebAuthn: composer require web-auth/webauthn-lib.',
