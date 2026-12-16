@@ -21,6 +21,12 @@
   it, and an address is given 30 of them per 10 minutes at most (allowlisted
   addresses excepted).
 
+### Fixed
+
+- **Lost your password?** no longer tells whether an account exists: a name or an
+  address without one is sent to "check your email", as a known one is. Under
+  `PORTCULLIS_GENERIC_LOGIN_ERRORS`, on by default.
+
 ## [2.6.1] - 2026-12-15
 
 ### Fixed

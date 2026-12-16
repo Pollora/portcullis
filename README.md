@@ -121,6 +121,12 @@ PORTCULLIS_SECRET=                        # at least 32 bytes; derived from the 
 PORTCULLIS_GENERIC_LOGIN_ERRORS=true      # stop telling unknown accounts from wrong passwords
 ```
 
+The same switch covers **Lost your password?** on the login screen: a name or an
+address without an account is sent to "check your email", as a known one is. Someone
+who mistypes theirs gets that page too, and no message. Forms of other plugins that
+reset passwords are not covered, and an account that exists still takes the time of
+sending its email.
+
 A rejected value — a threshold that is not an integer, a lockout longer than the
 validity window, a malformed range — does not switch the protection off: the
 defaults apply, and the error is logged and shown as an admin notice.
