@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\In\WordPress;
 
+use Closure;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\SignInWithoutPassword;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
@@ -41,6 +42,9 @@ final class PasswordlessLogin
      */
     public const string FIELD = 'portcullis_passwordless';
 
+    /**
+     * @param  Closure(int): void  $proven  Told the account a passkey just signed in.
+     */
     public function __construct(
         private readonly SignInWithoutPassword $signIn,
         private readonly VerifySecondFactor $verify,
@@ -49,6 +53,7 @@ final class PasswordlessLogin
         private readonly PasskeyLoginTokenPort $token,
         private readonly PasswordlessSettingPort $setting,
         private readonly HookRegistrarPort $hooks,
+        private readonly Closure $proven,
     ) {}
 
     public function register(): void
@@ -107,6 +112,8 @@ final class PasswordlessLogin
             return $allowed instanceof WP_Error ? $allowed : $this->refused();
         }
 
+        // Both factors are proven: the second step must not be asked, even if the form also sent a password.
+        ($this->proven)($allowed->ID);
         SecondFactorSession::vouchFor($allowed->ID, $this->hooks);
 
         return $allowed;

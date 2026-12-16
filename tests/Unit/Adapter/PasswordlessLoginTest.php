@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pollora\Portcullis\Adapter\In\WordPress\PasswordlessLogin;
+use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
 use Pollora\Portcullis\Adapter\Out\WebAuthn\LibraryPasskeyVerifier;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
@@ -13,18 +14,22 @@ use Pollora\Portcullis\Adapter\Out\WordPress\WordPressRecoveryCodeHasher;
 use Pollora\Portcullis\Application\Service\AnonymousPasskeyChallenges;
 use Pollora\Portcullis\Application\Service\DeriveSubjects;
 use Pollora\Portcullis\Application\Service\EmailCodes;
+use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\SignInWithoutPassword;
+use Pollora\Portcullis\Application\Service\TrustedBrowsers;
 use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
 use Pollora\Portcullis\Tests\Support\ExplodingAttemptStore;
+use Pollora\Portcullis\Tests\Support\FakeLoginStep;
 use Pollora\Portcullis\Tests\Support\FakePasskeyLoginToken;
 use Pollora\Portcullis\Tests\Support\FixedPasskeyRelyingParty;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemoryAnonymousChallengeStore;
 use Pollora\Portcullis\Tests\Support\InMemoryAttemptStore;
+use Pollora\Portcullis\Tests\Support\InMemoryPendingLoginStore;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
 use Pollora\Portcullis\Tests\Support\Login;
 use Pollora\Portcullis\Tests\Support\RecordingMailbox;
@@ -59,7 +64,10 @@ beforeEach(function (): void {
     $this->requirement = new SecondFactorRequirement($policy, $this->factors, $this->clock);
     $this->verify = new VerifySecondFactor($this->factors, new SodiumSecretCipher(PASSWORDLESS_SECRET), new WordPressRecoveryCodeHasher, $this->attempts, new DeriveSubjects(PASSWORDLESS_SECRET), $this->clock, new RecordingSecondFactorEvents, new EmailCodes($this->factors, new KeyedCodeHasher(PASSWORDLESS_SECRET), new RecordingMailbox, $this->clock), new FilteredSecondFactorMethods($hooks));
     $this->signIn = new SignInWithoutPassword($this->factors, $this->factors, new LibraryPasskeyVerifier, new AnonymousPasskeyChallenges($this->anonymous, $this->clock), $this->clock);
-    $this->login = fn (?FixedPasskeyRelyingParty $party = null, ?VerifySecondFactor $verify = null): PasswordlessLogin => new PasswordlessLogin($this->signIn, $verify ?? $this->verify, $party ?? new FixedPasskeyRelyingParty($this->party), $this->requirement, $this->token, $this->setting, $hooks);
+    $this->login = fn (?FixedPasskeyRelyingParty $party = null, ?VerifySecondFactor $verify = null): PasswordlessLogin => new PasswordlessLogin($this->signIn, $verify ?? $this->verify, $party ?? new FixedPasskeyRelyingParty($this->party), $this->requirement, $this->token, $this->setting, $hooks, function (int $userId): void {
+        $this->gate->notePasskey($userId);
+    });
+    $this->gate = new SecondFactorLoginGate($this->requirement, new PendingLogins(new InMemoryPendingLoginStore, $this->clock), new FakeLoginStep, $this->clock, $hooks, new TrustedBrowsers($this->factors, $policy, $this->clock));
     ($this->login)()->register();
 
     $this->user = new WP_User(7, 'ada');
@@ -104,6 +112,20 @@ it('signs the account in, with no login and no password, and marks the session a
         ->and($this->token->cookie)->toBeNull()
         ->and($this->factors->passkeys(7)[0]->counter)->toBe(1)
         ->and(Wp::$hooks['attach_session_information'] ?? [])->not->toBe([]);
+});
+
+it('owes no second factor when the form also carried a password, as a password manager fills it', function (): void {
+    $this->gate->register();
+    $challenge = ($this->ask)();
+    ($this->post)($this->authenticator->get($challenge, 'example.com', $this->factors->passkeyUserHandle(7)));
+
+    expect(apply_filters('authenticate', null, 'ada', 'autofilled'))->toBe($this->user)
+        ->and($this->gate->holdCookies(true, 0, 0, 7))->toBeTrue();
+
+    // The next attempt of the same request proves nothing by itself.
+    apply_filters('authenticate', $this->user, 'ada', 'correct horse');
+
+    expect($this->gate->holdCookies(true, 0, 0, 7))->toBeFalse();
 });
 
 it('does nothing for a form that carries no answer, or an empty one', function (?string $answer): void {
