@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Pollora\Portcullis\Application\Service;
 
 use Pollora\Portcullis\Port\Out\ClockPort;
+use Pollora\Portcullis\Port\Out\PasskeyStorePort;
+use Pollora\Portcullis\Port\Out\PasswordlessSettingPort;
 use Pollora\Portcullis\Port\Out\SecondFactorStorePort;
 use Pollora\Portcullis\Port\Out\TwoFactorPolicyPort;
 
@@ -14,6 +16,10 @@ use Pollora\Portcullis\Port\Out\TwoFactorPolicyPort;
  * A browser holds a random token, only its hash is kept. The policy is read
  * each time, so shortening or ending trust applies to the tokens already given.
  * Trust also ends with the password it was given under.
+ *
+ * An account of passkeys alone, on a site where a passkey signs in by itself, is
+ * spared nothing: its passkey is the short way in, and a password with a cookie
+ * would be a weaker one beside it.
  */
 final class TrustedBrowsers
 {
@@ -26,6 +32,8 @@ final class TrustedBrowsers
         private readonly SecondFactorStorePort $factors,
         private readonly TwoFactorPolicyPort $policy,
         private readonly ClockPort $clock,
+        private readonly ?PasswordlessSettingPort $passwordless = null,
+        private readonly ?PasskeyStorePort $passkeys = null,
     ) {}
 
     /**
@@ -39,12 +47,20 @@ final class TrustedBrowsers
     }
 
     /**
+     * Days a browser of this account can be trusted, 0 when it cannot.
+     */
+    public function daysFor(int $userId): int
+    {
+        return $this->passkeySuffices($userId) ? 0 : $this->days();
+    }
+
+    /**
      * @param  string  $password  Fingerprint of the password of the account.
      * @return array{string, int}|null The token for the browser and when it ends, `null` when trust is not offered.
      */
     public function trust(int $userId, string $password): ?array
     {
-        $days = $this->days();
+        $days = $this->daysFor($userId);
 
         if ($days === 0) {
             return null;
@@ -65,7 +81,7 @@ final class TrustedBrowsers
      */
     public function trusts(int $userId, ?string $token, string $password): bool
     {
-        $days = $this->days();
+        $days = $this->daysFor($userId);
 
         if ($days === 0 || $token === null || $this->factors->trustedPassword($userId) !== $password) {
             return false;
@@ -90,11 +106,19 @@ final class TrustedBrowsers
 
     public function count(int $userId): int
     {
-        return count($this->factors->trustedBrowsers($userId));
+        return $this->passkeySuffices($userId) ? 0 : count($this->factors->trustedBrowsers($userId));
     }
 
     public function forget(int $userId): void
     {
         $this->factors->forgetTrustedBrowsers($userId);
+    }
+
+    private function passkeySuffices(int $userId): bool
+    {
+        return $this->passwordless?->enabled() === true
+            && $this->passkeys instanceof PasskeyStorePort
+            && $this->policy->policy()->passkeys
+            && (new AccountFactors($this->factors, $this->passkeys))->isPasskeyOnly($userId);
     }
 }

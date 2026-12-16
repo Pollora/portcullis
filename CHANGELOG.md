@@ -4,6 +4,10 @@
 
 ### Added
 
+- With `PORTCULLIS_PASSWORDLESS` on, an account that keeps only its passkeys is
+  no longer spared the second step on a trusted browser: its passkey signs it in
+  by itself, and its password alone opens nothing.
+
 - A passkey now remembers whether its authenticator keeps it itself (asked with
   the `credProps` extension when the passkey is created). Passkeys made before
   this are left as they are: nothing was recorded, and nothing changes for them.

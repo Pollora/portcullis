@@ -10,6 +10,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
 use Pollora\Portcullis\Adapter\In\WordPress\SecurityScreen;
 use Pollora\Portcullis\Adapter\In\WordPress\SessionGrant;
+use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentPasswordlessSetting;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\FilteredSecondFactorMethods;
 use Pollora\Portcullis\Adapter\Out\WordPress\SodiumSecretCipher;
@@ -82,7 +83,7 @@ beforeEach(function (): void {
     $enrol = new EnrolAuthenticator($this->factors, $cipher, new ActivateTotp($this->factors, $cipher, $this->clock), $codes, $this->events);
     $this->enrol = $enrol;
     $page = new LoginPage($this->step);
-    $browsers = new TrustedBrowsers($this->factors, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings]), $this->clock);
+    $browsers = new TrustedBrowsers($this->factors, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings]), $this->clock, new EnvironmentPasswordlessSetting, $this->factors);
     $this->browsers = $browsers;
     $this->gate = new SecondFactorLoginGate($requirement, $this->pending, $this->step, $this->clock, $hooks, $browsers);
     $this->gate->register();
@@ -128,7 +129,7 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
-    unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'], $_ENV['PORTCULLIS_2FA_GRACE_DAYS'], $_ENV['PORTCULLIS_2FA_METHODS'], $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS']);
+    unset($_ENV['PORTCULLIS_2FA'], $_ENV['PORTCULLIS_2FA_REQUIRE_ROLES'], $_ENV['PORTCULLIS_2FA_GRACE_DAYS'], $_ENV['PORTCULLIS_2FA_METHODS'], $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'], $_ENV['PORTCULLIS_PASSWORDLESS']);
     $_REQUEST = $_POST = $_GET = [];
 });
 
@@ -1396,6 +1397,19 @@ it('does not ask a trusted browser for its code again, until the days are over',
 
     expect(Login::$cookies)->toBe($spared ? [[7, false]] : []);
 })->with(['the next day' => [86400, true], 'after thirty days' => [30 * 86400, false]]);
+
+it('asks a trusted browser for the passkey once it can sign in alone', function (): void {
+    $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
+    $_ENV['PORTCULLIS_2FA_METHODS'] = 'totp,passkey';
+    signOnAndTrust($this->user, $this->step, Totp::codeAt($this->secret, intdiv($this->clock->now(), 30)));
+    passkeysAlone($this->factors);
+    $_ENV['PORTCULLIS_PASSWORDLESS'] = 'true';
+    ($this->nextRequest)();
+    signOn($this->user);
+
+    expect(Login::$cookies)->toBe([])
+        ->and(str_contains(codeScreen(), 'portcullis_trust'))->toBeFalse();
+});
 
 it('asks again once trust is withdrawn', function (Closure $withdraw): void {
     $_ENV['PORTCULLIS_2FA_TRUSTED_DAYS'] = '30';
