@@ -102,6 +102,7 @@ it('registers every hook with its priority and accepted arguments', function ():
         'comment_class' => ['MAX/4/filterCommentClasses'],
         'determine_current_user' => ['19/1/refuseLockedOutApplicationPassword'],
         'init' => ['10/0/load', '10/0/schedule'],
+        'lostpassword_errors' => ['MAX/2/answer'],
         'network_admin_notices' => ['10/0/render'],
         'network_site_url' => ['10/3/filterNetworkSiteUrl'],
         'oembed_response_data' => ['MAX/1/filterOembedData'],

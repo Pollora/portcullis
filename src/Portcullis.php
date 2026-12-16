@@ -21,6 +21,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\Cli\PortcullisCommand;
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\TwoFactorCommand;
 use Pollora\Portcullis\Adapter\In\WordPress\EnrolmentForms;
 use Pollora\Portcullis\Adapter\In\WordPress\GenericLoginErrors;
+use Pollora\Portcullis\Adapter\In\WordPress\GenericLostPasswordAnswer;
 use Pollora\Portcullis\Adapter\In\WordPress\HiddenLoginRouter;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginPage;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginThrottleGuard;
@@ -531,6 +532,7 @@ final class Portcullis
 
         if ($settings->genericErrors()) {
             (new GenericLoginErrors($registrar))->register();
+            (new GenericLostPasswordAnswer(new CookieLoginStep, $registrar))->register();
         }
 
         return new PortcullisCommand($provider, $settings, $store, $subjects, $accounts, $clock, $purge, $schema, $enumerationSettings);

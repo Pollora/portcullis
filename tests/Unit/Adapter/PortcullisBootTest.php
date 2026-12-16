@@ -228,7 +228,7 @@ it('wires the brute-force protection on every login path, with the injected stor
 
     expect(hasHooks('authenticate', 'wp_login_failed', 'wp_login', 'determine_current_user', 'application_password_failed_authentication', 'shake_error_codes'))->toBeTrue()
         ->and(hasHooks('portcullis_purge_attempts', 'init'))->toBeTrue()
-        ->and(hasHooks('wp_login_errors'))->toBeTrue()
+        ->and(hasHooks('wp_login_errors', 'lostpassword_errors'))->toBeTrue()
         // An injected store has no schema to look after.
         ->and(hasHooks('admin_init'))->toBeFalse();
 });
@@ -247,7 +247,8 @@ it('keeps WordPress\' own login errors when generic errors are switched off', fu
     bootWith(['throttleSettings' => $settings]);
 
     expect(hasHooks('authenticate'))->toBeTrue()
-        ->and(hasHooks('wp_login_errors'))->toBeFalse();
+        ->and(hasHooks('wp_login_errors'))->toBeFalse()
+        ->and(hasHooks('lostpassword_errors'))->toBeFalse();
 });
 
 it('applies the default thresholds, not no protection, when the configuration is rejected', function (): void {
