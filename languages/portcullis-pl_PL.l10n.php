@@ -273,5 +273,8 @@ return [
         'Or type a recovery code' => 'Lub wpisz kod odzyskiwania',
         'No passkey was used. Try again, or type a recovery code.' => 'Nie użyto żadnego klucza dostępu. Spróbuj ponownie lub wpisz kod odzyskiwania.',
         'This browser cannot use passkeys. Type a recovery code instead.' => 'Ta przeglądarka nie potrafi używać kluczy dostępu. Wpisz kod odzyskiwania.',
+        'Sign in with a passkey' => 'Zaloguj się kluczem dostępu',
+        'No passkey was used. Try again, or sign in with your password.' => 'Nie użyto klucza dostępu. Spróbuj ponownie lub zaloguj się hasłem.',
+        'A passkey cannot be used right now. Sign in with your password.' => 'Nie można teraz użyć klucza dostępu. Zaloguj się hasłem.',
     ],
 ];

@@ -841,3 +841,12 @@ msgstr "Ключ доступа не был использован. Попроб
 
 msgid "This browser cannot use passkeys. Type a recovery code instead."
 msgstr "Этот браузер не умеет использовать ключи доступа. Введите код восстановления."
+
+msgid "Sign in with a passkey"
+msgstr "Войти с помощью ключа доступа"
+
+msgid "No passkey was used. Try again, or sign in with your password."
+msgstr "Ключ доступа не использован. Повторите попытку или войдите с паролем."
+
+msgid "A passkey cannot be used right now. Sign in with your password."
+msgstr "Сейчас нельзя использовать ключ доступа. Войдите с паролем."

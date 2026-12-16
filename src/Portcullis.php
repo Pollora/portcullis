@@ -26,6 +26,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\LoginPage;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginThrottleGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginUrlRewriter;
 use Pollora\Portcullis\Adapter\In\WordPress\OpenSessionGuard;
+use Pollora\Portcullis\Adapter\In\WordPress\PasskeyLoginButton;
 use Pollora\Portcullis\Adapter\In\WordPress\PasswordlessLogin;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorForm;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
@@ -89,6 +90,7 @@ use Pollora\Portcullis\Application\Service\GenerateRecoveryCodes;
 use Pollora\Portcullis\Application\Service\GuardDefaultEndpoints;
 use Pollora\Portcullis\Application\Service\ImportLegacyFactors;
 use Pollora\Portcullis\Application\Service\KeepPasskeysOnly;
+use Pollora\Portcullis\Application\Service\LimitPasskeyChallenges;
 use Pollora\Portcullis\Application\Service\MatchHiddenLoginRequest;
 use Pollora\Portcullis\Application\Service\PasskeyChallenges;
 use Pollora\Portcullis\Application\Service\PendingLogins;
@@ -228,7 +230,7 @@ final class Portcullis
         $policy = self::twoFactorPolicy($registrar);
         TwoFactor::answerFrom($policy);
 
-        self::bootTwoFactorLogin($policy, $store, $registrar);
+        self::bootTwoFactorLogin($policy, $store, $registrar, $throttleSettings);
         self::bootSettingsScreen($policy, $throttleSettings, $provider, $store, $registrar);
         self::bootTwoFactorCommand($store, $registrar);
     }
@@ -265,6 +267,19 @@ final class Portcullis
     }
 
     /**
+     * The trusted proxies and the allowlist of the throttle settings, or none
+     * when they cannot be read: {@see self::bootThrottle()} reports why.
+     */
+    private static function addressRules(ThrottleSettingsPort $settingsPort): ThrottleSettings
+    {
+        try {
+            return $settingsPort->settings();
+        } catch (InvalidArgumentException) {
+            return new ThrottleSettings(ThrottlePolicy::defaults(), [], [], EnvironmentThrottleSettings::derivedSecret(), true);
+        }
+    }
+
+    /**
      * The second factor policy: constants and environment first, then the
      * configuration file, then what was saved in the database. Settings that
      * cannot be used are reported.
@@ -289,8 +304,9 @@ final class Portcullis
      * @param  TwoFactorPolicyPort  $policy  Source of the policy.
      * @param  AttemptStorePort|null  $store  Injected store, `null` for the default table.
      * @param  HookRegistrarPort  $registrar  Hook system of the host.
+     * @param  ThrottleSettingsPort  $throttleSettings  Where the trusted proxies and the allowlist come from.
      */
-    private static function bootTwoFactorLogin(TwoFactorPolicyPort $policy, ?AttemptStorePort $store, HookRegistrarPort $registrar): void
+    private static function bootTwoFactorLogin(TwoFactorPolicyPort $policy, ?AttemptStorePort $store, HookRegistrarPort $registrar, ThrottleSettingsPort $throttleSettings): void
     {
         if (! $policy->policy()->enabled) {
             return;
@@ -328,13 +344,24 @@ final class Portcullis
         $challenges = new PasskeyChallenges($factors, $clock);
         $relyingParty = new WordPressPasskeyRelyingParty;
         $signInWithPasskey = new SignInWithPasskey($factors, $passkeyVerifier, $challenges, $clock);
-        (new PasswordlessLogin(
-            new SignInWithoutPassword($factors, $factors, $passkeyVerifier, new AnonymousPasskeyChallenges(new TransientAnonymousChallengeStore, $clock), $clock),
+        $signInAlone = new SignInWithoutPassword($factors, $factors, $passkeyVerifier, new AnonymousPasskeyChallenges(new TransientAnonymousChallengeStore, $clock), $clock);
+        $passwordless = new PasswordlessLogin(
+            $signInAlone,
             $verify,
             $relyingParty,
             $requirement,
             new CookiePasskeyLoginToken,
             new EnvironmentPasswordlessSetting,
+            $registrar,
+        );
+        $passwordless->register();
+        (new PasskeyLoginButton(
+            $passwordless,
+            $signInAlone,
+            new LimitPasskeyChallenges($store, self::secondFactorSubjects(), new ResolveClientIp, new SuperglobalClientAddress, $clock, self::addressRules($throttleSettings)),
+            new CookiePasskeyLoginToken,
+            $step,
+            $clock,
             $registrar,
         ))->register();
         $standing = new AccountFactors($factors, $factors);

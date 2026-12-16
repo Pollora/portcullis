@@ -462,6 +462,26 @@ site at the moment" at sign-in, and gets in with a recovery code only, until it
 sets up an authenticator app, or is reset with
 `wp portcullis 2fa reset <login>`.
 
+#### Signing in with a passkey alone
+
+Off by default. It needs the second factor on, with passkeys among its methods:
+
+```dotenv
+PORTCULLIS_PASSWORDLESS=true
+```
+
+The login screen then offers **Sign in with a passkey** under the form, and
+browsers that can suggest passkeys do so from the login field. No login, no
+password and no second factor are asked: the passkey is two factors in one
+gesture. Only passkeys the authenticator keeps itself work this way, and the
+password keeps working.
+
+The page holds no challenge: its script asks
+`wp-login.php?action=portcullis_passkey_options` for one. An address is given
+30 per 10 minutes at most, counted behind `PORTCULLIS_TRUSTED_PROXIES`, and the
+addresses of `PORTCULLIS_ALLOWLIST` are not counted. One challenge is waited for
+per browser: with the login screen open in two tabs, the last one opened wins.
+
 #### Adding a method
 
 A plugin or a theme can add a second factor proven by something typed into one

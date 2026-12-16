@@ -273,5 +273,8 @@ return [
         'Or type a recovery code' => '또는 복구 코드 입력',
         'No passkey was used. Try again, or type a recovery code.' => '사용된 패스키가 없습니다. 다시 시도하거나 복구 코드를 입력하세요.',
         'This browser cannot use passkeys. Type a recovery code instead.' => '이 브라우저는 패스키를 사용할 수 없습니다. 대신 복구 코드를 입력하세요.',
+        'Sign in with a passkey' => '패스키로 로그인',
+        'No passkey was used. Try again, or sign in with your password.' => '패스키가 사용되지 않았습니다. 다시 시도하거나 비밀번호로 로그인하세요.',
+        'A passkey cannot be used right now. Sign in with your password.' => '지금은 패스키를 사용할 수 없습니다. 비밀번호로 로그인하세요.',
     ],
 ];

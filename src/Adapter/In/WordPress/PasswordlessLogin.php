@@ -70,7 +70,7 @@ final class PasswordlessLogin
             return $user;
         }
 
-        $party = $this->requirement->offersPasskeys() && $this->signIn->isAvailable() ? $this->relyingParty->relyingParty() : null;
+        $party = $this->offer();
         $token = $this->token->token();
 
         // One try per challenge, whatever happens next.
@@ -113,14 +113,32 @@ final class PasswordlessLogin
     }
 
     /**
+     * The domain to ask a passkey for, `null` when this request cannot sign in
+     * with one: the site does not allow it, passkeys cannot be checked, or this
+     * is not `wp-login.php`.
+     *
+     * @internal Shared with the button of the login screen.
+     */
+    public function offer(): ?PasskeyRelyingParty
+    {
+        return $this->onLoginScreen() && $this->requirement->offersPasskeys() && $this->signIn->isAvailable()
+            ? $this->relyingParty->relyingParty()
+            : null;
+    }
+
+    /**
      * Only the login form (`wp-login.php`, posted to), and only where it can be
      * answered: not by a script of the XML-RPC or REST API, nor by another form
      * that happens to call `wp_authenticate()`.
      */
     private function mayRead(): bool
     {
+        return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $this->onLoginScreen();
+    }
+
+    private function onLoginScreen(): bool
+    {
         return $this->setting->enabled()
-            && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
             && ($GLOBALS['pagenow'] ?? '') === 'wp-login.php'
             && ! (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)
             && ! (defined('REST_REQUEST') && REST_REQUEST)

@@ -273,5 +273,8 @@ return [
         'Or type a recovery code' => 'Ya da bir kurtarma kodu yazın',
         'No passkey was used. Try again, or type a recovery code.' => 'Hiçbir geçiş anahtarı kullanılmadı. Yeniden deneyin veya bir kurtarma kodu yazın.',
         'This browser cannot use passkeys. Type a recovery code instead.' => 'Bu tarayıcı geçiş anahtarlarını kullanamıyor. Bunun yerine bir kurtarma kodu yazın.',
+        'Sign in with a passkey' => 'Geçiş anahtarıyla giriş yap',
+        'No passkey was used. Try again, or sign in with your password.' => 'Hiçbir geçiş anahtarı kullanılmadı. Yeniden deneyin veya parolanızla giriş yapın.',
+        'A passkey cannot be used right now. Sign in with your password.' => 'Şu anda geçiş anahtarı kullanılamıyor. Parolanızla giriş yapın.',
     ],
 ];

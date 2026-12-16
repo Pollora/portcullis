@@ -273,5 +273,8 @@ return [
         'Or type a recovery code' => 'またはリカバリーコードを入力',
         'No passkey was used. Try again, or type a recovery code.' => 'パスキーは使用されませんでした。もう一度試すか、リカバリーコードを入力してください。',
         'This browser cannot use passkeys. Type a recovery code instead.' => 'このブラウザーではパスキーを使用できません。代わりにリカバリーコードを入力してください。',
+        'Sign in with a passkey' => 'パスキーでログイン',
+        'No passkey was used. Try again, or sign in with your password.' => 'パスキーは使用されませんでした。もう一度試すか、パスワードでログインしてください。',
+        'A passkey cannot be used right now. Sign in with your password.' => '現在パスキーは使用できません。パスワードでログインしてください。',
     ],
 ];

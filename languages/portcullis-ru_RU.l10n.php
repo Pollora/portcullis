@@ -273,5 +273,8 @@ return [
         'Or type a recovery code' => 'Или введите код восстановления',
         'No passkey was used. Try again, or type a recovery code.' => 'Ключ доступа не был использован. Попробуйте ещё раз или введите код восстановления.',
         'This browser cannot use passkeys. Type a recovery code instead.' => 'Этот браузер не умеет использовать ключи доступа. Введите код восстановления.',
+        'Sign in with a passkey' => 'Войти с помощью ключа доступа',
+        'No passkey was used. Try again, or sign in with your password.' => 'Ключ доступа не использован. Повторите попытку или войдите с паролем.',
+        'A passkey cannot be used right now. Sign in with your password.' => 'Сейчас нельзя использовать ключ доступа. Войдите с паролем.',
     ],
 ];

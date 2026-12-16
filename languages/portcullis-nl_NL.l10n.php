@@ -273,5 +273,8 @@ return [
         'Or type a recovery code' => 'Of typ een herstelcode',
         'No passkey was used. Try again, or type a recovery code.' => 'Er is geen passkey gebruikt. Probeer het opnieuw of typ een herstelcode.',
         'This browser cannot use passkeys. Type a recovery code instead.' => 'Deze browser kan geen passkeys gebruiken. Typ in plaats daarvan een herstelcode.',
+        'Sign in with a passkey' => 'Inloggen met een passkey',
+        'No passkey was used. Try again, or sign in with your password.' => 'Er is geen passkey gebruikt. Probeer het opnieuw of log in met je wachtwoord.',
+        'A passkey cannot be used right now. Sign in with your password.' => 'Een passkey kan nu niet worden gebruikt. Log in met je wachtwoord.',
     ],
 ];
