@@ -58,6 +58,11 @@ final class SecondFactorLoginGate
      */
     private int $applicationPassword = 0;
 
+    /**
+     * Account a passkey alone authenticated, 0 when none did.
+     */
+    private int $passkey = 0;
+
     public function __construct(
         private readonly SecondFactorRequirement $requirement,
         private readonly PendingLogins $pending,
@@ -87,14 +92,27 @@ final class SecondFactorLoginGate
     }
 
     /**
+     * A passkey that signed an account in by itself is both factors: whatever
+     * password the same form carried, nothing more is owed.
+     *
+     * @internal Called by {@see PasswordlessLogin}.
+     */
+    public function notePasskey(int $userId): void
+    {
+        $this->passkey = $userId;
+    }
+
+    /**
      * One request can try several sign-ons, as XML-RPC `system.multicall` does:
-     * what an application password proved for one says nothing of the next.
+     * what an application password or a passkey proved for one says nothing of
+     * the next.
      *
      * @internal Hooked on `authenticate` first.
      */
     public function forgetApplicationPassword(mixed $user): mixed
     {
         $this->applicationPassword = 0;
+        $this->passkey = 0;
 
         return $user;
     }
@@ -121,7 +139,7 @@ final class SecondFactorLoginGate
     public function hold(mixed $user, mixed $username, mixed $password): mixed
     {
         // Without a password, core is re-reading an existing session.
-        if (! $user instanceof WP_User || ! is_string($password) || $password === '' || $this->applicationPassword === $user->ID) {
+        if (! $user instanceof WP_User || ! is_string($password) || $password === '' || $this->applicationPassword === $user->ID || $this->passkey === $user->ID) {
             return $user;
         }
 

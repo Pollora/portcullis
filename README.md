@@ -485,7 +485,9 @@ password keeps working.
 The page holds no challenge: its script asks
 `wp-login.php?action=portcullis_passkey_options` for one. An address is given
 30 per 10 minutes at most, counted behind `PORTCULLIS_TRUSTED_PROXIES`, and the
-addresses of `PORTCULLIS_ALLOWLIST` are not counted. One challenge is waited for
+addresses of `PORTCULLIS_ALLOWLIST` are not counted. Behind a reverse proxy or a
+CDN, list it in `PORTCULLIS_TRUSTED_PROXIES` first: otherwise every visitor
+shares one quota, and anyone can use it up. One challenge is waited for
 per browser: with the login screen open in two tabs, the last one opened wins.
 
 #### Adding a method

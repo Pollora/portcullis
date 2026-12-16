@@ -118,6 +118,7 @@
         var note = box.querySelector('[role="status"]');
         var response = box.querySelector('input[type="hidden"]');
         var suggestion = null;
+        var expiry = null;
         // Requests for options run one after the other: each sets the cookie its answer needs.
         var queue = Promise.resolve();
         var asking = false;
@@ -153,10 +154,17 @@
 
         function send(credential) {
             response.value = JSON.stringify(answer(credential));
+
+            // A login or a password filled in by the browser stays behind.
+            login.querySelectorAll('#user_login, #user_pass').forEach(function (typed) {
+                typed.value = '';
+            });
             login.submit();
         }
 
         function withdraw() {
+            clearTimeout(expiry);
+
             if (suggestion) {
                 suggestion.abort();
                 suggestion = null;
@@ -185,7 +193,7 @@
                     field.setAttribute('autocomplete', 'username webauthn');
                     suggestion = new AbortController();
                     // Past this, the server no longer holds the challenge.
-                    setTimeout(withdraw, given.timeout);
+                    expiry = setTimeout(withdraw, given.timeout);
 
                     return get(given, { mediation: 'conditional', signal: suggestion.signal }).then(send);
                 });

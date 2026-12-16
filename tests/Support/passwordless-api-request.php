@@ -42,6 +42,6 @@ $hooks = new WordPressHookRegistrar;
 $verify = new VerifySecondFactor($factors, new SodiumSecretCipher($secret), new WordPressRecoveryCodeHasher, new InMemoryAttemptStore, new DeriveSubjects($secret), $clock, new RecordingSecondFactorEvents, new EmailCodes($factors, new KeyedCodeHasher($secret), new RecordingMailbox, $clock), new FilteredSecondFactorMethods($hooks));
 $signIn = new SignInWithoutPassword($factors, $factors, new LibraryPasskeyVerifier, new AnonymousPasskeyChallenges(new InMemoryAnonymousChallengeStore, $clock), $clock);
 $requirement = new SecondFactorRequirement(new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings]), $factors, $clock);
-$login = new PasswordlessLogin($signIn, $verify, new FixedPasskeyRelyingParty, $requirement, new FakePasskeyLoginToken, new SwitchablePasswordlessSetting, $hooks);
+$login = new PasswordlessLogin($signIn, $verify, new FixedPasskeyRelyingParty, $requirement, new FakePasskeyLoginToken, new SwitchablePasswordlessSetting, $hooks, static function (): void {});
 
 echo var_export($login->authenticate(null), true);

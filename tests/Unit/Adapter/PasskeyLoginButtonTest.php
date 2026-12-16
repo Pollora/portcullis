@@ -62,7 +62,7 @@ beforeEach(function (): void {
     $requirement = new SecondFactorRequirement(new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings]), $factors, $this->clock);
     $verify = new VerifySecondFactor($factors, new SodiumSecretCipher($secret), new WordPressRecoveryCodeHasher, new InMemoryAttemptStore, new DeriveSubjects($secret), $this->clock, new RecordingSecondFactorEvents, new EmailCodes($factors, new KeyedCodeHasher($secret), new RecordingMailbox, $this->clock), new FilteredSecondFactorMethods($hooks));
     $signIn = new SignInWithoutPassword($factors, $factors, new LibraryPasskeyVerifier, new AnonymousPasskeyChallenges($this->anonymous, $this->clock), $this->clock);
-    $login = new PasswordlessLogin($signIn, $verify, new FixedPasskeyRelyingParty(PasskeyRelyingParty::at('https://example.com/wp-login.php')), $requirement, $this->token, $this->setting, $hooks);
+    $login = new PasswordlessLogin($signIn, $verify, new FixedPasskeyRelyingParty(PasskeyRelyingParty::at('https://example.com/wp-login.php')), $requirement, $this->token, $this->setting, $hooks, static function (): void {});
     $address = new class implements ClientAddressPort
     {
         public function remoteAddress(): string

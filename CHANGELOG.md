@@ -26,6 +26,8 @@
 - **Lost your password?** no longer tells whether an account exists: a name or an
   address without one is sent to "check your email", as a known one is. Under
   `PORTCULLIS_GENERIC_LOGIN_ERRORS`, on by default.
+- The counters of second factor codes are purged daily even when the
+  brute-force protection is off.
 
 ## [2.6.1] - 2026-12-15
 
