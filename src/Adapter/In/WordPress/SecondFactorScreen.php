@@ -145,7 +145,7 @@ final class SecondFactorScreen
         }
 
         // Not after a recovery code, a sign of a lost phone, nor in the overlay. A passkey alone may trust the browser.
-        $trustDays = ($recovery && ! $passkeyOnly) || $login->interim ? 0 : $this->browsers->days();
+        $trustDays = ($recovery && ! $passkeyOnly) || $login->interim ? 0 : $this->browsers->daysFor($user->ID);
 
         if ($sent && $asked === 'passkey') {
             // Never read as a code: one answer, one attempt counted.

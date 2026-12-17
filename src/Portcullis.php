@@ -343,7 +343,7 @@ final class Portcullis
         $session = new SessionGrant($pending, $step, $page, $registrar);
         $enrolMethod = new EnrolMethod($factors, new FilteredSecondFactorMethods($registrar), $codes, $events, $policy);
         $enrolEmail = new EnrolEmail($factors, $emails, $codes, $events);
-        $browsers = new TrustedBrowsers($factors, $policy, $clock);
+        $browsers = new TrustedBrowsers($factors, $policy, $clock, new EnvironmentPasswordlessSetting, $factors);
 
         $gate = new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers);
         $gate->register();

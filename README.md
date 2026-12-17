@@ -408,6 +408,10 @@ as the setting goes back to 0; shortening it shortens the trust already given.
 The browser keeps a random token in an `HttpOnly` cookie, the database only its
 hash; an account holds ten at most.
 
+With `PORTCULLIS_PASSWORDLESS` on, an account that keeps only its passkeys is
+spared nothing: its passkey signs it in by itself, so no browser is offered to it
+or remembered.
+
 #### Passkeys
 
 An account that already has a second factor can add passkeys from the account
@@ -444,6 +448,11 @@ last passkey of such an account turns two-factor authentication off, which a
 role that requires it refuses. The action
 `pollora/portcullis/second_factor_method_removed` passes the account and what
 was removed (`totp`, `email` or `added`), and the owner gets an email.
+
+With `PORTCULLIS_PASSWORDLESS` on, such an account signs in without a password:
+the passkey is enough. The password stays as the way back when the passkeys are
+lost, followed by a recovery code; with both lost, an administrator runs
+`wp portcullis 2fa reset`.
 
 They need `composer require web-auth/webauthn-lib` and a site served over HTTPS
 (or `localhost`); without either, nothing about them is shown. They are on when

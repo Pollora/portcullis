@@ -3,14 +3,16 @@
 declare(strict_types=1);
 
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
+use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
 use Pollora\Portcullis\Port\Out\TwoFactorPolicyPort;
 use Pollora\Portcullis\Tests\Support\FrozenClock;
 use Pollora\Portcullis\Tests\Support\InMemorySecondFactorStore;
+use Pollora\Portcullis\Tests\Support\SwitchablePasswordlessSetting;
 
-function trustingFor(int $days, InMemorySecondFactorStore $factors, FrozenClock $clock, bool $enabled = true): TrustedBrowsers
+function trustingFor(int $days, InMemorySecondFactorStore $factors, FrozenClock $clock, bool $enabled = true, bool $passwordless = false, bool $passkeys = true): TrustedBrowsers
 {
-    $policy = new class(new TwoFactorPolicy($enabled, [], 14, false, $days)) implements TwoFactorPolicyPort
+    $policy = new class(new TwoFactorPolicy($enabled, [], 14, false, $days, passkeys: $passkeys)) implements TwoFactorPolicyPort
     {
         public function __construct(private readonly TwoFactorPolicy $value) {}
 
@@ -20,7 +22,10 @@ function trustingFor(int $days, InMemorySecondFactorStore $factors, FrozenClock 
         }
     };
 
-    return new TrustedBrowsers($factors, $policy, $clock);
+    $setting = new SwitchablePasswordlessSetting;
+    $setting->on = $passwordless;
+
+    return new TrustedBrowsers($factors, $policy, $clock, $setting, $factors);
 }
 
 beforeEach(function (): void {
@@ -86,3 +91,33 @@ it('follows a rewritten hash only from the password that was trusted', function 
 
     expect($this->factors->trustedPassword(7))->toBe('second')->and($browsers->count(7))->toBe(1);
 });
+
+it('spares nothing to an account whose passkey signs it in alone', function (): void {
+    [$token] = trustingFor(30, $this->factors, $this->clock)->trust(7, 'print') ?? [''];
+    $this->factors->addPasskey(7, new Passkey('key', 'cose', 0, 'example.test', 'Phone', 0));
+    $browsers = trustingFor(30, $this->factors, $this->clock, passwordless: true);
+
+    expect($browsers->daysFor(7))->toBe(0)
+        ->and($browsers->trusts(7, $token, 'print'))->toBeFalse()
+        ->and($browsers->trust(7, 'print'))->toBeNull()
+        ->and($browsers->count(7))->toBe(0)
+        ->and($browsers->days())->toBe(30);
+});
+
+it('keeps trusting browsers where a passkey cannot stand for the password', function (Closure $arrange, bool $passwordless, bool $passkeys): void {
+    $arrange($this->factors);
+    [$token] = trustingFor(30, $this->factors, $this->clock)->trust(7, 'print') ?? [''];
+    $browsers = trustingFor(30, $this->factors, $this->clock, passwordless: $passwordless, passkeys: $passkeys);
+
+    expect($browsers->daysFor(7))->toBe(30)
+        ->and($browsers->trusts(7, $token, 'print'))->toBeTrue()
+        ->and($browsers->count(7))->toBe(1);
+})->with([
+    'passwordless sign-in off' => [fn (InMemorySecondFactorStore $factors) => $factors->addPasskey(7, new Passkey('key', 'cose', 0, 'example.test', 'Phone', 0)), false, true],
+    'passkeys off' => [fn (InMemorySecondFactorStore $factors) => $factors->addPasskey(7, new Passkey('key', 'cose', 0, 'example.test', 'Phone', 0)), true, false],
+    'no passkey' => [fn (InMemorySecondFactorStore $factors) => null, true, true],
+    'an authenticator app beside the passkey' => [function (InMemorySecondFactorStore $factors): void {
+        $factors->addPasskey(7, new Passkey('key', 'cose', 0, 'example.test', 'Phone', 0));
+        $factors->saveTotp(7, 'sealed', 0);
+    }, true, true],
+]);
