@@ -111,6 +111,7 @@ it('shows the value and the origin of each setting, locked when the deployment d
         'grace_days' => ['value' => 3, 'locked' => false, 'from' => 'Saved from this screen'],
         'methods' => ['value' => ['totp', 'recovery_codes', 'passkey'], 'locked' => false, 'from' => 'Default value'],
         'trusted_devices_days' => ['value' => 0, 'locked' => false, 'from' => 'Default value'],
+        'passwordless' => ['value' => false, 'locked' => false, 'from' => 'Default value'],
     ])
         ->and($data['roles'])->toBe([['slug' => 'administrator', 'name' => 'Administrator'], ['slug' => 'editor', 'name' => 'Editor']])
         ->and($data['maxGraceDays'])->toBe(365)
@@ -813,3 +814,24 @@ describe('accounts of passkeys alone', function (): void {
         'second step off' => [['enabled' => false], false, null, 1, []],
     ]);
 });
+
+it('shows signing in with a passkey alone, and says what keeps it from working', function (array $file, bool $library, ?string $loginUrl, array $notices): void {
+    $party = $loginUrl === null ? null : PasskeyRelyingParty::at($loginUrl);
+    $view = new SettingsView(resolver($file), new WordPressAccountDirectory, new UserMetaSecondFactorStore, throttleShown(), new InMemorySlugProvider(null), new FilteredSecondFactorMethods(new WordPressHookRegistrar), new ScriptedPasskeyVerifier(available: $library), new FixedPasskeyRelyingParty($party));
+    $data = $view->data(account(1));
+
+    expect($data['settings']['passwordless'])->toBe(['value' => true, 'locked' => true, 'from' => 'Set in config/pollora/portcullis.php'])
+        ->and($data['notices'])->toBe($notices);
+})->with([
+    'second factor off' => [['passwordless' => true], true, 'https://example.test/wp-login.php', ['Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then.']],
+    'passkeys not allowed' => [['enabled' => true, 'passwordless' => true, 'methods' => ['email']], true, 'https://example.test/wp-login.php', ['Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are.']],
+    'library missing' => [['enabled' => true, 'passwordless' => true], false, 'https://example.test/wp-login.php', [
+        'Passkeys are allowed, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.',
+        'Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib.',
+    ]],
+    'not over HTTPS' => [['enabled' => true, 'passwordless' => true], true, null, [
+        'Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.',
+        'Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name.',
+    ]],
+    'nothing wrong' => [['enabled' => true, 'passwordless' => true], true, 'https://example.test/wp-login.php', []],
+]);

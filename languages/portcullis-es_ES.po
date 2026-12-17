@@ -836,3 +836,45 @@ msgstr "No se ha usado ninguna llave de acceso. Inténtalo de nuevo o accede con
 
 msgid "A passkey cannot be used right now. Sign in with your password."
 msgstr "Ahora mismo no se puede usar una llave de acceso. Accede con tu contraseña."
+
+msgid "Allow signing in with a passkey alone"
+msgstr "Permitir acceder solo con una llave de acceso"
+
+msgid "The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working."
+msgstr "La pantalla de acceso muestra un botón, y una llave de acceso inicia sesión sin usuario, contraseña ni código: son dos factores en un solo gesto. Solo funcionan las llaves que guarda el propio dispositivo, y las contraseñas siguen funcionando."
+
+msgid "Signing in with a passkey alone"
+msgstr "Acceso solo con una llave de acceso"
+
+msgid "Signing in with a passkey alone is off"
+msgstr "El acceso solo con una llave de acceso está desactivado"
+
+msgid "Security"
+msgstr "Seguridad"
+
+msgid "Nobody is offered it: passwords and second factors work as before."
+msgstr "No se ofrece a nadie: las contraseñas y los segundos factores funcionan como antes."
+
+msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
+msgstr "Este sitio parece estar detrás de un proxy inverso o una CDN que Portcullis no conoce: todos los visitantes comparten entonces una única cuota de desafíos y cualquiera puede agotarla. Indique sus direcciones en PORTCULLIS_TRUSTED_PROXIES."
+
+msgid "Signing in with a passkey alone is on"
+msgstr "El acceso solo con una llave de acceso está activado"
+
+msgid "The login screen offers it, and a passkey signs in without a password or a code."
+msgstr "La pantalla de acceso lo ofrece, y una llave de acceso inicia sesión sin contraseña ni código."
+
+msgid "Signing in with a passkey alone needs attention"
+msgstr "El acceso solo con una llave de acceso requiere atención"
+
+msgid "Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then."
+msgstr "El acceso solo con una llave de acceso está activado, pero necesita que el segundo factor esté activado: no hace nada hasta entonces."
+
+msgid "Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are."
+msgstr "El acceso solo con una llave de acceso está activado, pero las llaves de acceso no están permitidas: no hace nada hasta que lo estén."
+
+msgid "Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "El acceso solo con una llave de acceso está activado, pero no puede funcionar hasta que se instale la biblioteca WebAuthn: composer require web-auth/webauthn-lib."
+
+msgid "Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name."
+msgstr "El acceso solo con una llave de acceso está activado, pero los navegadores solo ofrecen llaves de acceso a un sitio servido por HTTPS bajo un nombre de dominio."

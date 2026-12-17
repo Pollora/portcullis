@@ -17,6 +17,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsView;
 use Pollora\Portcullis\Adapter\In\WordPress\AttemptPurgeScheduler;
 use Pollora\Portcullis\Adapter\In\WordPress\AuthorArchiveGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\AuthorLinkRewriter;
+use Pollora\Portcullis\Adapter\In\WordPress\Cli\PasswordlessCommand;
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\PortcullisCommand;
 use Pollora\Portcullis\Adapter\In\WordPress\Cli\TwoFactorCommand;
 use Pollora\Portcullis\Adapter\In\WordPress\EnrolmentForms;
@@ -28,6 +29,7 @@ use Pollora\Portcullis\Adapter\In\WordPress\LoginThrottleGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginUrlRewriter;
 use Pollora\Portcullis\Adapter\In\WordPress\OpenSessionGuard;
 use Pollora\Portcullis\Adapter\In\WordPress\PasskeyLoginButton;
+use Pollora\Portcullis\Adapter\In\WordPress\PasswordlessHealth;
 use Pollora\Portcullis\Adapter\In\WordPress\PasswordlessLogin;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorForm;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
@@ -44,7 +46,6 @@ use Pollora\Portcullis\Adapter\Out\WordPress\CookieLoginStep;
 use Pollora\Portcullis\Adapter\Out\WordPress\CookiePasskeyLoginToken;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentAccountEnumerationSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentFeatureToggle;
-use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentPasswordlessSetting;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentReader;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentSlugProvider;
 use Pollora\Portcullis\Adapter\Out\WordPress\EnvironmentThrottleSettings;
@@ -94,6 +95,7 @@ use Pollora\Portcullis\Application\Service\KeepPasskeysOnly;
 use Pollora\Portcullis\Application\Service\LimitPasskeyChallenges;
 use Pollora\Portcullis\Application\Service\MatchHiddenLoginRequest;
 use Pollora\Portcullis\Application\Service\PasskeyChallenges;
+use Pollora\Portcullis\Application\Service\PasswordlessFromPolicy;
 use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RecordFailedAttempt;
 use Pollora\Portcullis\Application\Service\RemoveAccountRoutes;
@@ -104,6 +106,7 @@ use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\ResolveClientIp;
 use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\ReviewPasswordless;
 use Pollora\Portcullis\Application\Service\RewriteLoginUrl;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\SignInWithoutPassword;
@@ -121,7 +124,6 @@ use Pollora\Portcullis\Port\Out\FeatureTogglePort;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\SlugProviderPort;
 use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
-use Pollora\Portcullis\Port\Out\TwoFactorPolicyPort;
 use Throwable;
 
 /**
@@ -260,7 +262,11 @@ final class Portcullis
             : null;
         $follow = new FollowUpEnrolments($directory, $factors, new SecondFactorRequirement($policy, $factors, $clock), $events, $clock);
 
-        (new SettingsRoutes($view, new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings, $directory), $registrar, new PendingView($follow, $clock), $verify, $emails))->register();
+        $change = new ChangeTwoFactorPolicy($policy, new StoredTwoFactorSettings, $directory);
+        $review = new ReviewPasswordless($policy, new LibraryPasskeyVerifier, new WordPressPasskeyRelyingParty);
+        (new PasswordlessHealth(new PasswordlessFromPolicy($policy), $review, $throttleSettings, $registrar))->register();
+        PasswordlessCommand::register(new PasswordlessCommand($policy, $change, $review));
+        (new SettingsRoutes($view, $change, $registrar, new PendingView($follow, $clock), $verify, $emails))->register();
         (new ImportRoutes(new ImportView(new ImportLegacyFactors(new TwoFactorPluginFactors, $factors, SodiumSecretCipher::fromEnvironment(), $clock), $policy), $registrar, new IdentityProof($view, $verify, $emails)))->register();
         (new SettingsPage($registrar, static function (): never {
             exit;
@@ -302,12 +308,12 @@ final class Portcullis
      * Booted after the brute-force protection, whose verdict on `authenticate`
      * must be known first, and independent of it.
      *
-     * @param  TwoFactorPolicyPort  $policy  Source of the policy.
+     * @param  ResolveTwoFactorPolicy  $policy  Source of the policy.
      * @param  AttemptStorePort|null  $store  Injected store, `null` for the default table.
      * @param  HookRegistrarPort  $registrar  Hook system of the host.
      * @param  ThrottleSettingsPort  $throttleSettings  Where the trusted proxies and the allowlist come from.
      */
-    private static function bootTwoFactorLogin(TwoFactorPolicyPort $policy, ?AttemptStorePort $store, HookRegistrarPort $registrar, ThrottleSettingsPort $throttleSettings): void
+    private static function bootTwoFactorLogin(ResolveTwoFactorPolicy $policy, ?AttemptStorePort $store, HookRegistrarPort $registrar, ThrottleSettingsPort $throttleSettings): void
     {
         if (! $policy->policy()->enabled) {
             return;
@@ -343,7 +349,7 @@ final class Portcullis
         $session = new SessionGrant($pending, $step, $page, $registrar);
         $enrolMethod = new EnrolMethod($factors, new FilteredSecondFactorMethods($registrar), $codes, $events, $policy);
         $enrolEmail = new EnrolEmail($factors, $emails, $codes, $events);
-        $browsers = new TrustedBrowsers($factors, $policy, $clock, new EnvironmentPasswordlessSetting, $factors);
+        $browsers = new TrustedBrowsers($factors, $policy, $clock, new PasswordlessFromPolicy($policy), $factors);
 
         $gate = new SecondFactorLoginGate($requirement, $pending, $step, $clock, $registrar, $browsers);
         $gate->register();
@@ -360,7 +366,7 @@ final class Portcullis
             $relyingParty,
             $requirement,
             new CookiePasskeyLoginToken,
-            new EnvironmentPasswordlessSetting,
+            new PasswordlessFromPolicy($policy),
             $registrar,
             $gate->notePasskey(...),
         );

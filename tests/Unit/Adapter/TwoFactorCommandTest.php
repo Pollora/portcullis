@@ -183,7 +183,7 @@ it('is wired at boot under WP-CLI, with or without the brute-force protection', 
         echo implode(',', array_keys(WP_CLI::\$commands));
         PHP;
 
-    expect(runInSubprocess($code)['stdout'])->toBe('portcullis,hidden-login,portcullis 2fa');
+    expect(runInSubprocess($code)['stdout'])->toBe('portcullis,hidden-login,portcullis passwordless,portcullis 2fa');
 })->with(['true', 'false']);
 
 it('lifts the second factor lockout along with the login one', function (): void {

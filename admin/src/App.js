@@ -200,6 +200,18 @@ export default function App( { strings } ) {
 						</div>
 
 						<div className="portcullis-row">
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ strings.passwordless }
+								help={ strings.passwordlessHelp }
+								checked={ form.passwordless }
+								disabled={ settings.passwordless.locked || ! form.enabled || ! form.methods.includes( 'passkey' ) }
+								onChange={ ( on ) => set( 'passwordless', on ) }
+							/>
+							<Source setting={ settings.passwordless } />
+						</div>
+
+						<div className="portcullis-row">
 							<TextControl
 								__nextHasNoMarginBottom
 								__next40pxDefaultSize

@@ -836,3 +836,45 @@ msgstr "Aucune clé d’accès n’a été utilisée. Réessayez ou connectez-vo
 
 msgid "A passkey cannot be used right now. Sign in with your password."
 msgstr "Impossible d’utiliser une clé d’accès pour le moment. Connectez-vous avec votre mot de passe."
+
+msgid "Allow signing in with a passkey alone"
+msgstr "Autoriser la connexion avec une clé d’accès seule"
+
+msgid "The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working."
+msgstr "L’écran de connexion propose un bouton, et une clé d’accès connecte sans identifiant, sans mot de passe ni code : ce sont deux facteurs en un seul geste. Seules les clés conservées par l’appareil lui-même fonctionnent, et les mots de passe continuent de marcher."
+
+msgid "Signing in with a passkey alone"
+msgstr "Connexion avec une clé d’accès seule"
+
+msgid "Signing in with a passkey alone is off"
+msgstr "La connexion avec une clé d’accès seule est désactivée"
+
+msgid "Security"
+msgstr "Sécurité"
+
+msgid "Nobody is offered it: passwords and second factors work as before."
+msgstr "Personne ne se la voit proposer : les mots de passe et les seconds facteurs fonctionnent comme avant."
+
+msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
+msgstr "Ce site semble se trouver derrière un proxy inverse ou un CDN que Portcullis ne connaît pas : tous les visiteurs se partagent alors un seul quota de défis, et n’importe qui peut l’épuiser. Indiquez ses adresses dans PORTCULLIS_TRUSTED_PROXIES."
+
+msgid "Signing in with a passkey alone is on"
+msgstr "La connexion avec une clé d’accès seule est activée"
+
+msgid "The login screen offers it, and a passkey signs in without a password or a code."
+msgstr "L’écran de connexion la propose, et une clé d’accès connecte sans mot de passe ni code."
+
+msgid "Signing in with a passkey alone needs attention"
+msgstr "La connexion avec une clé d’accès seule demande votre attention"
+
+msgid "Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then."
+msgstr "La connexion avec une clé d’accès seule est activée, mais elle exige que le second facteur soit activé : elle ne fait rien tant qu’il ne l’est pas."
+
+msgid "Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are."
+msgstr "La connexion avec une clé d’accès seule est activée, mais les clés d’accès ne sont pas autorisées : elle ne fait rien tant qu’elles ne le sont pas."
+
+msgid "Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "La connexion avec une clé d’accès seule est activée, mais elle ne peut pas fonctionner tant que la bibliothèque WebAuthn n’est pas installée : composer require web-auth/webauthn-lib."
+
+msgid "Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name."
+msgstr "La connexion avec une clé d’accès seule est activée, mais les navigateurs ne proposent les clés d’accès qu’à un site servi en HTTPS sous un nom de domaine."

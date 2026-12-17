@@ -850,3 +850,45 @@ msgstr "Ключ доступа не использован. Повторите 
 
 msgid "A passkey cannot be used right now. Sign in with your password."
 msgstr "Сейчас нельзя использовать ключ доступа. Войдите с паролем."
+
+msgid "Allow signing in with a passkey alone"
+msgstr "Разрешить вход только по ключу доступа"
+
+msgid "The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working."
+msgstr "На экране входа появляется кнопка, и ключ доступа выполняет вход без логина, пароля и кода: два фактора одним жестом. Работают только ключи, хранящиеся на самом устройстве, а пароли продолжают работать."
+
+msgid "Signing in with a passkey alone"
+msgstr "Вход только по ключу доступа"
+
+msgid "Signing in with a passkey alone is off"
+msgstr "Вход только по ключу доступа выключен"
+
+msgid "Security"
+msgstr "Безопасность"
+
+msgid "Nobody is offered it: passwords and second factors work as before."
+msgstr "Его никому не предлагают: пароли и вторые факторы работают как раньше."
+
+msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
+msgstr "Похоже, сайт находится за обратным прокси или CDN, о котором Portcullis не знает: все посетители тогда делят одну квоту запросов, и любой может её исчерпать. Укажите его адреса в PORTCULLIS_TRUSTED_PROXIES."
+
+msgid "Signing in with a passkey alone is on"
+msgstr "Вход только по ключу доступа включён"
+
+msgid "The login screen offers it, and a passkey signs in without a password or a code."
+msgstr "Экран входа его предлагает, и ключ доступа выполняет вход без пароля и кода."
+
+msgid "Signing in with a passkey alone needs attention"
+msgstr "Вход только по ключу доступа требует внимания"
+
+msgid "Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then."
+msgstr "Вход только по ключу доступа включён, но требует включённого второго фактора: пока он выключен, ничего не происходит."
+
+msgid "Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are."
+msgstr "Вход только по ключу доступа включён, но ключи доступа не разрешены: пока они не разрешены, ничего не происходит."
+
+msgid "Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "Вход только по ключу доступа включён, но не сможет работать, пока не установлена библиотека WebAuthn: composer require web-auth/webauthn-lib."
+
+msgid "Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name."
+msgstr "Вход только по ключу доступа включён, но браузеры предлагают ключи доступа только сайту, работающему по HTTPS под доменным именем."

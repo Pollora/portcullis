@@ -4,6 +4,17 @@
 
 ### Added
 
+- Signing in with a passkey alone is now a setting like the others: a switch in
+  Settings > Secure login, a `passwordless` key in the `two_factor` section of
+  the configuration file, and still `PORTCULLIS_PASSWORDLESS` (which wins and
+  locks the switch). Turning it on asks for the same proof as turning the second
+  step down, and needs the second step on, with passkeys.
+- `wp portcullis passwordless on|off|status`.
+- A Site Health test for it, and notices on the settings screen: the second
+  step off, passkeys not allowed, no WebAuthn library, no HTTPS under a domain
+  name, and a reverse proxy nobody listed (every visitor then shares one quota
+  of challenges).
+
 - With `PORTCULLIS_PASSWORDLESS` on, an account that keeps only its passkeys is
   no longer spared the second step on a trusted browser: its passkey signs it in
   by itself, and its password alone opens nothing.

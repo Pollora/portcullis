@@ -850,3 +850,45 @@ msgstr "Nie użyto klucza dostępu. Spróbuj ponownie lub zaloguj się hasłem."
 
 msgid "A passkey cannot be used right now. Sign in with your password."
 msgstr "Nie można teraz użyć klucza dostępu. Zaloguj się hasłem."
+
+msgid "Allow signing in with a passkey alone"
+msgstr "Zezwalaj na logowanie samym kluczem dostępu"
+
+msgid "The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working."
+msgstr "Ekran logowania pokazuje przycisk, a klucz dostępu loguje bez nazwy użytkownika, hasła i kodu: dwa składniki jednym gestem. Działają tylko klucze przechowywane przez samo urządzenie, a hasła nadal działają."
+
+msgid "Signing in with a passkey alone"
+msgstr "Logowanie samym kluczem dostępu"
+
+msgid "Signing in with a passkey alone is off"
+msgstr "Logowanie samym kluczem dostępu jest wyłączone"
+
+msgid "Security"
+msgstr "Bezpieczeństwo"
+
+msgid "Nobody is offered it: passwords and second factors work as before."
+msgstr "Nikt go nie dostaje: hasła i drugie składniki działają jak dotąd."
+
+msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
+msgstr "Ta witryna wydaje się działać za zwrotnym proxy lub CDN, o którym Portcullis nie wie: wszyscy odwiedzający dzielą wtedy jeden limit wyzwań i każdy może go wyczerpać. Podaj jego adresy w PORTCULLIS_TRUSTED_PROXIES."
+
+msgid "Signing in with a passkey alone is on"
+msgstr "Logowanie samym kluczem dostępu jest włączone"
+
+msgid "The login screen offers it, and a passkey signs in without a password or a code."
+msgstr "Ekran logowania je oferuje, a klucz dostępu loguje bez hasła i kodu."
+
+msgid "Signing in with a passkey alone needs attention"
+msgstr "Logowanie samym kluczem dostępu wymaga uwagi"
+
+msgid "Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then."
+msgstr "Logowanie samym kluczem dostępu jest włączone, ale wymaga włączonego drugiego składnika: do tego czasu nic nie robi."
+
+msgid "Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are."
+msgstr "Logowanie samym kluczem dostępu jest włączone, ale klucze dostępu nie są dozwolone: do tego czasu nic nie robi."
+
+msgid "Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "Logowanie samym kluczem dostępu jest włączone, ale nie zadziała, dopóki nie zainstalujesz biblioteki WebAuthn: composer require web-auth/webauthn-lib."
+
+msgid "Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name."
+msgstr "Logowanie samym kluczem dostępu jest włączone, ale przeglądarki oferują klucze dostępu tylko witrynie obsługiwanej przez HTTPS pod nazwą domeny."

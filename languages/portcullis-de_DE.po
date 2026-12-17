@@ -836,3 +836,45 @@ msgstr "Kein Passkey verwendet. Versuchen Sie es erneut oder melden Sie sich mit
 
 msgid "A passkey cannot be used right now. Sign in with your password."
 msgstr "Ein Passkey kann gerade nicht verwendet werden. Melden Sie sich mit Ihrem Passwort an."
+
+msgid "Allow signing in with a passkey alone"
+msgstr "Anmeldung allein mit einem Passkey erlauben"
+
+msgid "The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working."
+msgstr "Der Anmeldebildschirm zeigt eine Schaltfläche, und ein Passkey meldet ohne Benutzername, Passwort oder Code an: zwei Faktoren in einer Geste. Nur Passkeys, die das Gerät selbst speichert, funktionieren, und Passwörter funktionieren weiterhin."
+
+msgid "Signing in with a passkey alone"
+msgstr "Anmeldung allein mit einem Passkey"
+
+msgid "Signing in with a passkey alone is off"
+msgstr "Die Anmeldung allein mit einem Passkey ist aus"
+
+msgid "Security"
+msgstr "Sicherheit"
+
+msgid "Nobody is offered it: passwords and second factors work as before."
+msgstr "Niemandem wird sie angeboten: Passwörter und zweite Faktoren funktionieren wie bisher."
+
+msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
+msgstr "Diese Website scheint hinter einem Reverse-Proxy oder CDN zu liegen, den Portcullis nicht kennt: Alle Besucher teilen sich dann ein einziges Kontingent an Challenges, und jeder kann es aufbrauchen. Tragen Sie seine Adressen in PORTCULLIS_TRUSTED_PROXIES ein."
+
+msgid "Signing in with a passkey alone is on"
+msgstr "Die Anmeldung allein mit einem Passkey ist an"
+
+msgid "The login screen offers it, and a passkey signs in without a password or a code."
+msgstr "Der Anmeldebildschirm bietet sie an, und ein Passkey meldet ohne Passwort oder Code an."
+
+msgid "Signing in with a passkey alone needs attention"
+msgstr "Die Anmeldung allein mit einem Passkey braucht Aufmerksamkeit"
+
+msgid "Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then."
+msgstr "Die Anmeldung allein mit einem Passkey ist an, setzt aber den zweiten Faktor voraus: Ohne ihn bewirkt sie nichts."
+
+msgid "Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are."
+msgstr "Die Anmeldung allein mit einem Passkey ist an, aber Passkeys sind nicht erlaubt: Sie bewirkt nichts, bis sie es sind."
+
+msgid "Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "Die Anmeldung allein mit einem Passkey ist an, kann aber erst funktionieren, wenn die WebAuthn-Bibliothek installiert ist: composer require web-auth/webauthn-lib."
+
+msgid "Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name."
+msgstr "Die Anmeldung allein mit einem Passkey ist an, aber Browser bieten Passkeys nur einer Website an, die per HTTPS unter einem Domainnamen ausgeliefert wird."

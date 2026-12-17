@@ -822,3 +822,45 @@ msgstr "パスキーは使用されませんでした。もう一度試すか、
 
 msgid "A passkey cannot be used right now. Sign in with your password."
 msgstr "現在パスキーは使用できません。パスワードでログインしてください。"
+
+msgid "Allow signing in with a passkey alone"
+msgstr "パスキーだけでのログインを許可"
+
+msgid "The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working."
+msgstr "ログイン画面にボタンが表示され、パスキーだけでユーザー名・パスワード・コードなしにログインできます。1回の操作で2要素を満たします。端末自体が保管するパスキーのみ使え、パスワードも引き続き使えます。"
+
+msgid "Signing in with a passkey alone"
+msgstr "パスキーだけでのログイン"
+
+msgid "Signing in with a passkey alone is off"
+msgstr "パスキーだけでのログインはオフです"
+
+msgid "Security"
+msgstr "セキュリティ"
+
+msgid "Nobody is offered it: passwords and second factors work as before."
+msgstr "誰にも提供されません。パスワードと第2要素はこれまでどおり動作します。"
+
+msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
+msgstr "このサイトは、Portcullis に知らされていないリバースプロキシまたは CDN の背後にあるようです。すべての訪問者が1つのチャレンジ枠を共有し、誰でも使い切れてしまいます。そのアドレスを PORTCULLIS_TRUSTED_PROXIES に指定してください。"
+
+msgid "Signing in with a passkey alone is on"
+msgstr "パスキーだけでのログインはオンです"
+
+msgid "The login screen offers it, and a passkey signs in without a password or a code."
+msgstr "ログイン画面で提供され、パスキーだけでパスワードやコードなしにログインできます。"
+
+msgid "Signing in with a passkey alone needs attention"
+msgstr "パスキーだけでのログインに確認が必要です"
+
+msgid "Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then."
+msgstr "パスキーだけでのログインはオンですが、第2要素がオンである必要があります。それまでは何も行われません。"
+
+msgid "Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are."
+msgstr "パスキーだけでのログインはオンですが、パスキーが許可されていません。許可されるまでは何も行われません。"
+
+msgid "Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "パスキーだけでのログインはオンですが、WebAuthn ライブラリがインストールされるまで動作しません: composer require web-auth/webauthn-lib。"
+
+msgid "Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name."
+msgstr "パスキーだけでのログインはオンですが、ブラウザーは、ドメイン名で HTTPS 配信されているサイトにのみパスキーを提示します。"

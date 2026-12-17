@@ -16,6 +16,8 @@ final readonly class ResolvedTwoFactorPolicy
      * @param  SettingSource  $methods  Source of {@see TwoFactorPolicy::methods()}.
      * @param  SettingSource  $trustedDays  Source of {@see TwoFactorPolicy::$trustedDays}.
      * @param  list<IgnoredSetting>  $ignored  Settings written somewhere that could not be used.
+     * @param  bool  $passwordless  Whether signing in with a passkey alone is offered.
+     * @param  SettingSource  $passwordlessSource  Source of {@see self::$passwordless}.
      */
     public function __construct(
         public TwoFactorPolicy $policy,
@@ -25,5 +27,7 @@ final readonly class ResolvedTwoFactorPolicy
         public array $ignored = [],
         public SettingSource $methods = SettingSource::Default,
         public SettingSource $trustedDays = SettingSource::Default,
+        public bool $passwordless = false,
+        public SettingSource $passwordlessSource = SettingSource::Default,
     ) {}
 }

@@ -836,3 +836,45 @@ msgstr "Hiçbir geçiş anahtarı kullanılmadı. Yeniden deneyin veya parolanı
 
 msgid "A passkey cannot be used right now. Sign in with your password."
 msgstr "Şu anda geçiş anahtarı kullanılamıyor. Parolanızla giriş yapın."
+
+msgid "Allow signing in with a passkey alone"
+msgstr "Yalnızca bir geçiş anahtarıyla girişe izin ver"
+
+msgid "The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working."
+msgstr "Giriş ekranı bir düğme gösterir ve geçiş anahtarı kullanıcı adı, parola veya kod olmadan giriş yapar: tek harekette iki faktör. Yalnızca cihazın kendisinin sakladığı anahtarlar çalışır ve parolalar çalışmaya devam eder."
+
+msgid "Signing in with a passkey alone"
+msgstr "Yalnızca geçiş anahtarıyla giriş"
+
+msgid "Signing in with a passkey alone is off"
+msgstr "Yalnızca geçiş anahtarıyla giriş kapalı"
+
+msgid "Security"
+msgstr "Güvenlik"
+
+msgid "Nobody is offered it: passwords and second factors work as before."
+msgstr "Kimseye sunulmaz: parolalar ve ikinci faktörler eskisi gibi çalışır."
+
+msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
+msgstr "Bu site, Portcullis’in bilmediği bir ters proxy veya CDN’nin arkasında görünüyor: tüm ziyaretçiler tek bir sınama kotasını paylaşır ve herkes onu tüketebilir. Adreslerini PORTCULLIS_TRUSTED_PROXIES içinde belirtin."
+
+msgid "Signing in with a passkey alone is on"
+msgstr "Yalnızca geçiş anahtarıyla giriş açık"
+
+msgid "The login screen offers it, and a passkey signs in without a password or a code."
+msgstr "Giriş ekranı bunu sunar ve geçiş anahtarı parola veya kod olmadan giriş yapar."
+
+msgid "Signing in with a passkey alone needs attention"
+msgstr "Yalnızca geçiş anahtarıyla giriş dikkat gerektiriyor"
+
+msgid "Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then."
+msgstr "Yalnızca geçiş anahtarıyla giriş açık, ancak ikinci faktörün açık olmasını gerektirir: o zamana kadar hiçbir şey yapmaz."
+
+msgid "Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are."
+msgstr "Yalnızca geçiş anahtarıyla giriş açık, ancak geçiş anahtarlarına izin verilmiyor: izin verilene kadar hiçbir şey yapmaz."
+
+msgid "Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "Yalnızca geçiş anahtarıyla giriş açık, ancak WebAuthn kitaplığı kurulana kadar çalışamaz: composer require web-auth/webauthn-lib."
+
+msgid "Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name."
+msgstr "Yalnızca geçiş anahtarıyla giriş açık, ancak tarayıcılar geçiş anahtarlarını yalnızca alan adı altında HTTPS ile sunulan bir siteye önerir."

@@ -144,6 +144,12 @@ msgstr ""
 msgid "Days a browser can be trusted"
 msgstr ""
 
+msgid "Allow signing in with a passkey alone"
+msgstr ""
+
+msgid "The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working."
+msgstr ""
+
 msgid "Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in."
 msgstr ""
 
@@ -492,7 +498,43 @@ msgstr ""
 msgid "A passkey cannot be used right now. Sign in with your password."
 msgstr ""
 
+msgid "Signing in with a passkey alone"
+msgstr ""
+
+msgid "Signing in with a passkey alone is off"
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Nobody is offered it: passwords and second factors work as before."
+msgstr ""
+
+msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
+msgstr ""
+
+msgid "Signing in with a passkey alone is on"
+msgstr ""
+
+msgid "The login screen offers it, and a passkey signs in without a password or a code."
+msgstr ""
+
+msgid "Signing in with a passkey alone needs attention"
+msgstr ""
+
 msgid "<strong>Error:</strong> That passkey could not be verified. Try again, or sign in with your password."
+msgstr ""
+
+msgid "Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then."
+msgstr ""
+
+msgid "Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are."
+msgstr ""
+
+msgid "Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr ""
+
+msgid "Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name."
 msgstr ""
 
 msgid "Enter a recovery code"

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Pollora\Portcullis\Application\Service\PasswordlessFromPolicy;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
 use Pollora\Portcullis\Domain\Model\IgnoredSetting;
 use Pollora\Portcullis\Domain\Model\SettingSource;
@@ -191,3 +192,38 @@ it('ignores methods holding something that cannot be a name', function (string $
     expect($resolved->policy->addedMethods)->toBe([])
         ->and($resolved->ignored)->toEqual([new IgnoredSetting(SettingSource::File, 'methods')]);
 })->with([str_repeat('a', 33), 'Sms', 'two words', "sms\n!"]);
+
+it('keeps signing in with a passkey alone off, and from the default, until a layer says otherwise', function (): void {
+    $resolved = (new ResolveTwoFactorPolicy([layer(SettingSource::File, ['enabled' => true])]))->resolve();
+
+    expect($resolved->passwordless)->toBeFalse()
+        ->and($resolved->passwordlessSource)->toBe(SettingSource::Default)
+        ->and((new PasswordlessFromPolicy(new ResolveTwoFactorPolicy([layer(SettingSource::File, null)])))->enabled())->toBeFalse();
+});
+
+it('lets the strongest layer decide signing in with a passkey alone, as it does the rest', function (): void {
+    $policy = new ResolveTwoFactorPolicy([
+        layer(SettingSource::Environment, ['passwordless' => 'off']),
+        layer(SettingSource::File, ['passwordless' => true]),
+        layer(SettingSource::Database, ['passwordless' => true]),
+    ]);
+    $resolved = $policy->resolve();
+
+    expect($resolved->passwordless)->toBeFalse()
+        ->and($resolved->passwordlessSource)->toBe(SettingSource::Environment)
+        ->and((new PasswordlessFromPolicy($policy))->enabled())->toBeFalse();
+});
+
+it('reads signing in with a passkey alone from the database when nothing above fixes it', function (): void {
+    $policy = new ResolveTwoFactorPolicy([layer(SettingSource::Environment, ['passwordless' => null]), layer(SettingSource::Database, ['passwordless' => true])]);
+
+    expect($policy->resolve()->passwordlessSource)->toBe(SettingSource::Database)
+        ->and((new PasswordlessFromPolicy($policy))->enabled())->toBeTrue();
+});
+
+it('reports a value of signing in with a passkey alone it cannot understand, and uses the next layer', function (): void {
+    $resolved = (new ResolveTwoFactorPolicy([layer(SettingSource::Environment, ['passwordless' => 'perhaps']), layer(SettingSource::File, ['passwordless' => true])]))->resolve();
+
+    expect($resolved->passwordless)->toBeTrue()
+        ->and($resolved->ignored)->toEqual([new IgnoredSetting(SettingSource::Environment, 'passwordless')]);
+});

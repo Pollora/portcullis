@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+use Pollora\Portcullis\Adapter\In\WordPress\PasswordlessHealth;
+use Pollora\Portcullis\Adapter\Out\WordPress\WordPressHookRegistrar;
+use Pollora\Portcullis\Application\Service\PasswordlessFromPolicy;
+use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\ReviewPasswordless;
+use Pollora\Portcullis\Domain\Exception\InvalidThrottlePolicyException;
+use Pollora\Portcullis\Domain\Model\IpRange;
+use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
+use Pollora\Portcullis\Domain\Model\SettingSource;
+use Pollora\Portcullis\Domain\Model\ThrottlePolicy;
+use Pollora\Portcullis\Domain\Model\ThrottleSettings;
+use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
+use Pollora\Portcullis\Port\Out\TwoFactorSettingsLayerPort;
+use Pollora\Portcullis\Tests\Support\FixedPasskeyRelyingParty;
+use Pollora\Portcullis\Tests\Support\ScriptedPasskeyVerifier;
+
+afterEach(function (): void {
+    unset($_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_CF_CONNECTING_IP']);
+});
+
+/**
+ * @param  array<string, mixed>  $section
+ * @param  list<string>  $proxies
+ */
+function healthOf(array $section, array $proxies = [], bool $broken = false, bool $library = true): PasswordlessHealth
+{
+    $policy = new ResolveTwoFactorPolicy([new class($section) implements TwoFactorSettingsLayerPort
+    {
+        /**
+         * @param  array<string, mixed>  $values
+         */
+        public function __construct(private readonly array $values) {}
+
+        public function source(): SettingSource
+        {
+            return SettingSource::File;
+        }
+
+        /**
+         * @return array<string, mixed>
+         */
+        public function section(): array
+        {
+            return $this->values;
+        }
+    }]);
+    $throttle = new class($proxies, $broken) implements ThrottleSettingsPort
+    {
+        /**
+         * @param  list<string>  $proxies
+         */
+        public function __construct(private readonly array $proxies, private readonly bool $broken) {}
+
+        public function isEnabled(): bool
+        {
+            return true;
+        }
+
+        public function settings(): ThrottleSettings
+        {
+            if ($this->broken) {
+                throw InvalidThrottlePolicyException::notAnInteger('X', 'y');
+            }
+
+            return new ThrottleSettings(ThrottlePolicy::defaults(), IpRange::listFromString(implode(',', $this->proxies)), [], str_repeat('s', 32), true);
+        }
+    };
+
+    return new PasswordlessHealth(
+        new PasswordlessFromPolicy($policy),
+        new ReviewPasswordless($policy, new ScriptedPasskeyVerifier(available: $library), new FixedPasskeyRelyingParty(PasskeyRelyingParty::at('https://example.com/wp-login.php'))),
+        $throttle,
+        new WordPressHookRegistrar,
+    );
+}
+
+it('adds its test to Site Health, and leaves anything else alone', function (): void {
+    $health = healthOf([]);
+
+    expect($health->add(['direct' => ['other' => ['label' => 'x', 'test' => 'y']]]))->toHaveKeys(['direct'])
+        ->and($health->add(['direct' => []])['direct']['portcullis_passwordless']['test'])->toBe([$health, 'result'])
+        ->and($health->add('not an array'))->toBe('not an array')
+        ->and($health->add(['direct' => 'oops']))->toBe(['direct' => 'oops'])
+        ->and($health->add([]))->toHaveKey('direct.portcullis_passwordless');
+});
+
+it('hooks itself on the Site Health tests', function (): void {
+    healthOf([])->register();
+
+    $tests = (new WordPressHookRegistrar)->applyFilters('site_status_tests', ['direct' => []]);
+
+    expect($tests)->toHaveKey('direct.portcullis_passwordless');
+});
+
+it('is silent while it is off', function (): void {
+    $result = healthOf(['enabled' => true])->result();
+
+    expect($result['status'])->toBe('good')
+        ->and($result['label'])->toBe('Signing in with a passkey alone is off');
+});
+
+it('is good once on and able to work', function (): void {
+    $result = healthOf(['enabled' => true, 'passwordless' => true])->result();
+
+    expect($result['status'])->toBe('good')
+        ->and($result['label'])->toBe('Signing in with a passkey alone is on');
+});
+
+it('recommends fixing what keeps it from working', function (): void {
+    $result = healthOf(['enabled' => false, 'passwordless' => true])->result();
+
+    expect($result['status'])->toBe('recommended')
+        ->and($result['label'])->toBe('Signing in with a passkey alone needs attention')
+        ->and($result['description'])->toContain('needs the second factor to be on');
+});
+
+it('names each problem', function (array $section, bool $library, string $sentence): void {
+    expect(healthOf($section + ['passwordless' => true], library: $library)->result()['description'])->toContain($sentence);
+})->with([
+    'second factor off' => [['enabled' => false], true, 'needs the second factor to be on'],
+    'passkeys not allowed' => [['enabled' => true, 'methods' => ['email']], true, 'passkeys are not allowed'],
+    'library missing' => [['enabled' => true], false, 'the WebAuthn library is installed'],
+]);
+
+it('says when browsers cannot be offered passkeys here', function (): void {
+    $policy = new ResolveTwoFactorPolicy([new class implements TwoFactorSettingsLayerPort
+    {
+        public function source(): SettingSource
+        {
+            return SettingSource::File;
+        }
+
+        /**
+         * @return array<string, bool>
+         */
+        public function section(): array
+        {
+            return ['enabled' => true, 'passwordless' => true];
+        }
+    }]);
+    $health = new PasswordlessHealth(new PasswordlessFromPolicy($policy), new ReviewPasswordless($policy, new ScriptedPasskeyVerifier, new FixedPasskeyRelyingParty(null)), healthThrottle(), new WordPressHookRegistrar);
+
+    expect($health->result()['description'])->toContain('HTTPS under a domain name');
+});
+
+function healthThrottle(): ThrottleSettingsPort
+{
+    return new class implements ThrottleSettingsPort
+    {
+        public function isEnabled(): bool
+        {
+            return true;
+        }
+
+        public function settings(): ThrottleSettings
+        {
+            return new ThrottleSettings(ThrottlePolicy::defaults(), [], [], str_repeat('s', 32), true);
+        }
+    };
+}
+
+it('warns of a reverse proxy nobody listed', function (string $header): void {
+    $_SERVER[$header] = '203.0.113.9';
+
+    $result = healthOf(['enabled' => true, 'passwordless' => true])->result();
+
+    expect($result['status'])->toBe('recommended')
+        ->and($result['description'])->toContain('PORTCULLIS_TRUSTED_PROXIES');
+})->with(['HTTP_X_FORWARDED_FOR', 'HTTP_CF_CONNECTING_IP']);
+
+it('does not warn once the proxy is listed, or when nothing is relayed', function (): void {
+    $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.9';
+
+    expect(healthOf(['enabled' => true, 'passwordless' => true], ['10.0.0.0/8'])->result()['status'])->toBe('good');
+
+    unset($_SERVER['HTTP_X_FORWARDED_FOR']);
+    $_SERVER['HTTP_CF_CONNECTING_IP'] = '';
+
+    expect(healthOf(['enabled' => true, 'passwordless' => true])->result()['status'])->toBe('good');
+});
+
+it('cannot tell about proxies when the settings cannot be read, and says nothing of them', function (): void {
+    $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.9';
+
+    expect(healthOf(['enabled' => true, 'passwordless' => true], broken: true)->result()['description'])->toContain('PORTCULLIS_TRUSTED_PROXIES');
+});
