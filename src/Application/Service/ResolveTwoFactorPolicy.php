@@ -31,6 +31,8 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
 
     public const string TRUSTED_DAYS = 'trusted_devices_days';
 
+    public const string PASSWORDLESS = 'passwordless';
+
     /**
      * @param  list<TwoFactorSettingsLayerPort>  $layers  From the strongest to the weakest.
      */
@@ -67,7 +69,7 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
                 }
 
                 $value = match ($key) {
-                    self::ENABLED => $this->boolean($raw),
+                    self::ENABLED, self::PASSWORDLESS => $this->boolean($raw),
                     self::REQUIRED_ROLES => $this->roles($raw),
                     self::GRACE_DAYS => $this->days($raw),
                     self::METHODS => $this->methods($raw),
@@ -108,6 +110,8 @@ final class ResolveTwoFactorPolicy implements TwoFactorPolicyPort
             $ignored,
             $sources[self::METHODS] ?? SettingSource::Default,
             $sources[self::TRUSTED_DAYS] ?? SettingSource::Default,
+            ($values[self::PASSWORDLESS] ?? false) === true,
+            $sources[self::PASSWORDLESS] ?? SettingSource::Default,
         );
     }
 

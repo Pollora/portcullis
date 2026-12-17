@@ -6,12 +6,14 @@ namespace Pollora\Portcullis\Adapter\In\WordPress\Admin;
 
 use InvalidArgumentException;
 use Pollora\Portcullis\Adapter\In\WordPress\Account;
+use Pollora\Portcullis\Adapter\In\WordPress\PasswordlessProblemText;
 use Pollora\Portcullis\Adapter\In\WordPress\SecurityScreen;
 use Pollora\Portcullis\Adapter\Out\WordPress\FileTwoFactorSettings;
 use Pollora\Portcullis\Adapter\Out\WordPress\Network;
 use Pollora\Portcullis\Application\Service\ChangeTwoFactorPolicy;
 use Pollora\Portcullis\Application\Service\ResolveLoginSlug;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\ReviewPasswordless;
 use Pollora\Portcullis\Domain\Exception\InvalidLoginSlugException;
 use Pollora\Portcullis\Domain\Exception\PasskeysStillNeededException;
 use Pollora\Portcullis\Domain\Exception\RefusedPolicyChangeException;
@@ -84,6 +86,8 @@ final class SettingsView
             'passkeyHelp' => __('People with a second factor can add passkeys, then confirm their sign-in with a fingerprint, face or device PIN.', 'portcullis'),
             'addedHelp' => __('Added by a plugin or the theme. Accounts that already use it keep it.', 'portcullis'),
             'trusted' => __('Days a browser can be trusted', 'portcullis'),
+            'passwordless' => __('Allow signing in with a passkey alone', 'portcullis'),
+            'passwordlessHelp' => __('The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working.', 'portcullis'),
             'trustedHelp' => __('Lets people skip the code on a browser they choose to trust. 0 asks for it at every sign-in.', 'portcullis'),
             'save' => __('Save changes', 'portcullis'),
             'saved' => __('Settings saved.', 'portcullis'),
@@ -162,6 +166,7 @@ final class SettingsView
                 'grace_days' => $this->setting($policy->graceDays, $resolved->graceDays),
                 'methods' => $this->setting($policy->methods(), $resolved->methods),
                 'trusted_devices_days' => $this->setting($policy->trustedDays, $resolved->trustedDays),
+                'passwordless' => $this->setting($resolved->passwordless, $resolved->passwordlessSource),
             ],
             'roles' => array_map(static fn (string $slug, string $name): array => ['slug' => $slug, 'name' => $name], array_keys($roles), $roles),
             'addedMethods' => $this->addedMethods(),
@@ -359,6 +364,10 @@ final class SettingsView
         } elseif ($passkeys && $this->relyingParty instanceof PasskeyRelyingPartyPort && ! $this->relyingParty->relyingParty() instanceof PasskeyRelyingParty) {
             $notices[] = __('Passkeys are allowed, but browsers only offer them to a site served over HTTPS under a domain name.', 'portcullis');
             $usable = false;
+        }
+
+        foreach ((new ReviewPasswordless($this->policy, $this->passkeys, $this->relyingParty))->problems() as $problem) {
+            $notices[] = PasswordlessProblemText::of($problem);
         }
 
         // Settings of a file or the environment never meet the refusal of the screen: their harm is told here.

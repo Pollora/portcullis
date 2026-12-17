@@ -200,7 +200,7 @@ sites, expect that screen to be slow.
 
 #### Where the policy is written
 
-The five settings above (not the secret) can also be written in a file. On
+The settings above (not the secret) can also be written in a file. On
 Pollora, `config/pollora/portcullis.php`:
 
 ```php
@@ -211,6 +211,7 @@ return [
         'grace_days' => 14,
         'methods' => ['totp', 'passkey'], // add 'email' to allow codes by email; leaving 'passkey' out turns passkeys off
         'trusted_devices_days' => 0,
+        'passwordless' => false, // true lets a passkey sign in alone
     ],
 ];
 ```
@@ -479,11 +480,25 @@ sets up an authenticator app, or is reset with
 
 #### Signing in with a passkey alone
 
-Off by default. It needs the second factor on, with passkeys among its methods:
+Off by default. It needs the second factor on, with passkeys among its methods.
+Turn it on where the other settings are written:
+
+- the **Allow signing in with a passkey alone** switch in Settings > Secure
+  login (it asks for a code, or your password, as turning the second step
+  down does);
+- `'passwordless' => true` in the `two_factor` section of the configuration file;
+- `PORTCULLIS_PASSWORDLESS=true`, as a constant or an environment variable,
+  which wins over the other two and locks the switch;
+- `wp portcullis passwordless on`, `off` or `status` from a terminal (no code
+  is asked, and a constant or a file that fixes it is not overridden).
 
 ```dotenv
 PORTCULLIS_PASSWORDLESS=true
 ```
+
+Tools > Site Health has a test for it: it says when it is on but cannot work
+(the second step off, passkeys not allowed, no WebAuthn library, no HTTPS under
+a domain name) or when a reverse proxy has not been listed.
 
 The login screen then offers **Sign in with a passkey** under the form, and
 browsers that can suggest passkeys do so from the login field. No login, no

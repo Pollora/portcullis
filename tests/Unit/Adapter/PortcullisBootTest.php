@@ -148,7 +148,7 @@ it('leaves the login alone, fail-open, when no slug is configured', function ():
     bootWith();
 
     // Only the translations and the settings screen: nothing touches the login.
-    expect(array_keys(Wp::$hooks))->toBe(['init', 'change_locale', 'rest_api_init', 'admin_menu', 'admin_enqueue_scripts', 'admin_action_portcullis_asset']);
+    expect(array_keys(Wp::$hooks))->toBe(['init', 'change_locale', 'site_status_tests', 'rest_api_init', 'admin_menu', 'admin_enqueue_scripts', 'admin_action_portcullis_asset']);
 });
 
 it('serves the login from the slug and hides the defaults when one is configured', function (): void {

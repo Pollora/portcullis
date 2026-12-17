@@ -376,3 +376,84 @@ describe('turning passkeys off', function (): void {
         'turned on' => [['enabled' => true, 'methods' => ['totp']], ['methods' => ['totp', 'passkey']]],
     ]);
 });
+
+/**
+ * @param  array<string, mixed>  $stored
+ * @return array{ChangeTwoFactorPolicy, RememberingSettings}
+ */
+function passwordlessChange(?RememberingSettings $database = null, array $stored = ['enabled' => true]): array
+{
+    $database ??= new RememberingSettings($stored);
+
+    return [new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([$database]), $database), $database];
+}
+
+it('turns signing in with a passkey alone on, once the proof is given', function (): void {
+    [$change, $database] = passwordlessChange();
+    $asked = 0;
+
+    $change->change(['passwordless' => true], ['administrator'], true, KNOWN, function () use (&$asked): null {
+        $asked++;
+
+        return null;
+    });
+
+    expect($database->saved)->toBe([['passwordless' => true]])
+        ->and($asked)->toBe(1);
+});
+
+it('does not turn it on without the proof, and saves nothing', function (): void {
+    [$change, $database] = passwordlessChange();
+
+    expect(refusalOf(fn () => $change->change(['passwordless' => true], ['administrator'], true, KNOWN, fn (): PolicyRefusal => PolicyRefusal::ConfirmationNeeded)))->toBe([PolicyRefusal::ConfirmationNeeded, ''])
+        ->and($database->saved)->toBe([]);
+});
+
+it('turns it off without any proof', function (): void {
+    [$change, $database] = passwordlessChange(stored: ['enabled' => true, 'passwordless' => true]);
+
+    $change->change(['passwordless' => false], ['administrator'], true, KNOWN, fn (): PolicyRefusal => PolicyRefusal::ConfirmationNeeded);
+
+    expect($database->saved)->toBe([['passwordless' => false]]);
+});
+
+it('turns it on together with what it needs', function (): void {
+    [$change, $database] = passwordlessChange(stored: []);
+
+    $change->change(['enabled' => true, 'passwordless' => true], [], true, KNOWN, proven(...));
+
+    expect($database->saved)->toBe([['enabled' => true, 'passwordless' => true]]);
+});
+
+it('refuses it while the second factor is off, or passkeys are not allowed', function (array $stored, array $changes): void {
+    [$change, $database] = passwordlessChange(stored: $stored);
+
+    expect(refusalOf(fn () => $change->change(['passwordless' => true] + $changes, [], true, KNOWN, proven(...))))->toBe([PolicyRefusal::UnusableValue, 'passwordless'])
+        ->and($database->saved)->toBe([]);
+})->with([
+    'second factor off' => [[], []],
+    'turned off with it' => [['enabled' => true], ['enabled' => false]],
+    'passkeys not allowed' => [['enabled' => true, 'methods' => ['email']], []],
+    'passkeys turned off with it' => [['enabled' => true], ['methods' => ['email']]],
+]);
+
+it('refuses what is not a yes or a no', function (): void {
+    [$change] = passwordlessChange();
+
+    expect(refusalOf(fn () => $change->change(['passwordless' => 'yes'], [], true, KNOWN, proven(...))))->toBe([PolicyRefusal::UnusableValue, 'passwordless']);
+});
+
+it('leaves it to the file or the environment when they fix it', function (): void {
+    $database = new RememberingSettings(['enabled' => true]);
+    $change = new ChangeTwoFactorPolicy(new ResolveTwoFactorPolicy([fileFixing(['enabled' => true, 'passwordless' => true]), $database]), $database);
+
+    expect(refusalOf(fn () => $change->change(['passwordless' => false], [], true, KNOWN, proven(...))))->toBe([PolicyRefusal::Locked, 'passwordless']);
+});
+
+it('does not ask for a proof again to keep it on', function (): void {
+    [$change, $database] = passwordlessChange(stored: ['enabled' => true, 'passwordless' => true]);
+
+    $change->change(['passwordless' => true], [], true, KNOWN, fn (): PolicyRefusal => PolicyRefusal::ConfirmationNeeded);
+
+    expect($database->saved)->toBe([['passwordless' => true]]);
+});

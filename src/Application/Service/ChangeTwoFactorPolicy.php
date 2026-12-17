@@ -20,6 +20,9 @@ use Pollora\Portcullis\Port\Out\TwoFactorSettingsWriterPort;
  * lengthening the grace, allowing codes by email or an added method, or trusting
  * browsers longer asks for a proof of who is saving.
  *
+ * Turning on the sign-in with a passkey alone asks for the same proof: it is a way
+ * in that asks for no password. It needs the second factor on, with passkeys.
+ *
  * Passkeys are not turned off while accounts sign in with passkeys alone: a
  * recovery code would then be all they have left.
  */
@@ -64,6 +67,7 @@ final class ChangeTwoFactorPolicy
         $trusted = $current->policy->trustedDays;
         $added = $current->policy->addedMethods;
         $passkeys = $current->policy->passkeys;
+        $passwordless = $current->passwordless;
         $save = [];
 
         foreach ($changes as $key => $value) {
@@ -73,6 +77,7 @@ final class ChangeTwoFactorPolicy
                 ResolveTwoFactorPolicy::GRACE_DAYS => $current->graceDays,
                 ResolveTwoFactorPolicy::METHODS => $current->methods,
                 ResolveTwoFactorPolicy::TRUSTED_DAYS => $current->trustedDays,
+                ResolveTwoFactorPolicy::PASSWORDLESS => $current->passwordlessSource,
                 default => throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, (string) $key),
             };
 
@@ -89,6 +94,8 @@ final class ChangeTwoFactorPolicy
                 $email = in_array(TwoFactorPolicy::EMAIL, $save[$key], true);
                 $passkeys = in_array(TwoFactorPolicy::PASSKEY, $save[$key], true);
                 $added = array_diff($save[$key], TwoFactorPolicy::BUILT_IN);
+            } elseif ($key === ResolveTwoFactorPolicy::PASSWORDLESS) {
+                $passwordless = $save[$key] = is_bool($value) ? $value : throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, $key);
             } elseif ($key === ResolveTwoFactorPolicy::TRUSTED_DAYS) {
                 $trusted = $save[$key] = $this->days($value, TwoFactorPolicy::MAX_TRUSTED_DAYS, $key);
             } else {
@@ -104,6 +111,12 @@ final class ChangeTwoFactorPolicy
             || array_diff($added, $current->policy->addedMethods) !== []
             || $trusted > $current->policy->trustedDays);
 
+        // What the sign-in alone relies on must stand once it is saved, not before.
+        if ($passwordless && ! $current->passwordless && ! ($enabled && $passkeys)) {
+            throw new RefusedPolicyChangeException(PolicyRefusal::UnusableValue, ResolveTwoFactorPolicy::PASSWORDLESS);
+        }
+
+        $lowers = $lowers || ($passwordless && ! $current->passwordless);
         $next = new TwoFactorPolicy($enabled, $roles);
 
         if (! $protected && ! $current->policy->requires($ownRoles) && $next->requires($ownRoles)) {

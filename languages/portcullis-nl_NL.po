@@ -836,3 +836,45 @@ msgstr "Er is geen passkey gebruikt. Probeer het opnieuw of log in met je wachtw
 
 msgid "A passkey cannot be used right now. Sign in with your password."
 msgstr "Een passkey kan nu niet worden gebruikt. Log in met je wachtwoord."
+
+msgid "Allow signing in with a passkey alone"
+msgstr "Inloggen met alleen een passkey toestaan"
+
+msgid "The login screen offers a button, and a passkey signs in without a login, a password or a code: it is two factors in one gesture. Only passkeys kept by the device itself work, and passwords keep working."
+msgstr "Het inlogscherm toont een knop, en een passkey logt in zonder gebruikersnaam, wachtwoord of code: twee factoren in één handeling. Alleen passkeys die het apparaat zelf bewaart werken, en wachtwoorden blijven werken."
+
+msgid "Signing in with a passkey alone"
+msgstr "Inloggen met alleen een passkey"
+
+msgid "Signing in with a passkey alone is off"
+msgstr "Inloggen met alleen een passkey staat uit"
+
+msgid "Security"
+msgstr "Beveiliging"
+
+msgid "Nobody is offered it: passwords and second factors work as before."
+msgstr "Niemand krijgt het aangeboden: wachtwoorden en tweede factoren werken als voorheen."
+
+msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
+msgstr "Deze site lijkt achter een reverse proxy of CDN te staan die Portcullis niet kent: alle bezoekers delen dan één quotum aan challenges, en iedereen kan het opmaken. Vermeld de adressen ervan in PORTCULLIS_TRUSTED_PROXIES."
+
+msgid "Signing in with a passkey alone is on"
+msgstr "Inloggen met alleen een passkey staat aan"
+
+msgid "The login screen offers it, and a passkey signs in without a password or a code."
+msgstr "Het inlogscherm biedt het aan, en een passkey logt in zonder wachtwoord of code."
+
+msgid "Signing in with a passkey alone needs attention"
+msgstr "Inloggen met alleen een passkey vraagt aandacht"
+
+msgid "Signing in with a passkey alone is on, but needs the second factor to be on: it does nothing until then."
+msgstr "Inloggen met alleen een passkey staat aan, maar heeft de tweede factor nodig: het doet niets zolang die uit staat."
+
+msgid "Signing in with a passkey alone is on, but passkeys are not allowed: it does nothing until they are."
+msgstr "Inloggen met alleen een passkey staat aan, maar passkeys zijn niet toegestaan: het doet niets totdat ze dat zijn."
+
+msgid "Signing in with a passkey alone is on, but cannot work until the WebAuthn library is installed: composer require web-auth/webauthn-lib."
+msgstr "Inloggen met alleen een passkey staat aan, maar kan pas werken als de WebAuthn-bibliotheek is geïnstalleerd: composer require web-auth/webauthn-lib."
+
+msgid "Signing in with a passkey alone is on, but browsers only offer passkeys to a site served over HTTPS under a domain name."
+msgstr "Inloggen met alleen een passkey staat aan, maar browsers bieden passkeys alleen aan op een site die via HTTPS onder een domeinnaam wordt geleverd."

@@ -112,6 +112,7 @@ it('registers every hook with its priority and accepted arguments', function ():
         'rest_api_init' => ['10/0/routes', '10/0/routes'],
         'rest_endpoints' => ['MAX/1/filterRoutes'],
         'shake_error_codes' => ['10/1/shakeOnLockout'],
+        'site_status_tests' => ['10/1/add'],
         'site_url' => ['10/4/filterSiteUrl'],
         'template_redirect' => ['1000/0/route'],
         'wp_login' => ['1/2/clearAccount'],
