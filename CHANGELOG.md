@@ -2,39 +2,40 @@
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-17
+
 ### Added
 
-- Signing in with a passkey alone is now a setting like the others: a switch in
-  Settings > Secure login, a `passwordless` key in the `two_factor` section of
-  the configuration file, and still `PORTCULLIS_PASSWORDLESS` (which wins and
-  locks the switch). Turning it on asks for the same proof as turning the second
-  step down, and needs the second step on, with passkeys.
-- `wp portcullis passwordless on|off|status`.
-- A Site Health test for it, and notices on the settings screen: the second
-  step off, passkeys not allowed, no WebAuthn library, no HTTPS under a domain
-  name, and a reverse proxy nobody listed (every visitor then shares one quota
-  of challenges).
-
-- With `PORTCULLIS_PASSWORDLESS` on, an account that keeps only its passkeys is
-  no longer spared the second step on a trusted browser: its passkey signs it in
-  by itself, and its password alone opens nothing.
-
+- **Sign in with a passkey alone**, off by default. With it on, the login screen
+  offers **Sign in with a passkey** under the form, and browsers that can suggest
+  passkeys do so from the login field. No login, no password and no second factor
+  are asked: a passkey that verifies the person is two factors in one gesture.
+  The password keeps working. It needs the second factor on, with passkeys among
+  its methods.
+  - It is a setting like the others: a switch in Settings > Secure login, a
+    `passwordless` key in the `two_factor` section of the configuration file, and
+    `PORTCULLIS_PASSWORDLESS` as a constant or an environment variable, which wins
+    and locks the switch. Turning it on asks for the same proof as turning the
+    second step down.
+  - `wp portcullis passwordless on|off|status`.
+  - A Site Health test, and notices on the settings screen, say when it cannot
+    work: the second step off, passkeys not allowed, no WebAuthn library, no
+    HTTPS under a domain name, or a reverse proxy nobody listed (every visitor
+    then shares one quota of challenges).
+  - The account is found by the handle the passkey brings, and wrong answers are
+    counted like wrong codes and by address. Plugins that refuse accounts on
+    `wp_authenticate_user` still can. Only `wp-login.php`, posted to, reads the
+    answer.
+  - The challenge is asked for by the script of the page, not written into it,
+    and an address is given 30 of them per 10 minutes at most (allowlisted
+    addresses excepted). Behind a reverse proxy or a CDN, list it in
+    `PORTCULLIS_TRUSTED_PROXIES`.
+  - An account that keeps only its passkeys is no longer spared the second step
+    on a trusted browser: its passkey signs it in by itself, and its password
+    alone opens nothing.
 - A passkey now remembers whether its authenticator keeps it itself (asked with
   the `credProps` extension when the passkey is created). Passkeys made before
-  this are left as they are: nothing was recorded, and nothing changes for them.
-  This prepares signing in with a passkey alone.
-- The login form accepts the answer of a passkey in place of a login and a
-  password, when `PORTCULLIS_PASSWORDLESS` is on (off by default, and the
-  passkeys of the site on). The account is found by the handle the passkey
-  brings, wrong answers are counted like wrong codes and by address, and no
-  second factor is asked after it. Plugins that refuse accounts on
-  `wp_authenticate_user` still can. Only `wp-login.php`, posted to, reads the
-  answer.
-- The login screen offers **Sign in with a passkey** under the form when the
-  switch is on, and browsers that can suggest passkeys do so from the login
-  field. The challenge is asked for by the script of the page, not written into
-  it, and an address is given 30 of them per 10 minutes at most (allowlisted
-  addresses excepted).
+  this are left as they are: nothing was recorded, and they are still accepted.
 
 ### Fixed
 
