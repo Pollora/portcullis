@@ -114,6 +114,38 @@ it('signs the account in, with no login and no password, and marks the session a
         ->and(Wp::$hooks['attach_session_information'] ?? [])->not->toBe([]);
 });
 
+it('tells the sign-in as a second factor passed by passkey, and survives a listener that fails', function (): void {
+    $told = [];
+    add_action('pollora/portcullis/second_factor_passed', function (int $userId, string $method) use (&$told): void {
+        $told[] = [$userId, $method];
+    }, 5, 2);
+    add_action('pollora/portcullis/second_factor_passed', function (int $userId, string $method): void {
+        throw new RuntimeException('a listener that fails for '.$userId.' by '.$method);
+    }, 10, 2);
+    $log = ini_set('error_log', '/dev/null');
+
+    $challenge = ($this->ask)();
+    ($this->post)($this->authenticator->get($challenge, 'example.com', $this->factors->passkeyUserHandle(7)));
+
+    expect(($this->attempt)())->toBe($this->user)
+        ->and($told)->toBe([[7, 'passkey']]);
+
+    ini_set('error_log', (string) $log);
+});
+
+it('tells nothing when the passkey is refused', function (): void {
+    $told = 0;
+    add_action('pollora/portcullis/second_factor_passed', function (int $userId, string $method) use (&$told): void {
+        $told += $userId > 0 && $method !== '' ? 1 : 0;
+    }, 10, 2);
+
+    $challenge = ($this->ask)();
+    ($this->post)($this->authenticator->get($challenge, 'example.com', 'another-handle'));
+
+    expect(($this->attempt)())->toBeInstanceOf(WP_Error::class)
+        ->and($told)->toBe(0);
+});
+
 it('owes no second factor when the form also carried a password, as a password manager fills it', function (): void {
     $this->gate->register();
     $challenge = ($this->ask)();

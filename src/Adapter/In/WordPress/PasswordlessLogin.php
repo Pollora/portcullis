@@ -11,11 +11,13 @@ use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Model\PasskeyClaim;
 use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
 use Pollora\Portcullis\Domain\Model\SecondFactorOutcome;
+use Pollora\Portcullis\Domain\Model\TwoFactorPolicy;
 use Pollora\Portcullis\Port\Out\HookRegistrarPort;
 use Pollora\Portcullis\Port\Out\PasskeyLoginTokenPort;
 use Pollora\Portcullis\Port\Out\PasskeyRelyingPartyPort;
 use Pollora\Portcullis\Port\Out\PasswordlessSettingPort;
 use RuntimeException;
+use Throwable;
 use WP_Error;
 use WP_User;
 
@@ -116,6 +118,10 @@ final class PasswordlessLogin
         ($this->proven)($allowed->ID);
         SecondFactorSession::vouchFor($allowed->ID, $this->hooks);
 
+        // Told as a second factor passed, by the method, as when one is asked after a password: what follows the factor
+        // (a journal, an alert) sees the passkey sign-in too.
+        $this->report('pollora/portcullis/second_factor_passed', $allowed->ID, TwoFactorPolicy::PASSKEY);
+
         return $allowed;
     }
 
@@ -150,6 +156,18 @@ final class PasswordlessLogin
             && ! (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)
             && ! (defined('REST_REQUEST') && REST_REQUEST)
             && ! wp_doing_ajax();
+    }
+
+    /**
+     * A listener that fails must not take the sign-in down with it.
+     */
+    private function report(string $hook, mixed ...$arguments): void
+    {
+        try {
+            $this->hooks->doAction($hook, ...$arguments);
+        } catch (Throwable $throwable) {
+            error_log('[portcullis] A listener of '.$hook.' failed: '.$throwable->getMessage());
+        }
     }
 
     private function refused(): WP_Error
