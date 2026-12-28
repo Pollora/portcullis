@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-28
+
 ### Added
 
 - A passkey that does not prove the person on the sign-in without a password (the key is one of the account's, the proof fails, or the account is locked out) fires `pollora/portcullis/second_factor_failed` with the account and, as a second argument, the method `passkey` (a listener that takes only the account is unaffected), as a wrong code does. Unlike a code asked after a password, nobody typed the password here: a listener must not read this event as "someone had the password" when the method is `passkey`. A journal or an alert (Hornet's) now sees these refusals. A key nobody knows names no account and fires nothing, so the event cannot be used to mark an account.
