@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.7.1] - 2026-12-28
+
 ### Added
 
 - Signing in with a passkey alone fires `pollora/portcullis/second_factor_passed` with the account and the method `passkey`, as a second factor asked after a password does. A journal or an alert that follows the second factor (Hornet's does) now sees these sign-ins. A listener that fails does not stop the sign-in.
