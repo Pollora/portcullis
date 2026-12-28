@@ -104,7 +104,7 @@ final class PasswordlessLogin
         // account named by one of its own credentials is told; a key nobody knows names no one, so nothing leaks and no stranger's
         // guess can mark an account.
         if ($claim instanceof PasskeyClaim && $outcome !== SecondFactorOutcome::Passed) {
-            $this->report('pollora/portcullis/second_factor_failed', $claim->userId);
+            $this->report('pollora/portcullis/second_factor_failed', $claim->userId, TwoFactorPolicy::PASSKEY);
         }
 
         $account = $claim instanceof PasskeyClaim && $outcome === SecondFactorOutcome::Passed ? get_userdata($claim->userId) : false;

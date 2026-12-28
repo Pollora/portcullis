@@ -148,9 +148,9 @@ it('tells nothing when the passkey is refused', function (): void {
 
 it('tells a second factor failed when a key of the account does not prove the person, and survives a listener that fails', function (): void {
     $told = [];
-    add_action('pollora/portcullis/second_factor_failed', function (int $userId) use (&$told): void {
-        $told[] = $userId;
-    }, 5, 1);
+    add_action('pollora/portcullis/second_factor_failed', function (int $userId, string $method) use (&$told): void {
+        $told[] = [$userId, $method];
+    }, 5, 2);
     add_action('pollora/portcullis/second_factor_failed', function (): void {
         throw new RuntimeException('a listener that fails');
     }, 10, 1);
@@ -161,7 +161,7 @@ it('tells a second factor failed when a key of the account does not prove the pe
     ($this->post)($this->authenticator->get('not-the-challenge', 'example.com', $this->factors->passkeyUserHandle(7)));
 
     expect(($this->attempt)())->toBeInstanceOf(WP_Error::class)
-        ->and($told)->toBe([7]);
+        ->and($told)->toBe([[7, 'passkey']]);
 
     ini_set('error_log', (string) $log);
 });
