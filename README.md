@@ -675,7 +675,7 @@ apart (`scope=second_factor user=12`).
 | `portcullis/author_link` | filter | Where author links point once `PORTCULLIS_AUTHOR_ARCHIVES=false` closes the archives. Receives the home URL and the author ID. |
 | `pollora/portcullis/second_factor_enabled` | action | A second factor was set up. Receives the user ID and its kind: `totp`, `email` or `added`. |
 | `pollora/portcullis/second_factor_passed` | action | An account got through the second step. Receives the user ID and how: `totp`, `email`, `passkey`, `recovery_code` or the identifier of an added method. |
-| `pollora/portcullis/second_factor_failed` | action | A code was refused at sign-in, by someone who knew the password. Receives the user ID. |
+| `pollora/portcullis/second_factor_failed` | action | A code was refused at sign-in, by someone who knew the password. Receives the user ID. A passkey refused on the sign-in without a password also fires it, with `passkey` as a second argument: nobody typed the password then. |
 | `pollora/portcullis/second_factor_disabled` | action | It was removed. Receives the user ID and whether an operator did it from the command line. |
 | `pollora/portcullis/second_factor_recovery_code_used` | action | Receives the user ID and the number of codes left. |
 | `pollora/portcullis/second_factor_recovery_codes_renewed` | action | Receives the user ID. |

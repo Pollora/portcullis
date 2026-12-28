@@ -146,6 +146,39 @@ it('tells nothing when the passkey is refused', function (): void {
         ->and($told)->toBe(0);
 });
 
+it('tells a second factor failed when a key of the account does not prove the person, and survives a listener that fails', function (): void {
+    $told = [];
+    add_action('pollora/portcullis/second_factor_failed', function (int $userId, string $method) use (&$told): void {
+        $told[] = [$userId, $method];
+    }, 5, 2);
+    add_action('pollora/portcullis/second_factor_failed', function (): void {
+        throw new RuntimeException('a listener that fails');
+    }, 10, 1);
+    $log = ini_set('error_log', '/dev/null');
+
+    ($this->ask)();
+    // The right key, but it signed another challenge than the one asked.
+    ($this->post)($this->authenticator->get('not-the-challenge', 'example.com', $this->factors->passkeyUserHandle(7)));
+
+    expect(($this->attempt)())->toBeInstanceOf(WP_Error::class)
+        ->and($told)->toBe([[7, 'passkey']]);
+
+    ini_set('error_log', (string) $log);
+});
+
+it('tells no failure for a key nobody knows, so that nothing marks an account a stranger names', function (): void {
+    $told = 0;
+    add_action('pollora/portcullis/second_factor_failed', function () use (&$told): void {
+        $told++;
+    }, 10, 1);
+
+    $challenge = ($this->ask)();
+    ($this->post)($this->authenticator->get($challenge, 'example.com', 'another-handle'));
+
+    expect(($this->attempt)())->toBeInstanceOf(WP_Error::class)
+        ->and($told)->toBe(0);
+});
+
 it('owes no second factor when the form also carried a password, as a password manager fills it', function (): void {
     $this->gate->register();
     $challenge = ($this->ask)();

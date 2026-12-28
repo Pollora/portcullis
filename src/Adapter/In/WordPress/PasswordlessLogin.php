@@ -100,6 +100,13 @@ final class PasswordlessLogin
             return $this->refused();
         }
 
+        // A key the account owns that did not prove the person, or a lock-out: the factor failed, as a wrong code does. Only an
+        // account named by one of its own credentials is told; a key nobody knows names no one, so nothing leaks and no stranger's
+        // guess can mark an account.
+        if ($claim instanceof PasskeyClaim && $outcome !== SecondFactorOutcome::Passed) {
+            $this->report('pollora/portcullis/second_factor_failed', $claim->userId, TwoFactorPolicy::PASSKEY);
+        }
+
         $account = $claim instanceof PasskeyClaim && $outcome === SecondFactorOutcome::Passed ? get_userdata($claim->userId) : false;
 
         if (! $account instanceof WP_User) {
