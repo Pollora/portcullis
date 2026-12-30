@@ -39,3 +39,22 @@ it('groups IPv6 failures on the /64', function (): void {
         ->and($b?->bucket())->toBe($a?->bucket())
         ->and($c?->bucket())->not->toBe($a?->bucket());
 });
+
+it('reads an IPv4-mapped IPv6 address as the IPv4 address it carries', function (): void {
+    // A dual-stack socket reports every IPv4 client as ::ffff:a.b.c.d. Grouped on the /64, they would all
+    // land in one bucket: one visitor's failures would lock out the others.
+    $mapped = ClientIp::tryFromString('::ffff:203.0.113.7');
+    $plain = ClientIp::tryFromString('203.0.113.7');
+
+    expect($mapped?->value())->toBe('203.0.113.7')
+        ->and($mapped?->isIpv6())->toBeFalse()
+        ->and($mapped?->bucket())->toBe($plain?->bucket())
+        ->and(ClientIp::tryFromString('::ffff:203.0.113.8')?->bucket())->not->toBe($mapped?->bucket());
+});
+
+it('keeps the other IPv6 addresses next to the mapped range as they are', function (): void {
+    // ::ffff:0:0/96 is the only range that is unmapped: ::fffe:... and the unspecified address are real IPv6.
+    expect(ClientIp::tryFromString('::fffe:203.0.113.7')?->isIpv6())->toBeTrue()
+        ->and(ClientIp::tryFromString('::1')?->isIpv6())->toBeTrue()
+        ->and(ClientIp::tryFromString('64:ff9b::203.0.113.7')?->isIpv6())->toBeTrue();
+});

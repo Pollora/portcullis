@@ -56,6 +56,13 @@ final class ClientIp implements Stringable
             return null;
         }
 
+        // An IPv4 client seen through a dual-stack socket arrives as `::ffff:a.b.c.d`. Grouped on its /64 like a
+        // real IPv6 address, every such client would share a single bucket: one visitor's failures would lock
+        // them all out, and no one could be told apart. It is the same address as `a.b.c.d`, so it is read as that.
+        if (strlen($packed) === 16 && str_starts_with($packed, "\0\0\0\0\0\0\0\0\0\0\xff\xff")) {
+            $packed = substr($packed, 12);
+        }
+
         $canonical = inet_ntop($packed);
 
         return new self($canonical === false ? $value : $canonical, $packed);
