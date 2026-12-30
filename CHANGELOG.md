@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-30
+
 ### Fixed
 
 - On a server whose socket reports IPv4 visitors as `::ffff:a.b.c.d`, those visitors are now told apart by their IPv4 address. They used to be grouped on one /64 and shared a single failure count.
