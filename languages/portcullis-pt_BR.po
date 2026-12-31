@@ -706,6 +706,12 @@ msgstr "Remover %s"
 msgid "Passkeys"
 msgstr "Chaves de acesso"
 
+msgid "With a passkey you could sign in without a password or a code."
+msgstr "Com uma chave de acesso você poderia entrar sem senha nem código."
+
+msgid "Turn it on in the settings"
+msgstr "Ativar nas configurações"
+
 msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
 msgstr "Uma chave de acesso confirma seu login com sua digital, seu rosto ou o PIN do seu dispositivo."
 
@@ -854,6 +860,15 @@ msgstr "Segurança"
 
 msgid "Nobody is offered it: passwords and second factors work as before."
 msgstr "Ninguém a recebe: senhas e segundos fatores funcionam como antes."
+
+msgid "Signing in with a passkey alone is available"
+msgstr "Entrar somente com uma chave de acesso está disponível"
+
+msgid "Passkeys are allowed here, and people who have one could sign in with it alone, without a password or a code. It is off: passwords and second factors work as before. Turn it on if you want it; nobody is asked for anything else."
+msgstr "As chaves de acesso são permitidas aqui, e quem tem uma poderia entrar somente com ela, sem senha nem código. Está desativado: senhas e segundos fatores funcionam como antes. Ative se quiser; ninguém precisa fazer mais nada."
+
+msgid "Open the setting"
+msgstr "Abrir a configuração"
 
 msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
 msgstr "Este site parece estar atrás de um proxy reverso ou de uma CDN que o Portcullis não conhece: todos os visitantes passam a dividir uma única cota de desafios, e qualquer pessoa pode esgotá-la. Informe os endereços dele em PORTCULLIS_TRUSTED_PROXIES."

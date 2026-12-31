@@ -13,7 +13,9 @@ use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
 /**
  * A test in Tools > Site Health for the sign-in with a passkey alone.
  *
- * Silent while it is off. Once on, it says what keeps it from working, and warns
+ * While it is off it only says so, unless the site could use it and nothing fixes the
+ * setting: then it suggests turning it on, with a link to the setting. Once on, it says
+ * what keeps it from working, and warns
  * of the one thing that fails without a sign: behind a reverse proxy nobody told
  * the package about, every visitor shares one quota of challenges.
  */
@@ -66,6 +68,13 @@ final class PasswordlessHealth
         ];
 
         if (! $this->setting->enabled()) {
+            if ($this->review->offerable()) {
+                $result['label'] = __('Signing in with a passkey alone is available', 'portcullis');
+                $result['status'] = 'recommended';
+                $result['description'] = '<p>'.esc_html__('Passkeys are allowed here, and people who have one could sign in with it alone, without a password or a code. It is off: passwords and second factors work as before. Turn it on if you want it; nobody is asked for anything else.', 'portcullis').'</p>';
+                $result['actions'] = '<p><a href="'.esc_url(self::settingsUrl()).'">'.esc_html__('Open the setting', 'portcullis').'</a></p>';
+            }
+
             return $result;
         }
 
@@ -87,6 +96,16 @@ final class PasswordlessHealth
         $result['description'] = '<p>'.implode('</p><p>', array_map(esc_html(...), $problems)).'</p>';
 
         return $result;
+    }
+
+    /**
+     * Where the switch is: the page of the settings of the site, or of the network.
+     */
+    public static function settingsUrl(): string
+    {
+        return is_multisite()
+            ? network_admin_url('settings.php?page=portcullis')
+            : admin_url('options-general.php?page=portcullis');
     }
 
     private function unlistedProxy(): bool

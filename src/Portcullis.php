@@ -385,7 +385,7 @@ final class Portcullis
         $firstPasskey = new EnrolFirstPasskey($passkeys, $codes, $factors);
         (new SecondFactorScreen($pending, $requirement, $verify, $enrol, $step, new SecondFactorForm, $forms, $session, $page, $registrar, $factors, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $signInWithPasskey, $relyingParty, $standing, $firstPasskey))->register();
 
-        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $passkeys, $relyingParty, $signInWithPasskey, $standing, new KeepPasskeysOnly($factors, $standing, $factors, $events, new FilteredSecondFactorMethods($registrar), new RenewRecoveryCodes($codes, $events)), $firstPasskey))->register();
+        (new SecurityScreen($requirement, $factors, $verify, $enrol, new RenewRecoveryCodes($codes, $events), new RemoveSecondFactor($factors, $events, new FilteredSecondFactorMethods($registrar)), $forms, $page, $step, $registrar, $emails, $enrolEmail, $browsers, new FilteredSecondFactorMethods($registrar), $enrolMethod, $passkeys, $relyingParty, $signInWithPasskey, $standing, new KeepPasskeysOnly($factors, $standing, $factors, $events, new FilteredSecondFactorMethods($registrar), new RenewRecoveryCodes($codes, $events)), $firstPasskey, new ReviewPasswordless($policy, $passkeyVerifier, $relyingParty)))->register();
     }
 
     /**

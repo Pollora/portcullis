@@ -96,11 +96,29 @@ it('hooks itself on the Site Health tests', function (): void {
     expect($tests)->toHaveKey('direct.portcullis_passwordless');
 });
 
-it('is silent while it is off', function (): void {
-    $result = healthOf(['enabled' => true])->result();
+it('is silent while it is off, when something fixes the setting', function (): void {
+    $result = healthOf(['enabled' => true, 'passwordless' => false])->result();
 
     expect($result['status'])->toBe('good')
-        ->and($result['label'])->toBe('Signing in with a passkey alone is off');
+        ->and($result['label'])->toBe('Signing in with a passkey alone is off')
+        ->and($result['actions'])->toBe('');
+});
+
+it('is silent while it is off and could not work', function (array $section, bool $library): void {
+    expect(healthOf($section, library: $library)->result()['status'])->toBe('good');
+})->with([
+    'second factor off' => [['enabled' => false], true],
+    'passkeys not allowed' => [['enabled' => true, 'methods' => ['email']], true],
+    'library missing' => [['enabled' => true], false],
+]);
+
+it('suggests turning it on when it is off, open to the administration and able to work', function (): void {
+    $result = healthOf(['enabled' => true])->result();
+
+    expect($result['status'])->toBe('recommended')
+        ->and($result['label'])->toBe('Signing in with a passkey alone is available')
+        ->and($result['actions'])->toContain('options-general.php?page=portcullis')
+        ->and($result['description'])->toContain('nobody is asked for anything else');
 });
 
 it('is good once on and able to work', function (): void {

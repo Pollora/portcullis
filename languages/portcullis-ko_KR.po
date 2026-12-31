@@ -693,6 +693,12 @@ msgstr "%s 삭제"
 msgid "Passkeys"
 msgstr "패스키"
 
+msgid "With a passkey you could sign in without a password or a code."
+msgstr "패스키가 있으면 비밀번호나 코드 없이 로그인할 수 있습니다."
+
+msgid "Turn it on in the settings"
+msgstr "설정에서 켜기"
+
 msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
 msgstr "패스키는 지문, 얼굴 또는 기기 PIN으로 로그인을 확인합니다."
 
@@ -840,6 +846,15 @@ msgstr "보안"
 
 msgid "Nobody is offered it: passwords and second factors work as before."
 msgstr "아무에게도 제공되지 않습니다. 비밀번호와 두 번째 요소는 이전처럼 작동합니다."
+
+msgid "Signing in with a passkey alone is available"
+msgstr "패스키만으로 로그인할 수 있습니다"
+
+msgid "Passkeys are allowed here, and people who have one could sign in with it alone, without a password or a code. It is off: passwords and second factors work as before. Turn it on if you want it; nobody is asked for anything else."
+msgstr "이 사이트에서는 패스키가 허용되어 있으며, 패스키가 있는 사람은 비밀번호나 코드 없이 패스키만으로 로그인할 수 있습니다. 현재는 꺼져 있으며 비밀번호와 2단계 인증은 이전처럼 작동합니다. 원하시면 켜세요. 그 밖에 누구에게도 요구되는 것은 없습니다."
+
+msgid "Open the setting"
+msgstr "설정 열기"
 
 msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
 msgstr "이 사이트는 Portcullis가 알지 못하는 리버스 프록시 또는 CDN 뒤에 있는 것 같습니다. 모든 방문자가 하나의 챌린지 할당량을 공유하며 누구나 소진할 수 있습니다. 해당 주소를 PORTCULLIS_TRUSTED_PROXIES에 지정하세요."

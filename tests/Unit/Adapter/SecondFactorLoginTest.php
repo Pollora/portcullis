@@ -32,6 +32,7 @@ use Pollora\Portcullis\Application\Service\PendingLogins;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
 use Pollora\Portcullis\Application\Service\ResolveTwoFactorPolicy;
+use Pollora\Portcullis\Application\Service\ReviewPasswordless;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\SignInWithPasskey;
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
@@ -39,9 +40,11 @@ use Pollora\Portcullis\Application\Service\VerifySecondFactor;
 use Pollora\Portcullis\Domain\Exception\MissingEncryptionKeyException;
 use Pollora\Portcullis\Domain\Model\Passkey;
 use Pollora\Portcullis\Domain\Model\PasskeyRelyingParty;
+use Pollora\Portcullis\Domain\Model\SettingSource;
 use Pollora\Portcullis\Domain\Model\Totp;
 use Pollora\Portcullis\Domain\Model\TotpSecret;
 use Pollora\Portcullis\Port\Out\AttemptStorePort;
+use Pollora\Portcullis\Port\Out\TwoFactorSettingsLayerPort;
 use Pollora\Portcullis\Tests\Support\ExplodingAttemptStore;
 use Pollora\Portcullis\Tests\Support\FakeLoginStep;
 use Pollora\Portcullis\Tests\Support\FakeSecondFactorMethod;
@@ -96,6 +99,24 @@ beforeEach(function (): void {
     };
 
     $this->passkeyVerifier = new ScriptedPasskeyVerifier(new Passkey('credential', 'cose', 0, 'ignored', '', 0, null, ['internal']));
+    $this->offerLayer = new class implements TwoFactorSettingsLayerPort
+    {
+        /** @var array<string, mixed> */
+        public array $values = ['enabled' => true];
+
+        public function source(): SettingSource
+        {
+            return SettingSource::Database;
+        }
+
+        /**
+         * @return array<string, mixed>
+         */
+        public function section(): array
+        {
+            return $this->values;
+        }
+    };
     $this->relyingParty = new FixedPasskeyRelyingParty;
     $challenges = new PasskeyChallenges($this->factors, $this->clock);
     $passkeys = new EnrolPasskey($this->factors, $this->passkeyVerifier, $challenges, $this->clock, $browsers, $this->events);
@@ -113,7 +134,7 @@ beforeEach(function (): void {
         $relyingParty = $bare ? null : $this->relyingParty;
         $emails = new EmailCodes($this->factors, new WordPressRecoveryCodeHasher, $this->mailbox, $this->clock);
         $verify = new VerifySecondFactor($this->factors, $cipher, new WordPressRecoveryCodeHasher, $attempts, new DeriveSubjects(LOGIN_SECRET), $this->clock, $this->events, $emails, new FilteredSecondFactorMethods(new WordPressHookRegistrar));
-        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $passkeys, $relyingParty, $signInWithPasskey, $standing, $keepPasskeys, $firstPasskey))->register();
+        (new SecurityScreen($requirement, $this->factors, $verify, $enrol, new RenewRecoveryCodes($codes, $this->events), new RemoveSecondFactor($this->factors, $this->events, new FilteredSecondFactorMethods(new WordPressHookRegistrar)), new EnrolmentForms, $page, $this->step, $hooks, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $passkeys, $relyingParty, $signInWithPasskey, $standing, $keepPasskeys, $firstPasskey, new ReviewPasswordless(new ResolveTwoFactorPolicy([$this->offerLayer]), $this->passkeyVerifier, $this->relyingParty)))->register();
 
         return new SecondFactorScreen($this->pending, $requirement, $verify, $enrol, $this->step, new SecondFactorForm, new EnrolmentForms, new SessionGrant($this->pending, $this->step, $page, $hooks), $page, $hooks, $this->factors, $emails, new EnrolEmail($this->factors, $emails, $codes, $this->events), $browsers, new FilteredSecondFactorMethods(new WordPressHookRegistrar), new EnrolMethod($this->factors, new FilteredSecondFactorMethods(new WordPressHookRegistrar), $codes, $this->events, new ResolveTwoFactorPolicy([new EnvironmentTwoFactorSettings])), $signInWithPasskey, $relyingParty, $standing, $firstPasskey);
     };
@@ -2011,6 +2032,26 @@ describe('passkeys on the security screen', function (): void {
             ->toContain('value="passkey_remove:'.Passkey::encode("\x00one").'"')
             ->toContain('value="passkey_add"');
     });
+
+    it('suggests signing in with a passkey alone to who may change the setting, once they hold a passkey', function (): void {
+        $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Phone', 0));
+        Wp::$capabilities = ['manage_options'];
+
+        expect(security())->toContain('Turn it on in the settings')->toContain('options-general.php?page=portcullis');
+    });
+
+    it('does not suggest it to who may not change the setting, to who holds no passkey, or once it is on or fixed', function (Closure $spoil): void {
+        $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Phone', 0));
+        Wp::$capabilities = ['manage_options'];
+        $spoil($this);
+
+        expect(security())->not->toContain('Turn it on in the settings');
+    })->with([
+        'may not change the setting' => [fn ($test) => Wp::$capabilities = ['read']],
+        'no passkey' => [fn ($test) => $test->factors->removePasskey(7, 'one')],
+        'already on' => [fn ($test) => $test->offerLayer->values = ['enabled' => true, 'passwordless' => true]],
+        'second step off' => [fn ($test) => $test->offerLayer->values = ['enabled' => false]],
+    ]);
 
     it('offers no passkey where they cannot work', function (Closure $spoil): void {
         $spoil($this);

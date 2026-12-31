@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Portcullis\Adapter\In\WordPress;
 
+use Pollora\Portcullis\Adapter\In\WordPress\Admin\SettingsAccess;
 use Pollora\Portcullis\Application\Service\AccountFactors;
 use Pollora\Portcullis\Application\Service\EmailCodes;
 use Pollora\Portcullis\Application\Service\EnrolAuthenticator;
@@ -15,6 +16,7 @@ use Pollora\Portcullis\Application\Service\KeepPasskeysOnly;
 use Pollora\Portcullis\Application\Service\PasskeyChallenges;
 use Pollora\Portcullis\Application\Service\RemoveSecondFactor;
 use Pollora\Portcullis\Application\Service\RenewRecoveryCodes;
+use Pollora\Portcullis\Application\Service\ReviewPasswordless;
 use Pollora\Portcullis\Application\Service\SecondFactorRequirement;
 use Pollora\Portcullis\Application\Service\SignInWithPasskey;
 use Pollora\Portcullis\Application\Service\TrustedBrowsers;
@@ -70,6 +72,7 @@ final class SecurityScreen
         private readonly ?AccountFactors $standing = null,
         private readonly ?KeepPasskeysOnly $keepPasskeys = null,
         private readonly ?EnrolFirstPasskey $firstPasskey = null,
+        private readonly ?ReviewPasswordless $offer = null,
     ) {}
 
     public function register(): void
@@ -469,7 +472,24 @@ final class SecurityScreen
         return '<h3 style="font-size:14px;margin:20px 0 4px">'.esc_html__('Passkeys', 'portcullis').'</h3>'
             .'<p style="color:#646970;margin-bottom:8px">'.esc_html__('A passkey confirms your sign-in with your fingerprint, face or device PIN.', 'portcullis').'</p>'
             .($items === '' ? '' : '<ul style="margin:0 0 8px;list-style:none">'.$items.'</ul>')
-            .$this->button('passkey_add', __('Add a passkey', 'portcullis'), false);
+            .$this->button('passkey_add', __('Add a passkey', 'portcullis'), false)
+            .($keys === [] ? '' : $this->offered());
+    }
+
+    /**
+     * To the people who may change the setting, once they hold a passkey: signing in with
+     * it alone is available and off. Nothing for anyone else, and nothing when something
+     * fixes the setting or it could not work.
+     */
+    private function offered(): string
+    {
+        if (! $this->offer instanceof ReviewPasswordless || ! current_user_can(SettingsAccess::capability()) || ! $this->offer->offerable()) {
+            return '';
+        }
+
+        return '<p style="color:#646970;margin:12px 0 0">'
+            .esc_html__('With a passkey you could sign in without a password or a code.', 'portcullis')
+            .' <a href="'.esc_url(PasswordlessHealth::settingsUrl()).'">'.esc_html__('Turn it on in the settings', 'portcullis').'</a></p>';
     }
 
     private function manage(WP_User $user, string $asked, WP_Error $errors = new WP_Error): never
