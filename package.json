@@ -16,6 +16,7 @@
         "jest": "30.5.2"
     },
     "overrides": {
-        "serialize-javascript": "^7.1.4"
+        "serialize-javascript": "^7.1.4",
+        "domutils": "^4.1.2"
     }
 }
