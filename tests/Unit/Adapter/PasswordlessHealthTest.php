@@ -17,6 +17,7 @@ use Pollora\Portcullis\Port\Out\ThrottleSettingsPort;
 use Pollora\Portcullis\Port\Out\TwoFactorSettingsLayerPort;
 use Pollora\Portcullis\Tests\Support\FixedPasskeyRelyingParty;
 use Pollora\Portcullis\Tests\Support\ScriptedPasskeyVerifier;
+use Pollora\Portcullis\Tests\Support\Wp;
 
 afterEach(function (): void {
     unset($_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_CF_CONNECTING_IP']);
@@ -81,6 +82,8 @@ function healthOf(array $section, array $proxies = [], bool $broken = false, boo
 it('adds its test to Site Health, and leaves anything else alone', function (): void {
     $health = healthOf([]);
 
+    expect($health->add(['direct' => []])['direct']['portcullis_passwordless']['label'])->toBe('Signing in with a passkey alone');
+
     expect($health->add(['direct' => ['other' => ['label' => 'x', 'test' => 'y']]]))->toHaveKeys(['direct'])
         ->and($health->add(['direct' => []])['direct']['portcullis_passwordless']['test'])->toBe([$health, 'result'])
         ->and($health->add('not an array'))->toBe('not an array')
@@ -117,15 +120,42 @@ it('suggests turning it on when it is off, open to the administration and able t
 
     expect($result['status'])->toBe('recommended')
         ->and($result['label'])->toBe('Signing in with a passkey alone is available')
-        ->and($result['actions'])->toContain('options-general.php?page=portcullis')
-        ->and($result['description'])->toContain('nobody is asked for anything else');
+        ->and($result['actions'])->toBe('<p><a href="'.esc_url(admin_url('options-general.php?page=portcullis')).'">Open the setting</a></p>')
+        ->and($result['description'])->toBe('<p>Passkeys are allowed here, and people who have one could sign in with it alone, without a password or a code. It is off: passwords and second factors work as before. Turn it on if you want it; nobody is asked for anything else.</p>')
+        ->and($result['test'])->toBe('portcullis_passwordless')
+        ->and($result['badge'])->toBe(['label' => 'Security', 'color' => 'blue']);
+});
+
+it('sends a network to the settings of the network', function (): void {
+    Wp::$multisite = true;
+
+    expect(PasswordlessHealth::settingsUrl())->toBe(network_admin_url('settings.php?page=portcullis'))
+        ->and(healthOf(['enabled' => true])->result()['actions'])->toContain(esc_url(network_admin_url('settings.php?page=portcullis')));
+
+    Wp::$multisite = false;
+
+    expect(PasswordlessHealth::settingsUrl())->toBe(admin_url('options-general.php?page=portcullis'));
+});
+
+it('says exactly what it says while it is off and fixed by whoever deploys the site', function (): void {
+    $result = healthOf(['enabled' => true, 'passwordless' => false])->result();
+
+    expect($result)->toBe([
+        'label' => 'Signing in with a passkey alone is off',
+        'status' => 'good',
+        'badge' => ['label' => 'Security', 'color' => 'blue'],
+        'description' => '<p>Nobody is offered it: passwords and second factors work as before.</p>',
+        'actions' => '',
+        'test' => 'portcullis_passwordless',
+    ]);
 });
 
 it('is good once on and able to work', function (): void {
     $result = healthOf(['enabled' => true, 'passwordless' => true])->result();
 
     expect($result['status'])->toBe('good')
-        ->and($result['label'])->toBe('Signing in with a passkey alone is on');
+        ->and($result['label'])->toBe('Signing in with a passkey alone is on')
+        ->and($result['description'])->toBe('<p>The login screen offers it, and a passkey signs in without a password or a code.</p>');
 });
 
 it('recommends fixing what keeps it from working', function (): void {
@@ -133,7 +163,18 @@ it('recommends fixing what keeps it from working', function (): void {
 
     expect($result['status'])->toBe('recommended')
         ->and($result['label'])->toBe('Signing in with a passkey alone needs attention')
-        ->and($result['description'])->toContain('needs the second factor to be on');
+        ->and($result['description'])->toStartWith('<p>')->toEndWith('</p>')->toContain('needs the second factor to be on');
+});
+
+it('puts each problem in a paragraph of its own', function (): void {
+    $description = healthOf(['enabled' => true, 'passwordless' => true], library: false)->result()['description'];
+
+    expect($description)->toStartWith('<p>')->toEndWith('</p>')->not->toContain('</p><p>');
+
+    $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.7';
+    $both = healthOf(['enabled' => true, 'passwordless' => true], library: false)->result()['description'];
+
+    expect(substr_count($both, '<p>'))->toBe(2)->and($both)->toContain('</p><p>');
 });
 
 it('names each problem', function (array $section, bool $library, string $sentence): void {

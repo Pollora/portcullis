@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Pollora\Portcullis\Adapter\In\WordPress\EnrolmentForms;
 use Pollora\Portcullis\Adapter\In\WordPress\LoginPage;
 use Pollora\Portcullis\Adapter\In\WordPress\OpenSessionGuard;
+use Pollora\Portcullis\Adapter\In\WordPress\PasswordlessHealth;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorForm;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorLoginGate;
 use Pollora\Portcullis\Adapter\In\WordPress\SecondFactorScreen;
@@ -2037,7 +2038,7 @@ describe('passkeys on the security screen', function (): void {
         $this->factors->addPasskey(7, new Passkey('one', 'cose', 0, 'example.test', 'Phone', 0));
         Wp::$capabilities = ['manage_options'];
 
-        expect(security())->toContain('Turn it on in the settings')->toContain('options-general.php?page=portcullis');
+        expect(security())->toContain('<p style="color:#646970;margin:12px 0 0">With a passkey you could sign in without a password or a code. <a href="'.esc_url(PasswordlessHealth::settingsUrl()).'">Turn it on in the settings</a></p>');
     });
 
     it('does not suggest it to who may not change the setting, to who holds no passkey, or once it is on or fixed', function (Closure $spoil): void {
