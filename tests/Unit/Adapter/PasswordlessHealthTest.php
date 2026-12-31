@@ -167,12 +167,12 @@ it('recommends fixing what keeps it from working', function (): void {
 });
 
 it('puts each problem in a paragraph of its own', function (): void {
-    $description = healthOf(['enabled' => true, 'passwordless' => true], library: false)->result()['description'];
+    $description = (string) healthOf(['enabled' => true, 'passwordless' => true], library: false)->result()['description'];
 
-    expect($description)->toStartWith('<p>')->toEndWith('</p>')->not->toContain('</p><p>');
+    expect($description)->toStartWith('<p>')->toEndWith('</p>')->and(str_contains($description, '</p><p>'))->toBeFalse();
 
     $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.7';
-    $both = healthOf(['enabled' => true, 'passwordless' => true], library: false)->result()['description'];
+    $both = (string) healthOf(['enabled' => true, 'passwordless' => true], library: false)->result()['description'];
 
     expect(substr_count($both, '<p>'))->toBe(2)->and($both)->toContain('</p><p>');
 });
