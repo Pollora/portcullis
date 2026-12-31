@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Over HTTPS, the cookie of a pending second step and the cookie of a trusted browser carry the `__Host-` prefix, as the cookie of the passkey sign-in already does: a browser takes them only when this very host set them, so a page of a sibling subdomain cannot plant one. The cookies of a site served over HTTP keep their names. Browsers that were trusted under the old name are asked for their second factor once more, then trusted again.
+
 ## [2.8.1] - 2026-12-30
 
 ### Fixed
