@@ -19,17 +19,17 @@ final class CookieLoginStep implements LoginStepPort
 
     public function token(): ?string
     {
-        return $this->read(self::NAME);
+        return $this->read($this->name(self::NAME));
     }
 
     public function giveToken(string $token, int $expiresAt): void
     {
-        $this->send(self::NAME, $token, $expiresAt);
+        $this->send($this->name(self::NAME), $token, $expiresAt);
     }
 
     public function takeTokenBack(): void
     {
-        $this->send(self::NAME, '', 1);
+        $this->send($this->name(self::NAME), '', 1);
     }
 
     public function trustedToken(int $userId): ?string
@@ -59,7 +59,17 @@ final class CookieLoginStep implements LoginStepPort
      */
     private function trustedName(int $userId): string
     {
-        return 'portcullis_trusted_'.substr(hash('sha256', 'portcullis-trusted|'.$userId), 0, 16);
+        return $this->name('portcullis_trusted_'.substr(hash('sha256', 'portcullis-trusted|'.$userId), 0, 16));
+    }
+
+    /**
+     * Over HTTPS the name carries `__Host-`, with which a browser takes the
+     * cookie only when this very host set it: a page of a sibling subdomain
+     * cannot plant a token of its own.
+     */
+    private function name(string $base): string
+    {
+        return (is_ssl() ? '__Host-' : '').$base;
     }
 
     private function read(string $name): ?string

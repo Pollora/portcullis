@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pollora\Portcullis\Adapter\Out\WordPress\CookieLoginStep;
+use Pollora\Portcullis\Tests\Support\Login;
 
 if (is_string(getenv('PORTCULLIS_WP_LOAD')) && getenv('PORTCULLIS_WP_LOAD') !== '') {
     return;
@@ -13,6 +14,7 @@ afterEach(function (): void {
 });
 
 it('reads back a token of its own shape only', function (mixed $cookie, ?string $expected): void {
+    Login::$ssl = false;
     $_COOKIE = ['portcullis_pending' => $cookie];
 
     expect((new CookieLoginStep)->token())->toBe($expected);
