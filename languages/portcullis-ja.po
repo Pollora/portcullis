@@ -693,6 +693,12 @@ msgstr "%s を削除"
 msgid "Passkeys"
 msgstr "パスキー"
 
+msgid "With a passkey you could sign in without a password or a code."
+msgstr "パスキーがあれば、パスワードやコードなしでログインできます。"
+
+msgid "Turn it on in the settings"
+msgstr "設定で有効にする"
+
 msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
 msgstr "パスキーは、指紋、顔、またはデバイスの PIN でサインインを確認します。"
 
@@ -840,6 +846,15 @@ msgstr "セキュリティ"
 
 msgid "Nobody is offered it: passwords and second factors work as before."
 msgstr "誰にも提供されません。パスワードと第2要素はこれまでどおり動作します。"
+
+msgid "Signing in with a passkey alone is available"
+msgstr "パスキーだけでのログインを利用できます"
+
+msgid "Passkeys are allowed here, and people who have one could sign in with it alone, without a password or a code. It is off: passwords and second factors work as before. Turn it on if you want it; nobody is asked for anything else."
+msgstr "このサイトではパスキーが許可されており、パスキーを持つ人はパスワードやコードなしで、パスキーだけでログインできます。現在は無効で、パスワードと第二要素はこれまでどおり動作します。必要なら有効にしてください。ほかに求められることはありません。"
+
+msgid "Open the setting"
+msgstr "設定を開く"
 
 msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
 msgstr "このサイトは、Portcullis に知らされていないリバースプロキシまたは CDN の背後にあるようです。すべての訪問者が1つのチャレンジ枠を共有し、誰でも使い切れてしまいます。そのアドレスを PORTCULLIS_TRUSTED_PROXIES に指定してください。"

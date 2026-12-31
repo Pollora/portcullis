@@ -706,6 +706,12 @@ msgstr "%s öğesini kaldır"
 msgid "Passkeys"
 msgstr "Geçiş anahtarları"
 
+msgid "With a passkey you could sign in without a password or a code."
+msgstr "Bir geçiş anahtarıyla parola veya kod olmadan giriş yapabilirsiniz."
+
+msgid "Turn it on in the settings"
+msgstr "Ayarlardan aç"
+
 msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN."
 msgstr "Geçiş anahtarı, girişinizi parmak iziniz, yüzünüz veya cihazınızın PIN koduyla onaylar."
 
@@ -854,6 +860,15 @@ msgstr "Güvenlik"
 
 msgid "Nobody is offered it: passwords and second factors work as before."
 msgstr "Kimseye sunulmaz: parolalar ve ikinci faktörler eskisi gibi çalışır."
+
+msgid "Signing in with a passkey alone is available"
+msgstr "Yalnızca geçiş anahtarıyla giriş kullanılabilir"
+
+msgid "Passkeys are allowed here, and people who have one could sign in with it alone, without a password or a code. It is off: passwords and second factors work as before. Turn it on if you want it; nobody is asked for anything else."
+msgstr "Geçiş anahtarlarına burada izin veriliyor ve bir anahtarı olan kişi parola veya kod olmadan yalnızca onunla giriş yapabilir. Şu an kapalı: parolalar ve ikinci adımlar eskisi gibi çalışır. İsterseniz açın; kimseden başka bir şey istenmez."
+
+msgid "Open the setting"
+msgstr "Ayarı aç"
 
 msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
 msgstr "Bu site, Portcullis’in bilmediği bir ters proxy veya CDN’nin arkasında görünüyor: tüm ziyaretçiler tek bir sınama kotasını paylaşır ve herkes onu tüketebilir. Adreslerini PORTCULLIS_TRUSTED_PROXIES içinde belirtin."

@@ -23,6 +23,31 @@ final readonly class ReviewPasswordless
     ) {}
 
     /**
+     * Whether it is off, could be turned on from the administration, and would work: the
+     * second step is on with passkeys among its methods, the library is there and the
+     * site has a secure domain. Never when a constant, the environment or the file fixes
+     * the setting, since whoever deploys the site has decided.
+     */
+    public function offerable(): bool
+    {
+        $resolved = $this->policy->resolve();
+
+        if ($resolved->passwordless || $resolved->passwordlessSource->locks()) {
+            return false;
+        }
+
+        if (! $resolved->policy->enabled || ! $resolved->policy->passkeys) {
+            return false;
+        }
+
+        if ($this->verifier instanceof PasskeyVerifierPort && ! $this->verifier->isAvailable()) {
+            return false;
+        }
+
+        return ! ($this->relyingParty instanceof PasskeyRelyingPartyPort && ! $this->relyingParty->relyingParty() instanceof PasskeyRelyingParty);
+    }
+
+    /**
      * @return list<PasswordlessProblem> Empty when it is off, or works.
      */
     public function problems(): array

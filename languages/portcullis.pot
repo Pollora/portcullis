@@ -510,6 +510,15 @@ msgstr ""
 msgid "Nobody is offered it: passwords and second factors work as before."
 msgstr ""
 
+msgid "Signing in with a passkey alone is available"
+msgstr ""
+
+msgid "Passkeys are allowed here, and people who have one could sign in with it alone, without a password or a code. It is off: passwords and second factors work as before. Turn it on if you want it; nobody is asked for anything else."
+msgstr ""
+
+msgid "Open the setting"
+msgstr ""
+
 msgid "This site seems to be behind a reverse proxy or a CDN that Portcullis was not told about: every visitor then shares one quota of challenges, and anyone can use it up. List its addresses in PORTCULLIS_TRUSTED_PROXIES."
 msgstr ""
 
@@ -678,6 +687,12 @@ msgid "Remove %s"
 msgstr ""
 
 msgid "Passkeys"
+msgstr ""
+
+msgid "With a passkey you could sign in without a password or a code."
+msgstr ""
+
+msgid "Turn it on in the settings"
 msgstr ""
 
 msgid "Every browser will be asked for a code again."

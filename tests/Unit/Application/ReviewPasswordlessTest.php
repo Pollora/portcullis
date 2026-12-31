@@ -99,3 +99,68 @@ it('does not ask what it has not been given', function (): void {
 
     expect($review->problems())->toBe([]);
 });
+
+it('is offerable while off, open to the administration and able to work', function (): void {
+    expect(reviewed(['enabled' => true])->offerable())->toBeTrue();
+});
+
+it('is not offerable once on, or fixed off by whoever deploys the site', function (array $section): void {
+    expect(reviewed($section)->offerable())->toBeFalse();
+})->with([
+    'on' => [['enabled' => true, 'passwordless' => true]],
+    'fixed off' => [['enabled' => true, 'passwordless' => false]],
+]);
+
+it('is not offerable where it could not work', function (array $section, bool $library, ?PasskeyRelyingParty $party): void {
+    $review = reviewed($section, $library, $party);
+
+    expect($review->offerable())->toBeFalse();
+})->with([
+    'second factor off' => [['enabled' => false], true, null],
+    'passkeys not allowed' => [['enabled' => true, 'methods' => ['email']], true, null],
+    'library missing' => [['enabled' => true], false, null],
+]);
+
+it('is not offerable on a site with no secure domain', function (): void {
+    $review = new ReviewPasswordless(
+        new ResolveTwoFactorPolicy([new class implements TwoFactorSettingsLayerPort
+        {
+            public function source(): SettingSource
+            {
+                return SettingSource::File;
+            }
+
+            /**
+             * @return array<string, bool>
+             */
+            public function section(): array
+            {
+                return ['enabled' => true];
+            }
+        }]),
+        new ScriptedPasskeyVerifier,
+        new FixedPasskeyRelyingParty(null),
+    );
+
+    expect($review->offerable())->toBeFalse();
+});
+
+it('is offerable when it is not given what to ask', function (): void {
+    $review = new ReviewPasswordless(new ResolveTwoFactorPolicy([new class implements TwoFactorSettingsLayerPort
+    {
+        public function source(): SettingSource
+        {
+            return SettingSource::File;
+        }
+
+        /**
+         * @return array<string, bool>
+         */
+        public function section(): array
+        {
+            return ['enabled' => true];
+        }
+    }]));
+
+    expect($review->offerable())->toBeTrue();
+});
