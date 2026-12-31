@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-31
+
 ### Added
 
 - Signing in with a passkey alone is now suggested where it could be used. While it is off, Tools > Site Health says it is available (a recommendation, with a link to the setting) when the second step is on with passkeys among its methods, the library is there and the site has a secure domain; and the security screen tells an administrator who holds a passkey that they could turn it on. Nothing is shown where a constant, the environment or the configuration file fixes the setting, and the default does not change: it stays off.
